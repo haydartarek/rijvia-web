@@ -192,7 +192,7 @@ export function AccountAccessCard({ compact = false }: { compact?: boolean } = {
           </p>
 
           <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="break-words text-sm font-black text-foreground">
+            <span className="break-words text-sm font-semibold text-foreground">
               {compactPrimaryLabel}
             </span>
 
@@ -213,6 +213,7 @@ export function AccountAccessCard({ compact = false }: { compact?: boolean } = {
             asChild
             size="sm"
             variant={isPaid ? "outline" : "default"}
+            className="h-11"
           >
             <Link href="/#pricing">
               {t(
@@ -246,7 +247,7 @@ export function AccountAccessCard({ compact = false }: { compact?: boolean } = {
           </span>
 
           <div className="min-w-0">
-            <h2 className="font-black text-foreground">
+            <h2 className="font-semibold text-foreground">
               {t("account_access.title")}
             </h2>
             <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
@@ -261,7 +262,7 @@ export function AccountAccessCard({ compact = false }: { compact?: boolean } = {
           </div>
         </div>
 
-        <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-black text-primary">
+        <span className="inline-flex w-fit items-center gap-1.5 rounded-md border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
           {t(statusKey)}
         </span>
@@ -272,7 +273,7 @@ export function AccountAccessCard({ compact = false }: { compact?: boolean } = {
           <p className="text-[11px] font-semibold text-muted-foreground">
             {t("account_access.account_type")}
           </p>
-          <p className="mt-1 text-sm font-black text-foreground">
+          <p className="mt-1 text-sm font-semibold text-foreground">
             {t(statusKey)}
           </p>
         </div>
@@ -281,7 +282,7 @@ export function AccountAccessCard({ compact = false }: { compact?: boolean } = {
           <p className="text-[11px] font-semibold text-muted-foreground">
             {t("account_access.plan")}
           </p>
-          <p className="mt-1 text-sm font-black text-foreground">
+          <p className="mt-1 text-sm font-semibold text-foreground">
             {planLabel}
           </p>
         </div>
@@ -290,7 +291,7 @@ export function AccountAccessCard({ compact = false }: { compact?: boolean } = {
           <p className="text-[11px] font-semibold text-muted-foreground">
             {t("account_access.remaining")}
           </p>
-          <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-black text-foreground">
+          <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-foreground">
             <Clock3 className="h-3.5 w-3.5 text-primary" aria-hidden />
             {remaining
               ? t("account_access.remaining_value", remaining)
@@ -302,7 +303,7 @@ export function AccountAccessCard({ compact = false }: { compact?: boolean } = {
           <p className="text-[11px] font-semibold text-muted-foreground">
             {t("account_access.expires")}
           </p>
-          <p className="mt-1 text-sm font-black text-foreground">
+          <p className="mt-1 text-sm font-semibold text-foreground">
             {expiryLabel}
           </p>
         </div>
@@ -310,7 +311,7 @@ export function AccountAccessCard({ compact = false }: { compact?: boolean } = {
 
       {!isUnlimited ? (
         <div className="flex justify-end px-4 py-3 sm:px-5">
-          <Button asChild size="sm" variant={isPaid ? "outline" : "default"}>
+          <Button asChild size="sm" variant={isPaid ? "outline" : "default"} className="h-11">
             <Link href="/#pricing">
               {t(
                 isPaid

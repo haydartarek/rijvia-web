@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLanguage } from "@/contexts/language-context";
 import apiClient, { isServiceUnavailable, logApiError } from "@/lib/api";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import { roleAvatarClass } from "@/lib/admin-role-style";
 import AdminMetricCard from "@/components/admin/AdminMetricCard";
 import { ServiceUnavailableBanner } from "@/components/ui/service-unavailable-banner";
 import { Button } from "@/components/ui/button";
@@ -47,13 +48,6 @@ type UserSummary = {
 };
 
 // ─── Helpers ────────────────────────────────────────────
-
-const ROLE_COLOR: Record<string, string> = {
-  ADMIN: "bg-purple-500",
-  MODERATOR: "bg-blue-500",
-  STUDENT: "bg-emerald-500",
-  USER: "bg-slate-400",
-};
 
 function formatDate(dateStr: string, language: string): string {
   if (!dateStr) return "—";
@@ -105,7 +99,7 @@ function UserTable({
     <div className="overflow-x-auto">
       <table className="min-w-full text-sm">
         <thead className="bg-muted/50 border-b border-border/40">
-          <tr className="text-xs uppercase tracking-wide text-muted-foreground">
+          <tr className="text-xs  text-muted-foreground">
             <th className="px-4 py-3 text-left font-semibold">
               {t("admin.moderation.col_user")}
             </th>
@@ -128,7 +122,7 @@ function UserTable({
         <tbody className="divide-y divide-border/30">
           {rows.map((user) => {
             const displayName = user.fullName || user.username;
-            const avatarColor = ROLE_COLOR[user.role] || "bg-slate-400";
+            const avatarColor = roleAvatarClass(user.role);
             const isUnlocking = !!unlocking[user.id];
 
             return (
@@ -137,7 +131,7 @@ function UserTable({
                   <div className="flex items-center gap-3">
                     <div
                       className={cn(
-                        "w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black text-white flex-shrink-0",
+                        "w-8 h-8 rounded-xl flex items-center justify-center text-xs font-semibold text-white flex-shrink-0",
                         avatarColor,
                       )}
                     >
@@ -156,7 +150,7 @@ function UserTable({
                 <td className="px-4 py-3">
                   <span
                     className={cn(
-                      "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold text-white",
+                      "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold text-white",
                       avatarColor,
                     )}
                   >
@@ -167,7 +161,7 @@ function UserTable({
                   <div className="flex flex-col gap-1">
                     <span
                       className={cn(
-                        "inline-flex w-fit items-center rounded-full px-2 py-0.5 text-xs font-semibold",
+                        "inline-flex w-fit items-center rounded-md px-2 py-0.5 text-xs font-semibold",
                         user.isActive
                           ? "bg-emerald-500/10 text-emerald-700"
                           : "bg-muted text-muted-foreground",
@@ -178,7 +172,7 @@ function UserTable({
                         : t("admin.users.status_inactive")}
                     </span>
                     {user.isLocked && (
-                      <span className="inline-flex w-fit items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive">
+                      <span className="inline-flex w-fit items-center gap-1 rounded-md bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive">
                         <Lock className="w-2.5 h-2.5" />
                         {t("admin.users.status_locked")}
                       </span>
@@ -193,7 +187,7 @@ function UserTable({
                     <button
                       onClick={() => onUnlock?.(user)}
                       disabled={isUnlocking}
-                      className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold border border-emerald-200 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 disabled:opacity-50 transition-all"
+                      className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold border border-emerald-200 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 disabled:opacity-50 transition"
                     >
                       {isUnlocking ? (
                         <RefreshCw className="w-3 h-3 animate-spin" />
@@ -232,7 +226,7 @@ function TabBtn({
     <button
       onClick={onClick}
       className={cn(
-        "flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition-all",
+        "flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition",
         active
           ? "bg-primary text-primary-foreground border-primary shadow-sm"
           : "bg-card border-border/50 text-muted-foreground hover:bg-muted/50",
@@ -242,8 +236,8 @@ function TabBtn({
       {label}
       <span
         className={cn(
-          "ml-1 rounded-full px-1.5 py-0.5 text-xs font-black",
-          active ? "bg-white/20" : "bg-muted text-foreground",
+          "ms-1 rounded-full px-1.5 py-0.5 text-xs font-semibold",
+          active ? "bg-black/20" : "bg-muted text-foreground",
         )}
       >
         {count}

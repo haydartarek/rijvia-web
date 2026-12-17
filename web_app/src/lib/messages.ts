@@ -24,10 +24,6 @@ export function isValidLanguage(
   return !!language && LANGUAGES.some((entry) => entry.code === language);
 }
 
-export function resolveMessageLanguage(language?: string | null): Language {
-  return isValidLanguage(language) ? language : (DEFAULT_LANGUAGE as Language);
-}
-
 export function readLanguageFromCookieString(
   cookieValue?: string | null,
 ): Language | null {

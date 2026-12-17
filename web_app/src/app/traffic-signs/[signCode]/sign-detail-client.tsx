@@ -4,7 +4,8 @@ import { useLocalizedRouter } from "@/hooks/use-localized-router";
 
 import { useEffect, useState } from "react";
 import Link from "@/components/localized-link";
-import { PilotSignLessonLink } from "@/components/seo/pilot-sign-lesson-link";
+import { InlineLinkText } from "@/components/seo/inline-link-text";
+import { planSignLinks } from "@/components/seo/contextual-links";
 import { useParams } from "next/navigation";
 import {
   ArrowLeft,
@@ -55,32 +56,32 @@ function LoadingState() {
       role="status"
       aria-live="polite"
       aria-busy="true"
-      className="min-h-screen bg-[radial-gradient(circle_at_top,_hsl(var(--primary)/0.10),_transparent_36%),linear-gradient(to_bottom,_hsl(var(--muted)/0.45),_transparent_24rem)]"
+      className="min-h-screen rijvia-page-background"
     >
       <span className="sr-only">{t("common.loading")}</span>
       <div className="container mx-auto px-4 py-8 md:py-10">
         <div className="space-y-6">
           <div className="h-5 w-56 animate-pulse rounded-full bg-muted" />
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_380px]">
-            <div className="rounded-[2rem] border border-border/60 bg-card p-8 shadow-sm">
+            <div className="rounded-3xl border border-border/60 bg-card p-8 shadow-sm">
               <div className="space-y-4">
                 <div className="h-7 w-32 animate-pulse rounded-full bg-muted" />
                 <div className="h-12 w-2/3 animate-pulse rounded-2xl bg-muted" />
                 <div className="h-24 w-full animate-pulse rounded-2xl bg-muted" />
               </div>
             </div>
-            <div className="rounded-[2rem] border border-border/60 bg-card p-8 shadow-sm">
-              <div className="mx-auto h-64 w-64 animate-pulse rounded-[2rem] bg-muted" />
+            <div className="rounded-3xl border border-border/60 bg-card p-8 shadow-sm">
+              <div className="mx-auto h-64 w-64 animate-pulse rounded-3xl bg-muted" />
             </div>
           </div>
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_360px]">
             <div className="space-y-6">
-              <div className="h-72 animate-pulse rounded-[2rem] bg-card" />
-              <div className="h-72 animate-pulse rounded-[2rem] bg-card" />
+              <div className="h-72 animate-pulse rounded-3xl bg-card" />
+              <div className="h-72 animate-pulse rounded-3xl bg-card" />
             </div>
             <div className="space-y-6">
-              <div className="h-56 animate-pulse rounded-[2rem] bg-card" />
-              <div className="h-80 animate-pulse rounded-[2rem] bg-card" />
+              <div className="h-56 animate-pulse rounded-3xl bg-card" />
+              <div className="h-80 animate-pulse rounded-3xl bg-card" />
             </div>
           </div>
         </div>
@@ -92,9 +93,11 @@ function LoadingState() {
 export default function TrafficSignDetailClient({
   initialSign,
   availableLessonCodes = [],
+  availableSignCodes = [],
 }: Readonly<{
   initialSign: TrafficSign | null;
   availableLessonCodes?: readonly string[];
+  availableSignCodes?: readonly string[];
 }>) {
   const params = useParams<{ signCode: string }>();
   const routeParam = params.signCode;
@@ -245,20 +248,20 @@ export default function TrafficSignDetailClient({
   if (!sign || !isCurrentSignLoaded) {
     return (
       <div className="min-h-screen flex items-center justify-center px-6">
-        <div className="max-w-md rounded-[2rem] border border-border/60 bg-card p-8 text-center shadow-sm">
+        <div className="max-w-md rounded-3xl border border-border/60 bg-card p-8 text-center shadow-sm">
           <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
             <Shapes className="h-8 w-8" />
           </div>
-          <h1 className="text-2xl font-black text-foreground">
+          <h1 className="text-2xl font-semibold text-foreground">
             {t("sign_detail.not_found")}
           </h1>
           <div className="mt-6">
             <Button asChild className="rounded-xl">
               <Link href="/traffic-signs">
                 {isRTL ? (
-                  <ArrowRight className="mr-2 h-4 w-4" />
+                  <ArrowRight className="me-2 h-4 w-4" />
                 ) : (
-                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  <ArrowLeft className="me-2 h-4 w-4" />
                 )}
                 {t("sign_detail.back_to_all")}
               </Link>
@@ -281,6 +284,13 @@ export default function TrafficSignDetailClient({
     currentLanguage,
   );
   const currentExceptions = getTrafficSignExceptions(sign, currentLanguage);
+  const [descriptionLinks, guidanceLinks, ...exceptionLinks] = planSignLinks({
+    signCode: sign.routeCode,
+    language: currentLanguage,
+    blocks: [currentDescription ?? "", currentDriverGuidance ?? "", ...(currentExceptions ?? [])],
+    signCodes: availableSignCodes,
+    lessonCodes: availableLessonCodes,
+  });
   const breadcrumbItems = [
     { label: t("nav.home"), href: "/" },
     { label: t("nav.traffic_signs"), href: "/traffic-signs" },
@@ -308,14 +318,14 @@ export default function TrafficSignDetailClient({
         : t("sign_quiz.exam_config_pending");
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background via-background to-muted/35">
+    <div className="min-h-screen bg-background">
       <div className="container mx-auto space-y-4 px-4 py-5 md:space-y-5 md:py-7">
         <Breadcrumb items={breadcrumbItems} />
 
         <PageHeroSurface contentClassName="px-4 py-4 sm:px-5 sm:py-5">
           <div className="grid gap-5 xl:grid-cols-[240px_minmax(0,1fr)] xl:items-center">
-            <div className="rounded-[1.5rem] border border-border/60 bg-background/80 p-3 shadow-sm">
-              <div className="rounded-[1.25rem] border border-border/60 bg-muted/20 p-3">
+            <div className="rounded-3xl border border-border/60 bg-background/80 p-3 shadow-sm">
+              <div className="rounded-2xl border border-border/60 bg-muted/20 p-3">
                 <div className="relative mx-auto aspect-square w-full max-w-[220px]">
                   <SignImage
                     src={resolveTrafficSignImage(sign)}
@@ -329,7 +339,7 @@ export default function TrafficSignDetailClient({
 
             <div className="space-y-5">
               <span
-                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${style.chip}`}
+                className={`inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold ${style.chip}`}
               >
                 {info.title[currentLanguage]}
               </span>
@@ -354,15 +364,15 @@ export default function TrafficSignDetailClient({
 
         <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.35fr)_320px]">
           <div className="min-w-0 space-y-4">
-            <Card className="gap-3 rounded-[1.5rem] border border-border/60 py-4 shadow-sm">
+            <Card className="gap-3 rounded-3xl border border-border/60 py-4 shadow-sm">
               <CardHeader className="pb-2">
-                <CardTitle className="text-lg font-black sm:text-xl">
+                <CardTitle className="text-lg font-semibold sm:text-xl">
                   {t("sign_detail.overview")}
                 </CardTitle>
               </CardHeader>
               <CardContent className="divide-y divide-border/60">
                 <section className="pb-4">
-                  <p className="text-xs font-black uppercase tracking-[0.18em] text-muted-foreground">
+                  <p className="text-xs font-semibold text-muted-foreground">
                     {t("sign_detail.meaning")}
                   </p>
                   {currentDescription ? (
@@ -370,12 +380,7 @@ export default function TrafficSignDetailClient({
                       dir={currentLanguage === "ar" ? "rtl" : "ltr"}
                       className="mt-2 whitespace-pre-line text-sm leading-7 text-foreground sm:text-base"
                     >
-                      <PilotSignLessonLink
-                        signCode={sign.routeCode}
-                        text={currentDescription}
-                        language={currentLanguage}
-                        availableLessonCodes={availableLessonCodes}
-                      />
+                      <InlineLinkText text={currentDescription} links={descriptionLinks} />
                     </p>
                   ) : (
                     <p className="text-sm italic text-muted-foreground">
@@ -385,7 +390,7 @@ export default function TrafficSignDetailClient({
                 </section>
 
                 <section className="py-4">
-                  <h2 className="flex items-center gap-2 text-base font-black text-foreground">
+                  <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
                     <Route className="h-4 w-4 text-primary" />
                     {t("sign_detail.guidance")}
                   </h2>
@@ -393,13 +398,13 @@ export default function TrafficSignDetailClient({
                     dir={currentLanguage === "ar" ? "rtl" : "ltr"}
                     className="mt-2 whitespace-pre-line text-sm leading-7 text-foreground sm:text-base"
                   >
-                    {currentDriverGuidance}
+                    <InlineLinkText text={currentDriverGuidance ?? ""} links={guidanceLinks} />
                   </p>
                 </section>
 
                 {currentExceptions.length > 0 ? (
                   <section className="pt-4">
-                    <h2 className="flex items-center gap-2 text-base font-black text-foreground">
+                    <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
                       <CircleAlert className="h-4 w-4 text-amber-600" />
                       {t("sign_detail.exceptions")}
                     </h2>
@@ -407,13 +412,15 @@ export default function TrafficSignDetailClient({
                       dir={currentLanguage === "ar" ? "rtl" : "ltr"}
                       className="mt-2 space-y-2 text-sm leading-7 text-foreground sm:text-base"
                     >
-                      {currentExceptions.map((exception) => (
+                      {currentExceptions.map((exception, exceptionIndex) => (
                         <li key={exception} className="flex items-start gap-3">
                           <span
                             aria-hidden="true"
                             className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-600"
                           />
-                          <span>{exception}</span>
+                          <span>
+                            <InlineLinkText text={exception} links={exceptionLinks[exceptionIndex]} />
+                          </span>
                         </li>
                       ))}
                     </ul>
@@ -424,9 +431,9 @@ export default function TrafficSignDetailClient({
           </div>
 
           <div className="space-y-4 xl:sticky xl:top-24 xl:self-start">
-            <Card className="gap-3 rounded-[1.5rem] border border-border/60 py-4 shadow-sm">
+            <Card className="gap-3 rounded-3xl border border-border/60 py-4 shadow-sm">
               <CardHeader className="pb-2">
-                <CardTitle className="flex items-center gap-2 text-lg font-black sm:text-xl">
+                <CardTitle className="flex items-center gap-2 text-lg font-semibold sm:text-xl">
                   <Trophy className="h-4 w-4 text-primary" />
                   {t("sign_quiz.quiz_section_title")}
                 </CardTitle>
@@ -447,13 +454,13 @@ export default function TrafficSignDetailClient({
                     </div>
                     {!progressLoading && signProgress?.practiceCompleted && (
                       <Badge className="border border-green-200 bg-green-100 text-green-800">
-                        <CheckCircle2 className="mr-1 h-3 w-3" />
+                        <CheckCircle2 className="me-1 h-3 w-3" />
                         {t("sign_quiz.practice_done")}
                       </Badge>
                     )}
                   </div>
 
-                  <Button className="mt-3 h-9 w-full rounded-xl text-sm" asChild>
+                  <Button className="mt-3 h-11 w-full rounded-xl text-sm" asChild>
                     <Link href={`/traffic-signs/${routeCode}/practice`}>
                       {signProgress?.practiceStarted &&
                       !signProgress.practiceCompleted
@@ -487,7 +494,7 @@ export default function TrafficSignDetailClient({
 
                   <Button
                     variant="outline"
-                    className="mt-3 h-9 w-full rounded-xl text-sm"
+                    className="mt-3 h-11 w-full rounded-xl text-sm"
                     asChild
                   >
                     <Link href={`/traffic-signs/${routeCode}/exam/1`}>

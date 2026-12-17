@@ -263,7 +263,7 @@ export default function EditorialMarkdownEditor({
                     disabled={disabled}
                     title={label}
                     aria-label={label}
-                    className="inline-flex h-11 min-w-11 items-center justify-center rounded-lg px-2.5 text-sm font-black text-foreground outline-none transition hover:bg-primary/10 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex h-11 min-w-11 items-center justify-center rounded-lg px-2.5 text-sm font-semibold text-foreground outline-none transition hover:bg-primary/10 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {text ?? (Icon ? <Icon className="h-5 w-5" aria-hidden="true" /> : null)}
                   </button>
@@ -325,7 +325,7 @@ function ModeTab({
       tabIndex={active ? 0 : -1}
       onClick={onClick}
       className={cn(
-        "min-h-10 flex-1 rounded-lg px-4 text-sm font-black outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/40 sm:flex-none",
+        "min-h-10 flex-1 rounded-lg px-4 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/40 sm:flex-none",
         active
           ? "bg-primary text-primary-foreground shadow-sm"
           : "text-muted-foreground hover:bg-muted hover:text-foreground",

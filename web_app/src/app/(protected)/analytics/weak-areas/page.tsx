@@ -25,6 +25,8 @@ import {
   RefreshCw,
   Trophy,
   AlertCircle,
+  Check,
+  TrendingUp,
 } from "lucide-react";
 import { useLanguage } from "@/contexts/language-context";
 
@@ -100,7 +102,7 @@ export function WeakAreasPageContent({
         <div className="w-14 h-14 rounded-2xl bg-destructive/10 border border-destructive/20 flex items-center justify-center">
           <AlertCircle className="w-7 h-7 text-destructive" />
         </div>
-        <Alert variant="destructive" className="text-left">
+        <Alert variant="destructive" className="text-start">
           <AlertDescription>{error}</AlertDescription>
         </Alert>
         <Button
@@ -148,16 +150,14 @@ export function WeakAreasPageContent({
               <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-green-100 text-green-700 ring-1 ring-green-200 dark:bg-green-950/40 dark:text-green-300 dark:ring-green-900/60">
                 <Trophy className="h-10 w-10" />
               </div>
-              <div className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-background bg-primary shadow-sm">
-                <span className="text-white text-xs font-black leading-none">
-                  ✓
-                </span>
+              <div className="absolute -bottom-1 -end-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-background bg-primary shadow-sm">
+                <Check className="h-4 w-4 text-primary-foreground" aria-hidden="true" />
               </div>
             </div>
 
             {/* Text */}
             <div className="space-y-2 max-w-sm">
-              <h2 className="break-words text-xl font-black tracking-normal sm:text-2xl">
+              <h2 className="break-words text-xl font-semibold tracking-normal sm:text-2xl">
                 {t("weak_areas.no_weak_areas_title")}
               </h2>
               <p className="text-muted-foreground">
@@ -170,7 +170,7 @@ export function WeakAreasPageContent({
               <Button
                 size="lg"
                 asChild
-                className="w-full gap-2 shadow-sm shadow-primary/20 sm:w-auto"
+                className="w-full gap-2 shadow-sm sm:w-auto"
               >
                 <Link href="/exam">
                   <Target className="w-4 h-4" />
@@ -229,11 +229,7 @@ export function WeakAreasPageContent({
       <Alert className={embedded ? "hidden" : "border border-primary/20 bg-primary/5"}>
         <AlertDescription className="space-y-1">
           <p className="flex items-center gap-2 font-semibold text-foreground">
-            {embedded ? (
-              <Target className="h-4 w-4 flex-shrink-0 text-primary" aria-hidden />
-            ) : (
-              <span aria-hidden="true">🎯</span>
-            )}
+            <Target className="h-4 w-4 flex-shrink-0 text-primary" aria-hidden />
             {t("weak_areas.strategy_title")}
           </p>
           <p className="text-sm text-muted-foreground">
@@ -250,10 +246,10 @@ export function WeakAreasPageContent({
         <CardHeader className="pb-3">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-              🚀
+              <TrendingUp className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <CardTitle className="text-xl font-black">
+              <CardTitle className="text-xl font-semibold">
                 {t("weak_areas.start_improving_title")}
               </CardTitle>
               <p className="text-sm text-muted-foreground mt-0.5">
@@ -266,7 +262,7 @@ export function WeakAreasPageContent({
           <div className="grid gap-3 md:grid-cols-3">
             <Button
               asChild
-              className="gap-2 shadow-sm shadow-primary/20"
+              className="gap-2 shadow-sm"
             >
               <Link href="/practice">
                 <PenLine className="w-4 h-4" />

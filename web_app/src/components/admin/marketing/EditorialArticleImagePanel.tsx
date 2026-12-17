@@ -263,7 +263,7 @@ function EditorialArticleImagePanelContent({
           <ImageIcon className="h-5 w-5" aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <h3 className="text-base font-black text-foreground sm:text-lg">
+          <h3 className="text-base font-semibold text-foreground sm:text-lg">
             {copy.imageTitle}
           </h3>
           <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">
@@ -395,7 +395,7 @@ function EditorialArticleImagePanelContent({
 
       <div className="rounded-2xl border border-border/50 bg-card/60 p-4 sm:p-5">
         <div className="mb-4">
-          <h4 className="font-black text-foreground">{copy.altTitle}</h4>
+          <h4 className="font-semibold text-foreground">{copy.altTitle}</h4>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">
             {copy.altDescription}
           </p>

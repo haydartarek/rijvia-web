@@ -10,6 +10,7 @@ jest.mock("next/navigation", () => ({
 jest.mock("@/lib/server/public-catalog", () => ({
   getPublicLesson: jest.fn(),
   getPublicLessons: jest.fn(),
+  getPublicTrafficSignCatalog: jest.fn(async () => []),
 }));
 jest.mock("@/lib/server/request-locale", () => ({
   getRequestLocale: jest.fn(async () => "ar"),

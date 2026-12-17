@@ -3,6 +3,7 @@
 import * as React from "react";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react";
+import { useLanguage } from "@/contexts/language-context";
 import { cn } from "@/lib/utils";
 
 // ─── Shared Class Strings ────────────────────────────────
@@ -10,7 +11,7 @@ import { cn } from "@/lib/utils";
 const ITEM_BASE = [
   "relative flex cursor-pointer items-center gap-3 rounded-2xl border border-transparent px-3.5 py-3",
   "text-sm font-semibold text-foreground/85 outline-hidden select-none",
-  "transition-all duration-200",
+  "transition duration-200",
   "hover:border-primary/12 hover:bg-primary/[0.07] hover:text-foreground",
   "focus:border-primary/12 focus:bg-primary/[0.09] focus:text-foreground",
   "active:bg-primary/[0.11] active:scale-[0.99]",
@@ -20,9 +21,9 @@ const ITEM_BASE = [
 ] as const;
 
 const INDICATOR_ITEM_BASE = [
-  "relative flex cursor-pointer items-center gap-3 rounded-2xl border border-transparent py-3 pr-3.5 pl-10",
+  "relative flex cursor-pointer items-center gap-3 rounded-2xl border border-transparent py-3 pe-3.5 ps-10",
   "text-sm font-semibold text-foreground/85 outline-hidden select-none",
-  "transition-all duration-200",
+  "transition duration-200",
   "hover:border-primary/12 hover:bg-primary/[0.07] hover:text-foreground",
   "focus:border-primary/12 focus:bg-primary/[0.09] focus:text-foreground",
   "active:bg-primary/[0.11] active:scale-[0.99]",
@@ -32,9 +33,9 @@ const INDICATOR_ITEM_BASE = [
 ] as const;
 
 const CONTENT_BASE = [
-  "z-50 min-w-[13rem] overflow-hidden rounded-[1.65rem] border border-border/60",
-  "bg-gradient-to-br from-background/98 via-background/94 to-primary/[0.03] p-2.5 text-popover-foreground",
-  "shadow-[0_24px_60px_-32px_rgba(15,23,42,0.34)] ring-1 ring-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/80",
+  "z-50 min-w-[13rem] overflow-hidden rounded-3xl border border-border/60",
+  "bg-background p-2.5 text-popover-foreground",
+  "shadow-lg",
   "data-[state=open]:animate-in   data-[state=open]:fade-in-0   data-[state=open]:zoom-in-95",
   "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
   "data-[side=bottom]:slide-in-from-top-2    data-[side=left]:slide-in-from-right-2",
@@ -47,10 +48,14 @@ function DropdownMenu({
   modal = false,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
+  // Radix defaults to "ltr" and ignores <html dir>
+  const { isRTL } = useLanguage();
+
   return (
     <DropdownMenuPrimitive.Root
       data-slot="dropdown-menu"
       modal={modal}
+      dir={isRTL ? "rtl" : "ltr"}
       {...props}
     />
   );
@@ -160,7 +165,7 @@ function DropdownMenuItem({
       data-variant={variant}
       className={cn(
         ...ITEM_BASE,
-        "data-[inset]:pl-10",
+        "data-[inset]:ps-10",
         '[&_svg:not([class*="text-"])]:text-muted-foreground',
         'hover:[&_svg:not([class*="text-"])]:text-primary focus:[&_svg:not([class*="text-"])]:text-primary',
         // Destructive variant
@@ -188,7 +193,7 @@ function DropdownMenuCheckboxItem({
       checked={checked}
       {...props}
     >
-      <span className="pointer-events-none absolute left-3 flex size-4 items-center justify-center">
+      <span className="pointer-events-none absolute start-3 flex size-4 items-center justify-center">
         <DropdownMenuPrimitive.ItemIndicator>
           <CheckIcon className="size-4 text-primary" />
         </DropdownMenuPrimitive.ItemIndicator>
@@ -209,7 +214,7 @@ function DropdownMenuRadioItem({
       className={cn(...INDICATOR_ITEM_BASE, className)}
       {...props}
     >
-      <span className="pointer-events-none absolute left-3 flex size-4 items-center justify-center">
+      <span className="pointer-events-none absolute start-3 flex size-4 items-center justify-center">
         <DropdownMenuPrimitive.ItemIndicator>
           <CircleIcon className="size-2.5 fill-primary text-primary" />
         </DropdownMenuPrimitive.ItemIndicator>
@@ -233,7 +238,7 @@ function DropdownMenuSubTrigger({
       data-inset={inset}
       className={cn(
         ...ITEM_BASE,
-        "data-[inset]:pl-10",
+        "data-[inset]:ps-10",
         "data-[state=open]:border-primary/12 data-[state=open]:bg-primary/[0.09] data-[state=open]:text-foreground",
         '[&_svg:not([class*="text-"])]:text-muted-foreground',
         'hover:[&_svg:not([class*="text-"])]:text-primary focus:[&_svg:not([class*="text-"])]:text-primary',
@@ -242,7 +247,7 @@ function DropdownMenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto size-4 rtl:rotate-180" />
+      <ChevronRightIcon className="ms-auto size-4 rtl:rotate-180" />
     </DropdownMenuPrimitive.SubTrigger>
   );
 }
@@ -261,8 +266,8 @@ function DropdownMenuLabel({
       data-slot="dropdown-menu-label"
       data-inset={inset}
       className={cn(
-        "px-3.5 py-2 text-sm font-black uppercase tracking-[0.18em] text-muted-foreground",
-        "data-[inset]:pl-10",
+        "px-3.5 py-2 text-sm font-semibold text-muted-foreground",
+        "data-[inset]:ps-10",
         className,
       )}
       {...props}
@@ -291,7 +296,7 @@ function DropdownMenuShortcut({
     <span
       data-slot="dropdown-menu-shortcut"
       className={cn(
-        "ml-auto text-xs tracking-widest text-muted-foreground",
+        "ms-auto text-xs tracking-widest text-muted-foreground",
         className,
       )}
       {...props}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "@/components/localized-link";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSectionCard from "@/components/admin/AdminSectionCard";
@@ -24,6 +24,7 @@ import {
   History,
   Pencil,
   Plus,
+  RefreshCw,
   Search,
 } from "lucide-react";
 
@@ -96,15 +97,21 @@ export default function AdminLessonsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [filter, setFilter] = useState<LessonFilter>("ALL");
 
+  const loadIdRef = useRef(0);
+
   const loadLessons = useCallback(async () => {
+    // Only the newest request may update the page.
+    const requestId = ++loadIdRef.current;
     try {
       setLoading(true);
       setError(null);
       setServiceUnavailable(false);
 
       const data = await getAdminLessons();
+      if (requestId !== loadIdRef.current) return;
       setLessons(data);
     } catch (err) {
+      if (requestId !== loadIdRef.current) return;
       logApiError("Failed to load Admin lessons", err);
 
       if (isServiceUnavailable(err)) {
@@ -113,7 +120,7 @@ export default function AdminLessonsPage() {
         setError(t("admin.lessons.load_error"));
       }
     } finally {
-      setLoading(false);
+      if (requestId === loadIdRef.current) setLoading(false);
     }
   }, [t]);
 
@@ -202,17 +209,49 @@ export default function AdminLessonsPage() {
         />
       ) : null}
 
+      {error && lessons.length > 0 ? (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+        >
+          <span>{error}</span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void loadLessons()}
+          >
+            {t("admin.lessons.retry")}
+          </Button>
+        </div>
+      ) : null}
+
       <AdminPageHeader
         icon={<BookOpenText className="h-6 w-6" />}
         title={t("admin.lessons.title")}
         description={t("admin.lessons.description")}
         actions={
-          <Button asChild className="gap-2">
-            <Link href="/admin/lessons/new">
-              <Plus className="h-4 w-4" />
-              {t("admin.lessons.add")}
-            </Link>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="gap-2"
+              disabled={loading}
+              onClick={() => void loadLessons()}
+            >
+              <RefreshCw
+                className={cn("h-4 w-4", loading && "animate-spin")}
+                aria-hidden="true"
+              />
+              {t("admin.lessons.refresh")}
+            </Button>
+            <Button asChild className="gap-2">
+              <Link href="/admin/lessons/new">
+                <Plus className="h-4 w-4" />
+                {t("admin.lessons.add")}
+              </Link>
+            </Button>
+          </div>
         }
         metrics={[
           {
@@ -242,7 +281,7 @@ export default function AdminLessonsPage() {
         actions={
           <Badge
             variant="outline"
-            className="rounded-full px-3 py-1"
+            className="rounded-md px-3 py-1"
           >
             {filteredLessons.length} / {lessons.length}
           </Badge>
@@ -293,7 +332,7 @@ export default function AdminLessonsPage() {
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <Search className="h-5 w-5" />
             </div>
-            <h2 className="font-black text-foreground">
+            <h2 className="font-semibold text-foreground">
               {t("admin.lessons.empty_title")}
             </h2>
             <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
@@ -316,7 +355,7 @@ export default function AdminLessonsPage() {
                       <div className="mb-2 flex flex-wrap items-center gap-2">
                         <span
                           dir="ltr"
-                          className="rounded-lg bg-primary/10 px-2 py-1 font-mono text-[11px] font-bold text-primary"
+                          className="rounded-lg bg-primary/10 px-2 py-1 font-mono text-xs font-bold text-primary"
                         >
                           {lesson.lessonCode}
                         </span>
@@ -324,7 +363,7 @@ export default function AdminLessonsPage() {
                         <Badge
                           variant="outline"
                           className={cn(
-                            "border text-[11px] font-semibold",
+                            "border text-xs font-semibold",
                             STATE_BADGE_CLASSES[lesson.editorState],
                           )}
                         >
@@ -338,7 +377,7 @@ export default function AdminLessonsPage() {
 
                       <h2
                         dir="auto"
-                        className="line-clamp-2 text-lg font-black leading-6 text-foreground"
+                        className="line-clamp-2 text-lg font-semibold leading-6 text-foreground"
                       >
                         {title}
                       </h2>
@@ -352,30 +391,30 @@ export default function AdminLessonsPage() {
                   <div className="mt-5 grid grid-cols-3 gap-2">
                     <div className="rounded-xl bg-muted/40 px-3 py-2">
                       <FileText className="mb-1 h-4 w-4 text-primary" />
-                      <p className="text-[10px] font-semibold text-muted-foreground">
+                      <p className="text-xs font-semibold text-muted-foreground">
                         {t("admin.lessons.pages")}
                       </p>
-                      <p className="font-black text-foreground">
+                      <p className="font-semibold text-foreground">
                         {lesson.pageCount}
                       </p>
                     </div>
 
                     <div className="rounded-xl bg-muted/40 px-3 py-2">
                       <History className="mb-1 h-4 w-4 text-primary" />
-                      <p className="text-[10px] font-semibold text-muted-foreground">
+                      <p className="text-xs font-semibold text-muted-foreground">
                         {t("admin.lessons.version")}
                       </p>
-                      <p className="font-black text-foreground">
+                      <p className="font-semibold text-foreground">
                         V{lesson.currentVersion}
                       </p>
                     </div>
 
                     <div className="rounded-xl bg-muted/40 px-3 py-2">
                       <Clock3 className="mb-1 h-4 w-4 text-primary" />
-                      <p className="text-[10px] font-semibold text-muted-foreground">
+                      <p className="text-xs font-semibold text-muted-foreground">
                         {t("admin.lessons.minutes")}
                       </p>
-                      <p className="font-black text-foreground">
+                      <p className="font-semibold text-foreground">
                         {lesson.estimatedMinutes}
                       </p>
                     </div>
@@ -383,7 +422,7 @@ export default function AdminLessonsPage() {
 
                   <div className="mt-5 flex min-w-0 items-end justify-between gap-3 border-t border-border/40 pt-4">
                     <div className="min-w-0">
-                      <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      <p className="text-xs font-semibold  text-muted-foreground">
                         {t("admin.lessons.updated")}
                       </p>
                       <p className="truncate text-xs font-medium text-foreground">

@@ -3,6 +3,8 @@ import { API_ENDPOINTS } from "@/lib/constants";
 import {
   getAdminLessonVersions,
   publishAdminLesson,
+  reconcileAdminLesson,
+  restoreAdminLessonVersion,
   saveAdminLessonDraft,
   type AdminLessonDocument,
   type AdminLessonDraft,
@@ -254,6 +256,26 @@ describe("admin lesson draft contract", () => {
       API_ENDPOINTS.ADMIN.LESSONS.VERSIONS(
         "TH01",
       ),
+    );
+  });
+  it("posts reconcile and restore requests to the dedicated endpoints", async () => {
+    mockedPost.mockResolvedValue({ data: { versionNumber: 2 } });
+
+    await reconcileAdminLesson("les-5");
+    expect(mockedPost).toHaveBeenLastCalledWith(
+      API_ENDPOINTS.ADMIN.LESSONS.RECONCILE("les-5"),
+      {},
+    );
+
+    await reconcileAdminLesson("les-5", "adopt");
+    expect(mockedPost).toHaveBeenLastCalledWith(
+      "/admin/lessons/les-5/reconcile",
+      { changeNote: "adopt" },
+    );
+
+    await restoreAdminLessonVersion("les-5", 1);
+    expect(mockedPost).toHaveBeenLastCalledWith(
+      "/admin/lessons/les-5/versions/1/restore",
     );
   });
 });

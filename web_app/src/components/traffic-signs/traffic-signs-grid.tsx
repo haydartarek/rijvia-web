@@ -1,8 +1,6 @@
 "use client";
 
 import Link from "@/components/localized-link";
-import { ArrowUpRight } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/language-context";
 import type { TrafficSignCatalogItem } from "@/lib/types";
 import { resolveTrafficSignImage } from "@/lib/sign-image-resolver";
@@ -11,11 +9,6 @@ import {
   getTrafficSignGroupInfo,
   getTrafficSignName,
 } from "@/lib/traffic-sign-presentation";
-import {
-  LEARNING_CARD_ACCENT_CLASS,
-  LEARNING_CARD_CLASS,
-  LEARNING_CARD_TITLE_CLASS,
-} from "@/components/ui/page-surface";
 
 // ─── Component ───────────────────────────────────────────
 
@@ -24,11 +17,11 @@ export function TrafficSignsGrid({
 }: {
   signs: TrafficSignCatalogItem[];
 }) {
-  const { language, t } = useLanguage();
+  const { language } = useLanguage();
   const lang = language as "en" | "ar" | "nl" | "fr";
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
       {signs.map((sign) => {
         const name = getTrafficSignName(sign, lang);
         const { style } = getTrafficSignGroupInfo(sign);
@@ -38,41 +31,21 @@ export function TrafficSignsGrid({
           <Link
             key={routeCode}
             href={`/traffic-signs/${routeCode}`}
-            className="traffic-sign-card group block h-full"
+            className="traffic-sign-card group flex h-full flex-col rounded-2xl border border-border/60 bg-card p-2 shadow-sm transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:p-3"
           >
-            <Card
-              className={`${LEARNING_CARD_CLASS} ${style.cardGlow}`}
+            <div
+              className={`relative aspect-[4/3] overflow-hidden rounded-xl ${style.soft}`}
             >
-              <div className={LEARNING_CARD_ACCENT_CLASS} />
-              <CardContent className="flex h-full flex-col p-4">
-                <div
-                  className={`rounded-[1.4rem] border border-border/60 p-4 ${style.soft}`}
-                >
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-[1.1rem] bg-background/90">
-                    <SignImage
-                      src={resolveTrafficSignImage(sign)}
-                      alt={name}
-                      className="object-contain p-4 transition-transform duration-200 group-hover:scale-[1.03]"
-                    />
-                  </div>
-                </div>
+              <SignImage
+                src={resolveTrafficSignImage(sign)}
+                alt={name}
+                className="object-contain p-3"
+              />
+            </div>
 
-                <div className="mt-4 flex flex-1 flex-col">
-                  <h3 className={`${LEARNING_CARD_TITLE_CLASS} min-h-[3.1rem] line-clamp-2 sm:min-h-[3.3rem]`}>
-                    {name}
-                  </h3>
-
-                  <div className="mt-auto flex items-center justify-between border-t border-border/50 pt-3 text-sm">
-                    <span className="font-semibold text-primary">
-                      {t("common.view")}
-                    </span>
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-primary/15 bg-primary/6 text-primary transition-transform duration-200 group-hover:-translate-y-0.5">
-                      <ArrowUpRight className="h-4 w-4" />
-                    </span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            <h3 className="mt-2 break-words px-1 text-center text-sm font-bold leading-6 text-foreground sm:text-base">
+              {name}
+            </h3>
           </Link>
         );
       })}

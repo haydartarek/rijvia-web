@@ -3,20 +3,22 @@
 import { useEffect, useRef, useState } from "react";
 
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, Flag } from "lucide-react";
+import { ArrowLeft, ArrowRight, Flag, CheckCircle2, Clock, XCircle } from "lucide-react";
 import Link from "@/components/localized-link";
 import { Button } from "@/components/ui/button";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { PageLoading } from "@/components/ui/page-loading";
-import { PageSectionSurface } from "@/components/ui/page-surface";
+import { PageSectionSurface, PageMetricCard } from "@/components/ui/page-surface";
 import { FocusedExamShell } from "@/components/exam/focused-exam-shell";
 import { FocusedQuestionCard } from "@/components/exam/focused-question-card";
 import { ExamQuestionImageFrame } from "@/components/exam/exam-question-image-frame";
 import { ExitConfirmDialog } from "@/components/exam/exit-confirm-dialog";
 import { FreeExamPaywall } from "@/components/exam/free-exam-paywall";
+import { ExamLoadError } from "@/components/exam/exam-load-error";
 import { useAuth } from "@/contexts/auth-context";
 import { useLanguage } from "@/contexts/language-context";
 import { useLocalizedRouter } from "@/hooks/use-localized-router";
+import { useScrollToTop } from "@/hooks/use-scroll-to-top";
 import { buildLearningLoginHref } from "@/lib/auth-return-url";
 import { convertToPublicImageUrl } from "@/lib/image-utils";
 import { getLessonCategoryName, type HomeLessonCategory } from "@/lib/home-lessons-overview";
@@ -47,6 +49,10 @@ export default function CategoryExamMode({ categoryCode }: { categoryCode: strin
   const [busy, setBusy] = useState(false);
   const submitting = useRef(false);
   const serverOffset = useRef(0);
+  // Results, the paywall state and errors replace the questions on the same route.
+  useScrollToTop(finished || !exam);
+
+  const correctCount = feedback.filter((answer) => answer.isCorrect).length;
 
   function lock() {
     setShowFinishDialog(false);
@@ -185,7 +191,7 @@ export default function CategoryExamMode({ categoryCode }: { categoryCode: strin
     } catch (err) {
       const status = (err as { response?: { status?: number } }).response?.status;
       if (status === 403) lock();
-      else setError("common.load_error");
+      else setError("practice.submission_error");
     } finally {
       submitting.current = false;
       setBusy(false);
@@ -223,13 +229,13 @@ export default function CategoryExamMode({ categoryCode }: { categoryCode: strin
       </div>
 
       <header className="rv-container flex flex-wrap items-center justify-between gap-3 py-4">
-        <h1 className="min-w-0 break-words text-xl font-black">{name}</h1>
-        <Link className="text-sm font-bold text-primary hover:underline" href="/lessons">{t("nav.lessons")}</Link>
+        <h1 className="min-w-0 break-words text-xl font-semibold">{name}</h1>
+        <Link className="inline-flex min-h-6 items-center text-sm font-bold text-primary hover:underline" href="/lessons">{t("nav.lessons")}</Link>
       </header>
       </> : null}
-      {error ? <p role="alert" className="rv-container py-3 text-destructive">{t(error)}</p> : null}
       {exam && question && !finished ? (
         <div className="px-4 pb-8 pt-1 md:pt-2 lg:px-8">
+        <h1 className="sr-only">{name}</h1>
         <FocusedExamShell dir={isRTL ? "rtl" : "ltr"} counter={`${index + 1} / ${total}`}
           progressPercent={total ? index * 100 / total : 0}
           difficultyLabel={difficultyLabel}
@@ -243,7 +249,7 @@ export default function CategoryExamMode({ categoryCode }: { categoryCode: strin
                 {t("practice_exam.end_exam")}
               </Button>
               <Button variant="outline" size="lg" className="w-full whitespace-normal px-3" asChild>
-                <Link href="/contact" data-testid="category-exam-report-question">
+                <Link href="/contact" target="_blank" rel="noopener noreferrer" data-testid="category-exam-report-question">
                   <Flag className="h-4 w-4" aria-hidden="true" />
                   {t("practice_exam.report_question")}
                 </Link>
@@ -251,11 +257,12 @@ export default function CategoryExamMode({ categoryCode }: { categoryCode: strin
             </div>
           }>
           <FocusedQuestionCard title={localized(question, "question")} compactOptionGap compactMobile
+            feedback={error ? <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm font-semibold text-destructive">{t(error)}</p> : null}
             headerBadges={<>
-              <span className="inline-flex items-center rounded-full border border-border/60 px-2.5 py-1 text-xs font-semibold text-muted-foreground">{name}</span>
-              <Link className="text-xs font-bold text-primary hover:underline" href="/lessons">{t("nav.lessons")}</Link>
+              <span className="inline-flex items-center rounded-md border border-border/60 px-2.5 py-1 text-xs font-semibold text-muted-foreground">{name}</span>
+              <Link className="inline-flex min-h-6 items-center text-xs font-bold text-primary hover:underline" href="/lessons">{t("nav.lessons")}</Link>
             </>}
-            difficultyBadge={difficultyLabel ? <span className="inline-flex min-h-8 items-center rounded-full border border-primary/20 bg-primary/10 px-3 text-xs font-black text-primary">{difficultyLabel}</span> : undefined}
+            difficultyBadge={difficultyLabel ? <span className="inline-flex min-h-8 items-center rounded-md border border-primary/20 bg-primary/10 px-3 text-xs font-semibold text-primary">{difficultyLabel}</span> : undefined}
             media={imageUrl ? <ExamQuestionImageFrame variant="theory" className="max-lg:max-h-[28svh] max-lg:p-1.5">
               <Image src={imageUrl} alt={localized(question, "question")} fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-contain" />
             </ExamQuestionImageFrame> : undefined}
@@ -265,7 +272,7 @@ export default function CategoryExamMode({ categoryCode }: { categoryCode: strin
                 <Button
                   data-testid="exam-next"
                   size="lg"
-                  className="w-full shadow-md shadow-primary/20"
+                  className="w-full shadow-md"
                   disabled={busy || selected === null}
                   onClick={() => void nextQuestion()}
                 >
@@ -279,9 +286,18 @@ export default function CategoryExamMode({ categoryCode }: { categoryCode: strin
       ) : finished && exam ? (
         <main className="rv-container space-y-5 pb-8">
           <PageSectionSurface title={t("category_exam.completed")}>
-            <p className="text-2xl font-black text-primary" dir="ltr">
-              {feedback.filter((answer) => answer.isCorrect).length} / {total}
+            <p className="text-2xl font-semibold text-primary" dir="ltr">
+              {correctCount} / {total}
             </p>
+            {/* No pass mark exists for a category exam, so the result states counts only. */}
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <PageMetricCard icon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />} tone="success" mobileStacked
+                label={t("practice_exam.score_correct")} value={String(correctCount)} />
+              <PageMetricCard icon={<XCircle className="h-4 w-4" aria-hidden="true" />} tone="danger" mobileStacked
+                label={t("practice_exam.score_wrong")} value={String(feedback.length - correctCount)} />
+              <PageMetricCard icon={<Clock className="h-4 w-4" aria-hidden="true" />} tone="warning" mobileStacked
+                label={t("exam.unanswered")} value={String(Math.max(0, total - feedback.length))} />
+            </div>
             <Button className="mt-4 font-bold" onClick={() => setRequestKey((current) => current + 1)}>{t("category_exam.restart")}</Button>
             {exam.preview ? <Button className="mt-4 ms-3 font-bold" variant="outline" onClick={() => setPaywall(true)}>
               {t("exam.paywall.choose_plan")}
@@ -300,11 +316,16 @@ export default function CategoryExamMode({ categoryCode }: { categoryCode: strin
         </main>
       ) : (
         <main className="rv-container pb-8">
-          <PageSectionSurface title={name} description={t("category_exam.questions", { count: total })}>
-            {total > 0 && !error ? <Button onClick={() => setPaywall(true)}>
-              {t("exam.paywall.choose_plan")}
-            </Button> : <p>{t(error ?? "category_exam.empty")}</p>}
-          </PageSectionSurface>
+          {error ? (
+            <ExamLoadError message={t(error)} onRetry={() => setRequestKey((current) => current + 1)}
+              backHref="/lessons" backLabel={t("nav.lessons")} />
+          ) : (
+            <PageSectionSurface title={name} description={t("category_exam.questions", { count: total })}>
+              {total > 0 ? <Button onClick={() => setPaywall(true)}>
+                {t("exam.paywall.choose_plan")}
+              </Button> : <p>{t("category_exam.empty")}</p>}
+            </PageSectionSurface>
+          )}
         </main>
       )}
       <ExitConfirmDialog

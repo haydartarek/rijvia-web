@@ -181,7 +181,7 @@ const PUBLIC_CONTENT: Record<Language, PublicLocaleBundle> = {
       privacy: {
         eyebrow: "Your data and your rights",
         title: "Privacy Policy",
-        lastUpdated: "Last reviewed: 3 August 2026",
+        lastUpdated: "Last reviewed: 8 December 2026",
         intro:
           "This policy explains how RijVia processes personal data when you browse the public website, create an account, sign in, study, or contact us.",
         sections: [
@@ -213,7 +213,7 @@ const PUBLIC_CONTENT: Record<Language, PublicLocaleBundle> = {
           {
             title: "5. Service providers and transfers",
             paragraphs: [
-              "The production service uses Hostinger for frontend and backend hosting and Supabase for the PostgreSQL database. Google provides optional sign-in and, only after Analytics consent, Google Analytics usage measurement. Sign-in provides the verified name and email address needed to create, link, or securely access your account; Analytics receives no RijVia account identity. These providers may operate infrastructure in different countries under their own privacy and transfer safeguards. RijVia does not sell personal data or use it for third-party advertising.",
+              "The production service uses Hostinger to host the frontend, the backend and the PostgreSQL database. Google provides optional sign-in and, only after Analytics consent, Google Analytics usage measurement. Sign-in provides the verified name and email address needed to create, link, or securely access your account; Analytics receives no RijVia account identity. Stripe processes the payment when you buy a paid plan. You enter your payment details on Stripe's checkout page, and RijVia does not receive your full card number. RijVia sends Stripe your account email address, internal user ID, purchase reference, chosen plan, and checkout language, and keeps the plan, payment status, Stripe payment references, and timestamps so it can give you the access you bought. These providers may operate infrastructure in different countries under their own privacy and transfer safeguards. RijVia does not sell personal data or use it for third-party advertising.",
             ],
           },
           {
@@ -396,7 +396,7 @@ const PUBLIC_CONTENT: Record<Language, PublicLocaleBundle> = {
           {
             title: "Rules and examinations can change",
             paragraphs: [
-              "Belgian traffic rules and regional examination procedures can change. Official legal texts, current authority instructions, road signs in place, and directions from police or authorised officials take priority. The new public road code is currently scheduled to enter into force on 1 June 2027; future-law material must not be treated as current law before its effective date.",
+              "Belgian traffic rules and regional examination procedures can change. Official legal texts, current authority instructions, road signs in place, and directions from police or authorised officials take priority. The new public road code is currently scheduled to enter into force on 1 January 2028; future-law material must not be treated as current law before its effective date.",
             ],
             references: [
               {
@@ -406,7 +406,7 @@ const PUBLIC_CONTENT: Record<Language, PublicLocaleBundle> = {
               },
               {
                 id: "MOB-BE-FUTURE-ROAD-CODE",
-                label: "FPS Mobility and Transport: public road code from 1 June 2027",
+                label: "FPS Mobility and Transport: the new public road code",
                 url: OFFICIAL_URLS.futureRoadCode,
               },
             ],
@@ -585,7 +585,7 @@ const PUBLIC_CONTENT: Record<Language, PublicLocaleBundle> = {
       privacy: {
         eyebrow: "Uw gegevens en rechten",
         title: "Privacybeleid",
-        lastUpdated: "Laatst nagekeken: 3 augustus 2026",
+        lastUpdated: "Laatst nagekeken: 8 december 2026",
         intro:
           "Dit beleid legt uit hoe RijVia persoonsgegevens verwerkt wanneer u de openbare website bezoekt, een account maakt, inlogt, studeert of contact opneemt.",
         sections: [
@@ -617,7 +617,7 @@ const PUBLIC_CONTENT: Record<Language, PublicLocaleBundle> = {
           {
             title: "5. Dienstverleners en doorgiften",
             paragraphs: [
-              "De productiedienst gebruikt Hostinger voor frontend- en backendhosting en Supabase voor PostgreSQL. Google verzorgt de optionele login en, uitsluitend na toestemming voor Analyse, gebruiksmeting met Google Analytics. De login levert de geverifieerde naam en het e-mailadres voor het account; Analytics ontvangt geen RijVia-accountidentiteit. Deze dienstverleners kunnen infrastructuur in verschillende landen gebruiken onder hun eigen privacy- en doorgiftemaatregelen. RijVia verkoopt geen persoonsgegevens en gebruikt ze niet voor advertenties van derden.",
+              "De productiedienst gebruikt Hostinger voor het hosten van de frontend, de backend en de PostgreSQL-database. Google verzorgt de optionele login en, uitsluitend na toestemming voor Analyse, gebruiksmeting met Google Analytics. De login levert de geverifieerde naam en het e-mailadres voor het account; Analytics ontvangt geen RijVia-accountidentiteit. Stripe verwerkt de betaling wanneer u een betaald pakket koopt. U voert uw betaalgegevens in op de betaalpagina van Stripe en RijVia ontvangt uw volledige kaartnummer niet. RijVia stuurt Stripe het e-mailadres van uw account, de interne gebruikers-ID, de aankoopreferentie, het gekozen pakket en de taal van het betaalscherm, en bewaart het pakket, de betaalstatus, de betaalreferenties van Stripe en de tijdstippen om u toegang te geven tot wat u kocht. Deze dienstverleners kunnen infrastructuur in verschillende landen gebruiken onder hun eigen privacy- en doorgiftemaatregelen. RijVia verkoopt geen persoonsgegevens en gebruikt ze niet voor advertenties van derden.",
             ],
           },
           {
@@ -800,7 +800,7 @@ const PUBLIC_CONTENT: Record<Language, PublicLocaleBundle> = {
           {
             title: "Regels en examens kunnen veranderen",
             paragraphs: [
-              "Belgische verkeersregels en regionale examenprocedures kunnen wijzigen. Officiële wetgeving, actuele instructies, aanwezige verkeersborden en aanwijzingen van bevoegde personen hebben voorrang. De nieuwe Code van de openbare weg is momenteel gepland voor 1 juni 2027; toekomstige regels gelden niet vóór hun inwerkingtreding.",
+              "Belgische verkeersregels en regionale examenprocedures kunnen wijzigen. Officiële wetgeving, actuele instructies, aanwezige verkeersborden en aanwijzingen van bevoegde personen hebben voorrang. De nieuwe Code van de openbare weg is momenteel gepland voor 1 januari 2028; toekomstige regels gelden niet vóór hun inwerkingtreding.",
             ],
             references: [
               {
@@ -810,7 +810,7 @@ const PUBLIC_CONTENT: Record<Language, PublicLocaleBundle> = {
               },
               {
                 id: "MOB-BE-FUTURE-ROAD-CODE",
-                label: "FOD Mobiliteit en Vervoer: Code van de openbare weg vanaf 1 juni 2027",
+                label: "FOD Mobiliteit en Vervoer: de nieuwe Code van de openbare weg",
                 url: OFFICIAL_URLS.futureRoadCode,
               },
             ],
@@ -989,7 +989,7 @@ const PUBLIC_CONTENT: Record<Language, PublicLocaleBundle> = {
       privacy: {
         eyebrow: "Vos données et vos droits",
         title: "Politique de confidentialité",
-        lastUpdated: "Dernière vérification : 3 août 2026",
+        lastUpdated: "Dernière vérification : 8 décembre 2026",
         intro:
           "Cette politique explique comment RijVia traite les données personnelles lorsque vous consultez le site public, créez un compte, vous connectez, étudiez ou nous contactez.",
         sections: [
@@ -1021,7 +1021,7 @@ const PUBLIC_CONTENT: Record<Language, PublicLocaleBundle> = {
           {
             title: "5. Prestataires et transferts",
             paragraphs: [
-              "Le service utilise Hostinger pour l'hébergement du frontend et du backend et Supabase pour PostgreSQL. Google fournit la connexion facultative et, uniquement après consentement à l'Analyse, la mesure d'usage avec Google Analytics. La connexion transmet le nom vérifié et l'adresse e-mail nécessaires au compte ; Analytics ne reçoit aucune identité de compte RijVia. Ces prestataires peuvent exploiter une infrastructure dans différents pays selon leurs garanties. RijVia ne vend pas de données et ne les utilise pas pour la publicité de tiers.",
+              "Le service utilise Hostinger pour l'hébergement du frontend, du backend et de la base de données PostgreSQL. Google fournit la connexion facultative et, uniquement après consentement à l'Analyse, la mesure d'usage avec Google Analytics. La connexion transmet le nom vérifié et l'adresse e-mail nécessaires au compte ; Analytics ne reçoit aucune identité de compte RijVia. Stripe traite le paiement lorsque vous achetez une formule payante. Vous saisissez vos données de paiement sur la page de paiement de Stripe et RijVia ne reçoit pas votre numéro de carte complet. RijVia transmet à Stripe l'adresse e-mail de votre compte, l'identifiant interne de l'utilisateur, la référence d'achat, la formule choisie et la langue de la page de paiement, et conserve la formule, l'état du paiement, les références de paiement Stripe et les horodatages afin de vous donner l'accès acheté. Ces prestataires peuvent exploiter une infrastructure dans différents pays selon leurs garanties. RijVia ne vend pas de données et ne les utilise pas pour la publicité de tiers.",
             ],
           },
           {
@@ -1204,7 +1204,7 @@ const PUBLIC_CONTENT: Record<Language, PublicLocaleBundle> = {
           {
             title: "Les règles et examens peuvent changer",
             paragraphs: [
-              "Les règles belges et procédures régionales peuvent évoluer. Les textes officiels, instructions actuelles, panneaux sur place et ordres des agents compétents priment. Le nouveau Code de la voie publique est actuellement prévu pour le 1er juin 2027; une règle future ne doit pas être appliquée avant son entrée en vigueur.",
+              "Les règles belges et procédures régionales peuvent évoluer. Les textes officiels, instructions actuelles, panneaux sur place et ordres des agents compétents priment. Le nouveau Code de la voie publique est actuellement prévu pour le 1er janvier 2028; une règle future ne doit pas être appliquée avant son entrée en vigueur.",
             ],
             references: [
               {
@@ -1214,7 +1214,7 @@ const PUBLIC_CONTENT: Record<Language, PublicLocaleBundle> = {
               },
               {
                 id: "MOB-BE-FUTURE-ROAD-CODE",
-                label: "SPF Mobilité et Transports : Code de la voie publique au 1er juin 2027",
+                label: "SPF Mobilité et Transports : le nouveau Code de la voie publique",
                 url: OFFICIAL_URLS.futureRoadCode,
               },
             ],
@@ -1393,7 +1393,7 @@ const PUBLIC_CONTENT: Record<Language, PublicLocaleBundle> = {
       privacy: {
         eyebrow: "بياناتك وحقوقك",
         title: "سياسة الخصوصية",
-        lastUpdated: "آخر مراجعة: 3 أغسطس 2026",
+        lastUpdated: "آخر مراجعة: 8 ديسمبر 2026",
         intro:
           "توضح هذه السياسة كيفية معالجة RijVia للبيانات الشخصية عند تصفح الموقع العام أو إنشاء حساب أو تسجيل الدخول أو الدراسة أو التواصل معنا.",
         sections: [
@@ -1425,7 +1425,7 @@ const PUBLIC_CONTENT: Record<Language, PublicLocaleBundle> = {
           {
             title: "5. مقدمو الخدمة ونقل البيانات",
             paragraphs: [
-              "تستخدم الخدمة Hostinger لاستضافة الواجهة والخادم الخلفي وSupabase لقاعدة PostgreSQL. ويوفّر Google تسجيل الدخول الاختياري، ويوفّر قياس الاستخدام عبر Google Analytics فقط بعد الموافقة على التحليلات. يرسل تسجيل الدخول الاسم الموثق والبريد اللازمين للحساب، بينما لا يتلقى Analytics هوية حساب RijVia. قد يشغّل هؤلاء المزودون بنية في بلدان مختلفة وفق ضماناتهم. لا تبيع RijVia البيانات الشخصية ولا تستخدمها لإعلانات الغير.",
+              "تستخدم الخدمة Hostinger لاستضافة الواجهة والخادم الخلفي وقاعدة بيانات PostgreSQL. ويوفّر Google تسجيل الدخول الاختياري، ويوفّر قياس الاستخدام عبر Google Analytics فقط بعد الموافقة على التحليلات. يرسل تسجيل الدخول الاسم الموثق والبريد اللازمين للحساب، بينما لا يتلقى Analytics هوية حساب RijVia. ويعالج Stripe الدفع عند شرائك باقة مدفوعة. تُدخل بيانات الدفع في صفحة الدفع الخاصة بـ Stripe، ولا تستلم RijVia رقم بطاقتك الكامل. وترسل RijVia إلى Stripe بريد حسابك الإلكتروني ومعرّف المستخدم الداخلي ومرجع الشراء والباقة المختارة ولغة صفحة الدفع، وتحتفظ بالباقة وحالة الدفع ومراجع الدفع لدى Stripe والتواريخ لتمنحك الوصول الذي اشتريته. قد يشغّل هؤلاء المزودون بنية في بلدان مختلفة وفق ضماناتهم. لا تبيع RijVia البيانات الشخصية ولا تستخدمها لإعلانات الغير.",
             ],
           },
           {
@@ -1608,7 +1608,7 @@ const PUBLIC_CONTENT: Record<Language, PublicLocaleBundle> = {
           {
             title: "قد تتغير القواعد والامتحانات",
             paragraphs: [
-              "قد تتغير قواعد المرور البلجيكية وإجراءات الامتحان الإقليمية. تتقدم النصوص الرسمية والتعليمات الحالية والعلامات الموجودة وتوجيهات المسؤولين المختصين. من المقرر حاليًا أن يدخل قانون الطريق العام الجديد حيز التنفيذ في 1 يونيو 2027؛ ولا تُعامل القواعد المستقبلية كقانون نافذ قبل تاريخها.",
+              "قد تتغير قواعد المرور البلجيكية وإجراءات الامتحان الإقليمية. تتقدم النصوص الرسمية والتعليمات الحالية والعلامات الموجودة وتوجيهات المسؤولين المختصين. من المقرر حاليًا أن يدخل قانون الطريق العام الجديد حيز التنفيذ في 1 يناير 2028؛ ولا تُعامل القواعد المستقبلية كقانون نافذ قبل تاريخها.",
             ],
             references: [
               {
@@ -1618,7 +1618,7 @@ const PUBLIC_CONTENT: Record<Language, PublicLocaleBundle> = {
               },
               {
                 id: "MOB-BE-FUTURE-ROAD-CODE",
-                label: "الخدمة العامة الاتحادية للتنقل والنقل: قانون الطريق العام من 1 يونيو 2027",
+                label: "الخدمة العامة الاتحادية للتنقل والنقل: قانون الطريق العام الجديد",
                 url: OFFICIAL_URLS.futureRoadCode,
               },
             ],

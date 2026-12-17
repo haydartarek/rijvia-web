@@ -108,6 +108,21 @@ it("shows a retryable error instead of an empty inbox when loading fails", async
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
 
+it("tells assistive tech when the panel is open and closes it with Escape", async () => {
+  mockGetNotifications.mockResolvedValueOnce(notifications(2));
+  render(<NotificationPanel />);
+  const bell = screen.getByRole("button", { name: labels[mockLanguage]["notif.title"] });
+  expect(bell).toHaveAttribute("aria-expanded", "false");
+
+  fireEvent.click(bell);
+  expect(bell).toHaveAttribute("aria-expanded", "true");
+  expect(await screen.findByRole("dialog", { name: labels[mockLanguage]["notif.title"] })).toBeInTheDocument();
+
+  fireEvent.keyDown(document, { key: "Escape" });
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  expect(bell).toHaveAttribute("aria-expanded", "false");
+});
+
 async function openPanel() {
   fireEvent.click(
     screen.getByRole("button", {

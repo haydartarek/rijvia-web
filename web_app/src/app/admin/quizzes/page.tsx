@@ -10,6 +10,9 @@ import { apiClient, isServiceUnavailable, logApiError } from "@/lib/api";
 import { API_ENDPOINTS } from "@/lib/constants";
 import { useLanguage } from "@/contexts/language-context";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminPagination from "@/components/admin/AdminPagination";
+import AdminSortableHeader from "@/components/admin/AdminSortableHeader";
+import { parseOptionParam, parsePageParam } from "@/lib/admin-list-params";
 import { ServiceUnavailableBanner } from "@/components/ui/service-unavailable-banner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -28,10 +31,6 @@ import {
   CheckCircle2,
   AlertTriangle,
   X,
-  ChevronsLeft,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsRight,
 } from "lucide-react";
 
 // ─── Types ─────────────────────────────────────────────
@@ -103,14 +102,25 @@ const DIFFICULTY_COLORS: Record<string, string> = {
 type SortField = "id" | "questionEn" | "difficultyLevel" | "createdAt";
 type SortDir = "asc" | "desc";
 
+const SORT_FIELDS: readonly SortField[] = [
+  "id",
+  "questionEn",
+  "difficultyLevel",
+  "createdAt",
+];
+
 // ─── Helpers ────────────────────────────────────────────
 
-function generatePageNumbers(current: number, total: number): number[] {
-  const pages: number[] = [];
-  for (let i = 0; i < total; i++) {
-    if (i === 0 || i === total - 1 || Math.abs(i - current) <= 2) pages.push(i);
-  }
-  return pages;
+function parseSizeParam(value: string | null): number {
+  return parseOptionParam(value, PAGE_SIZE_OPTIONS, 20);
+}
+
+function parseSortField(value: string | null): SortField {
+  return parseOptionParam(value, SORT_FIELDS, "createdAt");
+}
+
+function parseSortDir(value: string | null): SortDir {
+  return parseOptionParam(value, ["asc", "desc"] as const, "desc");
 }
 
 function DetailLang({
@@ -129,7 +139,7 @@ function DetailLang({
       className="rounded-xl border border-border/50 bg-muted/30 p-3"
       dir={dir}
     >
-      <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide mb-1">
+      <p className="text-xs font-bold text-muted-foreground  mb-1">
         {label}
       </p>
       <p
@@ -158,13 +168,13 @@ export default function AdminQuizzesPage() {
   const [error, setError] = useState<string | null>(null);
   const [categories, setCategories] = useState<CategoryOption[]>([]);
 
-  const [page, setPage] = useState(Number(searchParams.get("page")) || 0);
-  const [size, setSize] = useState(Number(searchParams.get("size")) || 20);
+  const [page, setPage] = useState(parsePageParam(searchParams.get("page")));
+  const [size, setSize] = useState(parseSizeParam(searchParams.get("size")));
   const [sortField, setSortField] = useState<SortField>(
-    (searchParams.get("sortField") as SortField) || "createdAt",
+    parseSortField(searchParams.get("sortField")),
   );
   const [sortDir, setSortDir] = useState<SortDir>(
-    (searchParams.get("sortDir") as SortDir) || "desc",
+    parseSortDir(searchParams.get("sortDir")),
   );
   const [categoryFilter, setCategoryFilter] = useState(
     searchParams.get("categoryCode") || "",
@@ -284,6 +294,7 @@ export default function AdminQuizzesPage() {
       setQuestions(res.data.items);
       setTotalItems(res.data.totalItems);
       setTotalPages(res.data.totalPages);
+      setServiceUnavailable(false);
     } catch (err) {
       if (id !== fetchIdRef.current) return;
       logApiError("Failed to fetch admin quiz questions", err);
@@ -433,13 +444,6 @@ export default function AdminQuizzesPage() {
   const getAvailabilityLabel = (isActive: boolean) =>
     isActive ? t("admin.quizzes.active") : t("admin.quizzes.inactive");
 
-  const SortIcon = ({ field }: { field: SortField }) =>
-    sortField === field ? (
-      <span className="text-primary ml-1">{sortDir === "asc" ? "↑" : "↓"}</span>
-    ) : (
-      <span className="text-muted-foreground/40 ml-1">↕</span>
-    );
-
   const startIdx = totalItems > 0 ? page * size + 1 : 0;
   const endIdx = Math.min(page * size + questions.length, totalItems);
 
@@ -479,11 +483,25 @@ export default function AdminQuizzesPage() {
         <ServiceUnavailableBanner onRetry={fetchQuestions} />
       )}
 
+      {/* A failed refresh must not leave stale rows on screen without a warning. */}
+      {error && questions.length > 0 && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+        >
+          <span className="font-semibold">{error}</span>
+          <Button variant="outline" size="sm" onClick={fetchQuestions}>
+            {t("admin.quizzes.retry")}
+          </Button>
+        </div>
+      )}
+
       {/* Toast */}
       {toast && (
         <div
+          role={toast.type === "error" ? "alert" : "status"}
           className={cn(
-            "fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-max max-w-md rounded-2xl shadow-2xl text-sm font-semibold animate-in fade-in slide-in-from-bottom-2 duration-300",
+            "fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-max max-w-md rounded-2xl shadow-lg text-sm font-semibold animate-in fade-in slide-in-from-bottom-2 duration-300",
             toast.type === "success"
               ? "bg-green-600 text-white"
               : "bg-destructive text-white",
@@ -510,6 +528,8 @@ export default function AdminQuizzesPage() {
               )}
             </div>
             <button
+              type="button"
+              aria-label={t("common.close")}
               onClick={() => setToast(null)}
               className="opacity-70 hover:opacity-100 transition-opacity flex-shrink-0"
             >
@@ -531,7 +551,7 @@ export default function AdminQuizzesPage() {
           },
         ]}
         actions={
-          <Button asChild className="gap-2 shadow-md shadow-primary/20">
+          <Button asChild className="gap-2 shadow-md">
             <Link href="/admin/quizzes/new">
               <Plus className="w-4 h-4" />
               {t("admin.quizzes.add_new")}
@@ -547,7 +567,7 @@ export default function AdminQuizzesPage() {
       {distribution && (
         <div className="rounded-2xl border border-border/50 bg-card p-4 shadow-sm">
           <div>
-            <h2 className="font-black text-foreground">
+            <h2 className="font-semibold text-foreground">
               {t("admin.quizzes.distribution_title")}
             </h2>
             <p className="text-xs text-muted-foreground">
@@ -563,7 +583,7 @@ export default function AdminQuizzesPage() {
                 key={position.label}
                 className="rounded-xl border border-border/50 bg-muted/25 p-3 text-center"
               >
-                <p className="text-lg font-black text-primary">
+                <p className="text-lg font-semibold text-primary">
                   {position.label}
                 </p>
                 <p className="text-sm font-bold text-foreground">
@@ -582,21 +602,23 @@ export default function AdminQuizzesPage() {
       {/* Filters */}
       <div className="flex flex-wrap gap-3 items-center">
         <div className="relative flex-1 min-w-[200px] max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             id="admin-quizzes-search"
             name="quizzesSearch"
             type="text"
             autoComplete="off"
+            aria-label={t("admin.quizzes.search_placeholder")}
             placeholder={t("admin.quizzes.search_placeholder")}
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 rounded-xl border border-border/50 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+            className="w-full ps-9 pe-3 py-2 rounded-xl border border-border/50 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 transition"
           />
         </div>
         <select
           id="admin-quizzes-category-filter"
           name="categoryFilter"
+          aria-label={t("admin.quizzes.col_category")}
           value={categoryFilter}
           onChange={(e) => handleCategoryChange(e.target.value)}
           className={NATIVE_SELECT_COMPACT_CLASS}
@@ -611,6 +633,7 @@ export default function AdminQuizzesPage() {
         <select
           id="admin-quizzes-difficulty-filter"
           name="difficultyFilter"
+          aria-label={t("admin.quizzes.col_difficulty")}
           value={difficultyFilter}
           onChange={(e) => handleDifficultyChange(e.target.value)}
           className={NATIVE_SELECT_COMPACT_CLASS}
@@ -625,6 +648,7 @@ export default function AdminQuizzesPage() {
         <select
           id="admin-quizzes-image-filter"
           name="imageFilter"
+          aria-label={t("admin.quizzes.col_image")}
           value={imageFilter}
           onChange={(e) => handleImageChange(e.target.value)}
           className={NATIVE_SELECT_COMPACT_CLASS}
@@ -636,6 +660,7 @@ export default function AdminQuizzesPage() {
         <select
           id="admin-quizzes-page-size"
           name="pageSize"
+          aria-label={t("admin.quizzes.per_page")}
           value={size}
           onChange={(e) => handleSizeChange(Number(e.target.value))}
           className={NATIVE_SELECT_COMPACT_CLASS}
@@ -667,31 +692,29 @@ export default function AdminQuizzesPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-muted/50 border-b border-border/40">
-              <tr className="text-xs uppercase tracking-wide text-muted-foreground">
-                <th
-                  className="px-4 py-3 text-start font-semibold cursor-pointer select-none w-14"
-                  onClick={() => handleSort("id")}
-                >
-                  {t("admin.quizzes.col_no")}
-                  <SortIcon field="id" />
-                </th>
-                <th
-                  className="px-4 py-3 text-start font-semibold cursor-pointer select-none"
-                  onClick={() => handleSort("questionEn")}
-                >
-                  {t("admin.quizzes.col_question")}
-                  <SortIcon field="questionEn" />
-                </th>
+              <tr className="text-xs  text-muted-foreground">
+                <AdminSortableHeader
+                  className="w-14"
+                  label={t("admin.quizzes.col_no")}
+                  active={sortField === "id"}
+                  direction={sortDir}
+                  onSort={() => handleSort("id")}
+                />
+                <AdminSortableHeader
+                  label={t("admin.quizzes.col_question")}
+                  active={sortField === "questionEn"}
+                  direction={sortDir}
+                  onSort={() => handleSort("questionEn")}
+                />
                 <th className="px-4 py-3 text-start font-semibold">
                   {t("admin.quizzes.col_category")}
                 </th>
-                <th
-                  className="px-4 py-3 text-start font-semibold cursor-pointer select-none"
-                  onClick={() => handleSort("difficultyLevel")}
-                >
-                  {t("admin.quizzes.col_difficulty")}
-                  <SortIcon field="difficultyLevel" />
-                </th>
+                <AdminSortableHeader
+                  label={t("admin.quizzes.col_difficulty")}
+                  active={sortField === "difficultyLevel"}
+                  direction={sortDir}
+                  onSort={() => handleSort("difficultyLevel")}
+                />
                 <th className="px-4 py-3 text-center font-semibold">
                   {t("admin.quizzes.col_image")}
                 </th>
@@ -711,7 +734,7 @@ export default function AdminQuizzesPage() {
                 <tr>
                   <td colSpan={8} className="px-4 py-16 text-center">
                     <div className="space-y-2">
-                      <div className="text-4xl">📋</div>
+                      <ClipboardList className="mx-auto h-10 w-10 text-muted-foreground" aria-hidden="true" />
                       <p className="text-muted-foreground">
                         {t("admin.quizzes.no_results")}
                       </p>
@@ -786,10 +809,17 @@ export default function AdminQuizzesPage() {
                         <div className="flex items-center justify-end gap-1">
                           {/* Expand */}
                           <button
+                            type="button"
+                            aria-expanded={expandedId === q.id}
+                            aria-label={
+                              expandedId === q.id
+                                ? t("admin.quizzes.collapse")
+                                : t("admin.quizzes.expand")
+                            }
                             onClick={() =>
                               setExpandedId(expandedId === q.id ? null : q.id)
                             }
-                            className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all"
+                            className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition"
                           >
                             {expandedId === q.id ? (
                               <ChevronUp className="w-4 h-4" />
@@ -800,7 +830,8 @@ export default function AdminQuizzesPage() {
                           {/* Edit */}
                           <Link
                             href={buildAdminQuizEditHref(q.id, searchParams)}
-                            className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-blue-600 hover:bg-blue-500/10 transition-all"
+                            aria-label={t("admin.quizzes.edit")}
+                            className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </Link>
@@ -825,8 +856,10 @@ export default function AdminQuizzesPage() {
                             </div>
                           ) : (
                             <button
+                              type="button"
+                              aria-label={t("admin.quizzes.delete")}
                               onClick={() => setDeleteId(q.id)}
-                              className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all"
+                              className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -841,7 +874,7 @@ export default function AdminQuizzesPage() {
                         <td colSpan={8} className="px-6 py-4 space-y-4">
                           {q.contentImageUrl && (
                             <div className="rounded-2xl border border-border/40 bg-card/80 p-4">
-                              <p className="text-xs font-black text-muted-foreground uppercase tracking-wide mb-3">
+                              <p className="text-xs font-semibold text-muted-foreground  mb-3">
                                 {t("admin.quizzes.col_image")}
                               </p>
                               <Image
@@ -876,7 +909,7 @@ export default function AdminQuizzesPage() {
                           </div>
 
                           <div>
-                            <p className="mb-2 text-xs font-black uppercase tracking-wide text-muted-foreground">
+                            <p className="mb-2 text-xs font-semibold  text-muted-foreground">
                               {t("admin.quizzes.form.explanations")}
                             </p>
                             <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
@@ -914,11 +947,11 @@ export default function AdminQuizzesPage() {
 
                           {q.options?.length > 0 && (
                             <div className="space-y-2">
-                              <p className="text-xs font-black text-muted-foreground uppercase tracking-wide">
+                              <p className="text-xs font-semibold text-muted-foreground ">
                                 {t("admin.quizzes.answer_options")}
                               </p>
                               <div className="space-y-1.5">
-                                {q.options
+                                {[...q.options]
                                   .sort(
                                     (a, b) => a.displayOrder - b.displayOrder,
                                   )
@@ -969,13 +1002,13 @@ export default function AdminQuizzesPage() {
                             {q.createdAt && (
                               <span>
                                 {t("admin.quizzes.meta_created")}:{" "}
-                                {new Date(q.createdAt).toLocaleDateString()}
+                                {new Date(q.createdAt).toLocaleDateString(language)}
                               </span>
                             )}
                             {q.updatedAt && (
                               <span>
                                 {t("admin.quizzes.meta_updated")}:{" "}
-                                {new Date(q.updatedAt).toLocaleDateString()}
+                                {new Date(q.updatedAt).toLocaleDateString(language)}
                               </span>
                             )}
                           </div>
@@ -989,66 +1022,14 @@ export default function AdminQuizzesPage() {
           </table>
         </div>
 
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between px-4 py-3 border-t border-border/40 bg-muted/30">
-            <p className="text-xs text-muted-foreground font-medium">
-              {t("admin.quizzes.page_info")
-                .replace("{current}", String(page + 1))
-                .replace("{total}", String(totalPages))}
-            </p>
-            <div className="flex items-center gap-1">
-              <button
-                onClick={() => handlePageChange(0)}
-                disabled={page <= 0}
-                className="w-7 h-7 rounded-lg border border-border/50 flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-              >
-                <ChevronsLeft className="w-3.5 h-3.5" />
-              </button>
-              <button
-                onClick={() => handlePageChange(page - 1)}
-                disabled={page <= 0}
-                className="w-7 h-7 rounded-lg border border-border/50 flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-              </button>
-              {generatePageNumbers(page, totalPages).map((p, idx, arr) => (
-                <span key={`${p}-${idx}`} className="flex items-center">
-                  {idx > 0 && arr[idx - 1] !== p - 1 && (
-                    <span className="px-1 text-muted-foreground text-xs">
-                      …
-                    </span>
-                  )}
-                  <button
-                    onClick={() => handlePageChange(p)}
-                    className={cn(
-                      "w-7 h-7 rounded-lg text-xs font-semibold transition-all",
-                      p === page
-                        ? "bg-primary text-primary-foreground shadow-sm"
-                        : "border border-border/50 text-foreground hover:bg-muted",
-                    )}
-                  >
-                    {p + 1}
-                  </button>
-                </span>
-              ))}
-              <button
-                onClick={() => handlePageChange(page + 1)}
-                disabled={page >= totalPages - 1}
-                className="w-7 h-7 rounded-lg border border-border/50 flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-              >
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-              <button
-                onClick={() => handlePageChange(totalPages - 1)}
-                disabled={page >= totalPages - 1}
-                className="w-7 h-7 rounded-lg border border-border/50 flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-              >
-                <ChevronsRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        )}
+        <AdminPagination
+          page={page}
+          totalPages={totalPages}
+          onPageChange={handlePageChange}
+          info={t("admin.quizzes.page_info")
+            .replace("{current}", String(page + 1))
+            .replace("{total}", String(totalPages))}
+        />
       </div>
     </div>
   );

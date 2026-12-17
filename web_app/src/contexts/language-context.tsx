@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { DEFAULT_LANGUAGE, STORAGE_KEYS } from "@/lib/constants";
+import { applyPlurals } from "@/lib/plural-message";
 import {
   ALL_MESSAGES,
   getInitialClientLanguage,
@@ -256,10 +257,11 @@ export function LanguageProvider({
         Object.entries(params).forEach(([k, v]) => {
           str = str.replaceAll(`{${k}}`, String(v));
         });
+        str = applyPlurals(str, params, language);
       }
       return str;
     },
-    [translations],
+    [translations, language],
   );
 
   return (

@@ -200,7 +200,7 @@ export function FreeExamPaywall({
 
           {/* Benefits */}
           <section className="order-4 mx-5 mt-7 rounded-2xl lg:order-none lg:mt-6 border border-border/60 bg-card p-4">
-            <h3 className="mb-3 text-base font-black text-secondary">
+            <h3 className="mb-3 text-base font-semibold text-secondary">
               {t("exam.paywall.benefits_title")}
             </h3>
             <ul className="space-y-3">
@@ -219,7 +219,7 @@ export function FreeExamPaywall({
 
           {/* How access works — vertical timeline (line follows text direction) */}
           <section className="order-5 mx-5 mt-7 pb-7 lg:order-none">
-            <h3 className="mb-4 text-base font-black text-secondary">
+            <h3 className="mb-4 text-base font-semibold text-secondary">
               {t("exam.paywall.how_title")}
             </h3>
             <ol className="space-y-5">
@@ -234,7 +234,7 @@ export function FreeExamPaywall({
                   <span
                     aria-hidden
                     className={[
-                      "grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-black",
+                      "grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-semibold",
                       i === 0
                         ? "bg-primary text-primary-foreground"
                         : "bg-primary/10 text-primary",
@@ -262,7 +262,7 @@ export function FreeExamPaywall({
               isRTL ? "text-right sm:text-right" : "text-left sm:text-left",
             ].join(" ")}
           >
-            <DialogTitle className="text-2xl font-black leading-snug text-secondary">
+            <DialogTitle className="text-2xl font-semibold leading-snug text-secondary">
               {t(categoryCode ? "category_exam.title" : "exam.paywall.title", {
                 number: nextQuestionNumber,
               })}
@@ -303,13 +303,13 @@ export function FreeExamPaywall({
                     className={[
                       "relative flex min-h-[76px] w-full items-center gap-3.5 rounded-2xl px-4 py-3.5 text-start outline-none transition-[background,border-color,box-shadow,transform] duration-150 active:scale-[0.99] focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-default",
                       selected
-                        ? "border-2 border-primary bg-primary/5 shadow-md shadow-primary/10"
+                        ? "border-2 border-primary bg-primary/5 shadow-md"
                         : "border-[1.5px] border-border bg-card hover:border-primary/50",
                     ].join(" ")}
                   >
                     <span
                         className={[
-                          "absolute -top-3 end-4 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-bold",
+                          "absolute -top-3 end-4 whitespace-nowrap rounded-md px-2.5 py-0.5 text-xs font-bold",
                           selected
                             ? "bg-primary text-primary-foreground"
                             : "bg-secondary text-secondary-foreground",
@@ -350,7 +350,7 @@ export function FreeExamPaywall({
 
                     <bdi
                       dir="ltr"
-                      className="shrink-0 text-2xl font-black tabular-nums text-foreground"
+                      className="shrink-0 text-2xl font-semibold tabular-nums text-foreground"
                     >
                       {formatPlanPrice(plan, language)}
                     </bdi>
@@ -376,7 +376,7 @@ export function FreeExamPaywall({
           <Button
             size="lg"
             aria-busy={busy}
-            className="h-14 w-full gap-2.5 rounded-full text-base font-black shadow-lg shadow-primary/25 transition-transform active:scale-[0.98]"
+            className="h-14 w-full gap-2.5 rounded-md text-base font-semibold shadow-lg transition-transform active:scale-[0.98]"
             disabled={busy || !PAYMENTS_ENABLED}
             onClick={() => void continueToCheckout()}
           >

@@ -1,14 +1,19 @@
 import type { ReactNode } from "react";
-import type { Root } from "hast";
+import type { Element, ElementContent, Root, Text } from "hast";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { cn } from "@/lib/utils";
+import { articleLinkTarget, planContextualLinks, normaliseTarget } from "@/components/seo/contextual-links";
+import { localizeHref } from "@/lib/i18n-routing";
+import type { SiteLocale } from "@/lib/site-copy";
 
 interface ArticleMarkdownProps {
   body: string;
   className?: string;
   typography?: Partial<ArticleTypography> | null;
   afterSecondParagraph?: ReactNode;
+  /** Turns phrases already in the body into links to lessons, signs and practice. */
+  contextualLinks?: { locale: SiteLocale; selfPath: string; exclude: readonly string[] };
 }
 
 function markSecondParagraph() {
@@ -20,6 +25,54 @@ function markSecondParagraph() {
     if (paragraph?.type === "element") {
       paragraph.properties.dataLearningCards = true;
     }
+  };
+}
+
+type ContextualLinkOptions = NonNullable<ArticleMarkdownProps["contextualLinks"]>;
+
+const NOT_LINKABLE = new Set(["a", "h1", "h2", "h3", "h4", "h5", "h6", "code", "pre", "table"]);
+
+function linkPhrases({ locale, selfPath, exclude }: ContextualLinkOptions) {
+  return () => (tree: Root) => {
+    const texts: { parent: Element; node: Text }[] = [];
+    const written = new Set(exclude.map(normaliseTarget));
+    const walk = (parent: Root | Element, inText: boolean) => {
+      for (const child of parent.children) {
+        if (child.type === "text" && inText && parent.type === "element") {
+          texts.push({ parent, node: child });
+        } else if (child.type === "element") {
+          if (child.tagName === "a") written.add(normaliseTarget(String(child.properties.href ?? "")));
+          if (!NOT_LINKABLE.has(child.tagName)) walk(child, inText || child.tagName === "p" || child.tagName === "li");
+        }
+      }
+    };
+    walk(tree, false);
+
+    const plan = planContextualLinks({
+      blocks: texts.map(({ node }) => node.value),
+      language: locale,
+      selfPath,
+      used: written,
+      limit: 6,
+    });
+
+    texts.forEach(({ parent, node }, index) => {
+      if (!plan[index].length) return;
+      const parts: ElementContent[] = [];
+      let position = 0;
+      for (const link of [...plan[index]].sort((a, b) => a.start - b.start)) {
+        parts.push({ type: "text", value: node.value.slice(position, link.start) });
+        parts.push({
+          type: "element",
+          tagName: "a",
+          properties: { href: link.href },
+          children: [{ type: "text", value: node.value.slice(link.start, link.end) }],
+        });
+        position = link.end;
+      }
+      parts.push({ type: "text", value: node.value.slice(position) });
+      parent.children.splice(parent.children.indexOf(node), 1, ...parts);
+    });
   };
 }
 
@@ -82,13 +135,22 @@ function isSafeArticleHref(href: string | undefined): href is string {
   );
 }
 
+function inLocale(href: string | undefined, locale: SiteLocale | undefined) {
+  if (!href || !locale) return href;
+  const target = articleLinkTarget(href, locale);
+  return target.keep ? target.path : localizeHref(target.path, locale);
+}
+
 function SafeLink({
-  href,
+  href: written,
+  locale,
   children,
 }: {
   href?: string;
+  locale?: SiteLocale;
   children?: ReactNode;
 }) {
+  const href = inLocale(written, locale);
   if (!isSafeArticleHref(href)) {
     return <span>{children}</span>;
   }
@@ -97,7 +159,8 @@ function SafeLink({
 
   return (
     <a
-      href={href}
+      // English has no URL prefix: an "/en/…" link written in an article would only reach the page through a redirect.
+      href={href.replace(/^\/en(?=$|[?#])/, "/").replace(/^\/en\/+/, "/")}
       target={external ? "_blank" : undefined}
       rel={external ? "noreferrer" : undefined}
       className="font-bold text-primary underline decoration-primary/35 underline-offset-4 transition-colors hover:text-primary/75"
@@ -112,6 +175,7 @@ export default function ArticleMarkdown({
   className,
   typography,
   afterSecondParagraph,
+  contextualLinks,
 }: ArticleMarkdownProps) {
   const styles: ArticleTypography = {
     ...DEFAULT_ARTICLE_TYPOGRAPHY,
@@ -125,26 +189,29 @@ export default function ArticleMarkdown({
     >
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={afterSecondParagraph ? [markSecondParagraph] : []}
+        rehypePlugins={[
+          ...(afterSecondParagraph ? [markSecondParagraph] : []),
+          ...(contextualLinks ? [linkPhrases(contextualLinks)] : []),
+        ]}
         skipHtml
         components={{
           h1: ({ children }) => (
-            <h1 className={cn("mt-10 font-black leading-tight first:mt-0", H1_CLASSES[styles.h1Size])}>
+            <h1 className={cn("mt-10 font-semibold leading-tight first:mt-0", H1_CLASSES[styles.h1Size])}>
               {children}
             </h1>
           ),
           h2: ({ children }) => (
-            <h2 className={cn("mt-10 font-black leading-tight first:mt-0", H2_CLASSES[styles.h2Size])}>
+            <h2 className={cn("mt-10 font-semibold leading-tight first:mt-0", H2_CLASSES[styles.h2Size])}>
               {children}
             </h2>
           ),
           h3: ({ children }) => (
-            <h3 className={cn("mt-8 font-black leading-tight", H3_CLASSES[styles.h3Size])}>
+            <h3 className={cn("mt-8 font-semibold leading-tight", H3_CLASSES[styles.h3Size])}>
               {children}
             </h3>
           ),
           h4: ({ children }) => (
-            <h4 className={cn("mt-7 font-black leading-tight", H4_CLASSES[styles.h4Size])}>
+            <h4 className={cn("mt-7 font-semibold leading-tight", H4_CLASSES[styles.h4Size])}>
               {children}
             </h4>
           ),
@@ -172,8 +239,8 @@ export default function ArticleMarkdown({
               {children}
             </blockquote>
           ),
-          a: ({ href, children }) => <SafeLink href={href}>{children}</SafeLink>,
-          strong: ({ children }) => <strong className="font-black">{children}</strong>,
+          a: ({ href, children }) => <SafeLink href={href} locale={contextualLinks?.locale}>{children}</SafeLink>,
+          strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
           code: ({ children }) => (
             <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.9em]">
               {children}

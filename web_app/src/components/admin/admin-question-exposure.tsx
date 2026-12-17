@@ -99,7 +99,6 @@ export function AdminQuestionExposure() {
       className="relative min-w-0 overflow-hidden rounded-3xl border border-border/50 bg-card shadow-sm"
       data-testid="question-exposure-panel"
     >
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-primary/[0.09] via-primary/[0.035] to-transparent" />
 
       <div className="relative space-y-5 p-4 sm:p-5 lg:p-6">
         <div className="flex min-w-0 flex-wrap items-start justify-between gap-4">
@@ -109,10 +108,10 @@ export function AdminQuestionExposure() {
             </span>
 
             <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
+              <p className="text-xs font-bold  text-primary">
                 {t("admin.quizzes.health.presentations")}
               </p>
-              <h2 className="mt-1 break-words text-lg font-black tracking-tight text-foreground sm:text-xl">
+              <h2 className="mt-1 break-words text-lg font-semibold tracking-tight text-foreground sm:text-xl">
                 {t("admin.quizzes.health.rarely_exposed")} · {t("admin.quizzes.health.heavily_exposed")}
               </h2>
             </div>
@@ -228,14 +227,14 @@ function ExposureCard({
           >
             <Icon className="h-4 w-4" />
           </span>
-          <h3 className="min-w-0 break-words text-sm font-black text-foreground sm:text-base">
+          <h3 className="min-w-0 break-words text-sm font-semibold text-foreground sm:text-base">
             {title}
           </h3>
         </div>
 
         <Badge
           variant="outline"
-          className="h-7 min-w-7 justify-center rounded-full bg-background/80 px-2.5 font-black"
+          className="h-7 min-w-7 justify-center rounded-full bg-background/80 px-2.5 font-semibold"
         >
           {items.length}
         </Badge>
@@ -262,12 +261,12 @@ function ExposureCard({
               >
                 <div className="min-w-0">
                   <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                    <span className="text-sm font-black text-foreground">
+                    <span className="text-sm font-semibold text-foreground">
                       #{item.questionId}
                     </span>
                     <Badge
                       variant="outline"
-                      className="rounded-lg px-1.5 py-0 text-[10px] font-semibold text-muted-foreground"
+                      className="rounded-lg px-1.5 py-0 text-xs font-semibold text-muted-foreground"
                     >
                       {t(`difficulty.${item.difficulty.toLowerCase()}`)}
                     </Badge>
@@ -281,10 +280,10 @@ function ExposureCard({
                 </div>
 
                 <div className="shrink-0 text-end">
-                  <p className="text-base font-black leading-none text-primary">
+                  <p className="text-base font-semibold leading-none text-primary">
                     {item.presentations}
                   </p>
-                  <p className="mt-1 text-[10px] font-semibold text-muted-foreground">
+                  <p className="mt-1 text-xs font-semibold text-muted-foreground">
                     {t("admin.quizzes.health.presentations")}
                   </p>
                 </div>

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import AdminLessonsPage from "./page";
 import { getAdminLessons } from "@/lib/admin-lessons";
 
@@ -158,6 +158,25 @@ describe("AdminLessonsPage", () => {
       "href",
       "/admin/lessons/LES-01/edit",
     );
+  });
+
+  it("keeps the lessons and shows an inline retry when a refresh fails", async () => {
+    mockedGetAdminLessons
+      .mockResolvedValueOnce(lessons)
+      .mockRejectedValueOnce(new Error("refresh failed"))
+      .mockResolvedValueOnce(lessons);
+
+    render(<AdminLessonsPage />);
+    await screen.findByText("Priority and intersections");
+
+    fireEvent.click(screen.getByRole("button", { name: "admin.lessons.refresh" }));
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("admin.lessons.load_error");
+    expect(screen.getByText("Priority and intersections")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "admin.lessons.retry" }));
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
   });
 
   it("shows a recoverable load error", async () => {

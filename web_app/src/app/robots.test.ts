@@ -2,6 +2,17 @@ import robots from "@/app/robots";
 import { DEFAULT_APP_URL } from "@/lib/site-copy";
 
 describe("robots policy", () => {
+  it("blocks AI training crawlers but not the user-triggered ChatGPT fetcher", () => {
+    const rules = robots().rules;
+    const list = Array.isArray(rules) ? rules : [rules];
+    const blocked = list.flatMap((rule) =>
+      Array.isArray(rule.userAgent) ? rule.userAgent : [rule.userAgent],
+    );
+
+    expect(blocked).toEqual(expect.arrayContaining(["GPTBot", "CCBot", "anthropic-ai", "ClaudeBot"]));
+    expect(blocked).not.toContain("ChatGPT-User");
+  });
+
   it("keeps public content crawlable and private surfaces blocked", () => {
     const policy = robots();
     const defaultRule = Array.isArray(policy.rules)

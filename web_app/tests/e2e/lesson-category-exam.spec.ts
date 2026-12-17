@@ -39,7 +39,7 @@ async function session(context: BrowserContext, page: Page, baseURL: string,
     const path = new URL(route.request().url()).pathname;
     if (path.endsWith("/account/access")) return route.fulfill({ json: {
       status: active ? "ACTIVE" : accessStatus, active, unlimited,
-      plan: active && !unlimited ? "RIJVIA_3_DAYS" : null,
+      plan: active && !unlimited ? "RIJVIA_1_WEEK" : null,
       expiresAt: unlimited || (!active && accessStatus === "FREE") ? null : expiresAt,
     } });
     if (path.endsWith("/lessons/home-overview")) return route.fulfill({ json: [lesson] });
@@ -95,7 +95,6 @@ for (const access of ["FREE", "EXPIRED"] as const) {
     await expect(page.getByTestId("exam-paywall-RIJVIA_1_WEEK")).toBeVisible();
     await expect(page.getByTestId("exam-paywall-RIJVIA_2_WEEKS")).toBeVisible();
     await expect(page.getByTestId("exam-paywall-RIJVIA_4_WEEKS")).toBeVisible();
-    await expect(page.getByTestId("exam-paywall-RIJVIA_3_DAYS")).toHaveCount(0);
     expect(requests.examRequests()).toBe(1);
     expect(requests.answerRequests()).toBe(1);
     await page.reload();
@@ -136,7 +135,7 @@ test("homepage has adjacent reading and category exam links", async ({ context, 
   // the real 32-lesson catalogue before the refreshed browser fixture arrives.
   const reading = page.getByRole("link", { name: "Read Lesson", exact: true })
     .and(page.locator('a[href="/lessons/les-31"]'));
-  const exam = reading.locator("..").getByRole("link", { name: /^Start the .+ exam$/ });
+  const exam = reading.locator("..").getByRole("link", { name: /^Category exam: .+/ });
   await expect(reading).toHaveAttribute("href", "/lessons/les-31");
   await expect(exam).toHaveAttribute("href", "/exam?category=TH07");
   expect(await page.locator("a a").count()).toBe(0);

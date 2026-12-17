@@ -10,7 +10,6 @@ import { FreeExamPaywall } from "@/components/exam/free-exam-paywall";
 import { FocusedExamShell } from "@/components/exam/focused-exam-shell";
 import { FocusedQuestionCard } from "@/components/exam/focused-question-card";
 import { ExamQuestionImageFrame } from "@/components/exam/exam-question-image-frame";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/language-context";
 import apiClient, { isServiceUnavailable, logApiError } from "@/lib/api";
@@ -19,6 +18,8 @@ import { convertToPublicImageUrl } from "@/lib/image-utils";
 import { API_ENDPOINTS, EXAM_RULES } from "@/lib/constants";
 import {
   canSubmitTheoryExam,
+  isExamExpiredError,
+  isExamNotActiveError,
   isPreviewBoundary,
   resolvePreviewOptionState,
   resolveVisibleResumeIndex,
@@ -31,13 +32,14 @@ import {
   resolveTheoryTimedAttemptStep,
 } from "@/lib/attempt-lifecycle";
 import { StatusScreen } from "@/components/ui/status-screen";
-import { cn } from "@/lib/utils";
+import { useScrollToTop } from "@/hooks/use-scroll-to-top";
+import { ExamLoadError } from "@/components/exam/exam-load-error";
+import { ExamTimer } from "@/components/exam/exam-timer";
+import { PageLoading } from "@/components/ui/page-loading";
 import { toast } from "sonner";
 import {
-  RefreshCw,
   ArrowLeft,
   ArrowRight,
-  Clock,
   Flag,
   ImageOff,
   TimerOff,
@@ -196,22 +198,6 @@ function isFreeExamLimitReached(error: unknown): boolean {
       (data as { code?: unknown }).code === "FREE_LIMIT_REACHED",
   );
 }
-function LoadingSpinner({ message }: { message: string }) {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background via-muted/20 to-background">
-      <div className="text-center space-y-4">
-        <div className="relative mx-auto w-16 h-16">
-          <div className="absolute inset-0 rounded-full border-4 border-primary/20" />
-          <div className="absolute inset-0 rounded-full border-4 border-primary border-t-transparent animate-spin" />
-          <div className="absolute inset-0 flex items-center justify-center text-2xl">
-            📝
-          </div>
-        </div>
-        <p className="text-base text-muted-foreground font-medium">{message}</p>
-      </div>
-    </div>
-  );
-}
 
 export default function ExamQuestionsPage() {
   const router = useLocalizedRouter();
@@ -236,6 +222,7 @@ export default function ExamQuestionsPage() {
   const [showPaywall, setShowPaywall] = useState(false);
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
   const [sessionEnded, setSessionEnded] = useState(false);
+  const [examExpired, setExamExpired] = useState(false);
   const [finalizedQuestionIds, setFinalizedQuestionIds] = useState<Set<number>>(
     () => new Set(),
   );
@@ -251,12 +238,35 @@ export default function ExamQuestionsPage() {
 
   const isExamActive = useRef(true);
   const pendingNavigation = useRef<string | null>(null);
+  // The expired and session-ended screens replace the question on the same route.
+  useScrollToTop(examExpired || sessionEnded);
   const continuousInactivitySecondsRef = useRef(0);
   const finalizedQuestionIdsRef = useRef<Set<number>>(new Set());
   const transitionInFlightRef = useRef(false);
+  // True from the moment the final submit starts: the attempt is closing, so no
+  // further answer may be sent (the server would answer 409 ExamNotActive).
+  const submitInFlightRef = useRef(false);
   const lastAdvancedQuestionIdRef = useRef<number | null>(null);
   // Ref for submit so timer callback always sees the latest version
   const submitExamRef = useRef<(() => Promise<void>) | undefined>(undefined);
+
+  // The backend has ruled the attempt expired (HTTP 409 ExamExpiredException).
+  // Stop the clock, accept no further answers and show the expiry screen. The
+  // exam is not completed, so the learner is never sent to result analytics.
+  const handleExamExpired = useCallback(() => {
+    isExamActive.current = false;
+    if (timerRef.current) clearInterval(timerRef.current);
+    localStorage.removeItem("current_exam");
+    setShowPaywall(false);
+    setExamExpired(true);
+  }, []);
+
+  const handlePresentationRejected = useCallback(
+    (error: unknown) => {
+      if (isExamExpiredError(error)) handleExamExpired();
+    },
+    [handleExamExpired],
+  );
 
   // ── Block browser back ──────────────────────────────────
   useEffect(() => {
@@ -433,13 +443,15 @@ export default function ExamQuestionsPage() {
     Boolean(examData) &&
       !isSubmitting &&
       !sessionEnded &&
+      !examExpired &&
       !freeLimitReached,
+    handlePresentationRejected,
   );
 
   // ── Save answer ─────────────────────────────────────────
   const handleAnswerSelect = useCallback(
     async (optionNumber: number) => {
-      if (!examData) return;
+      if (!examData || examExpired || isSubmitting || submitInFlightRef.current) return;
       const currentQuestion = examData.questions[currentQuestionIndex];
       if (!currentQuestion) return;
 
@@ -535,6 +547,10 @@ export default function ExamQuestionsPage() {
           else next[questionId] = previousAnswer;
           return next;
         });
+        if (isExamExpiredError(err)) {
+          handleExamExpired();
+          return;
+        }
         if (isFreeExamLimitReached(err)) {
           setExamData((current) =>
             current
@@ -548,6 +564,12 @@ export default function ExamQuestionsPage() {
           setShowPaywall(true);
           return;
         }
+        if (isExamNotActiveError(err)) {
+          // The attempt closed while this answer was travelling. When it is our own
+          // submit, the saved answers are final and there is nothing to tell the learner.
+          if (!submitInFlightRef.current) toast.error(t("exam.answer_closed"));
+          return;
+        }
         logApiError("Failed to save answer", err);
         if (!isServiceUnavailable(err)) {
           toast.error(t("exam.answer_save_failed"));
@@ -558,7 +580,10 @@ export default function ExamQuestionsPage() {
       answers,
       currentQuestionIndex,
       examData,
+      examExpired,
       examId,
+      handleExamExpired,
+      isSubmitting,
       previewFeedbackByQuestionId,
       t,
     ],
@@ -579,6 +604,7 @@ export default function ExamQuestionsPage() {
     }
     try {
       setIsSubmitting(true);
+      submitInFlightRef.current = true;
       isExamActive.current = false;
       if (timerRef.current) clearInterval(timerRef.current);
 
@@ -589,13 +615,19 @@ export default function ExamQuestionsPage() {
       router.push(`/exam/results/${examId}`);
     } catch (err) {
       logApiError("Failed to submit exam", err);
+      if (isExamExpiredError(err)) {
+        handleExamExpired();
+        setIsSubmitting(false);
+        return;
+      }
       isExamActive.current = true;
+      submitInFlightRef.current = false;
       if (!isServiceUnavailable(err)) {
         toast.error(t("exam.submit_failed"));
       }
       setIsSubmitting(false);
     }
-  }, [examData, examId, router, t]);
+  }, [examData, examId, handleExamExpired, router, t]);
 
   const abandonExam = useCallback(
     async (target: string | null) => {
@@ -609,7 +641,9 @@ export default function ExamQuestionsPage() {
         if (target) {
           router.push(target);
         } else {
-          router.back();
+          // Leaving through the browser's Back: the history entry behind us is this
+          // same exam, so going back again would keep the abandoned exam on screen.
+          router.replace("/exam");
         }
       } catch (err) {
         logApiError("Failed to abandon exam", err);
@@ -740,6 +774,10 @@ export default function ExamQuestionsPage() {
           setShowPaywall(true);
           return;
         }
+        if (isExamExpiredError(err)) {
+          handleExamExpired();
+          return;
+        }
         logApiError("Failed to finalize timed exam question", err);
         setQuestionTimeLeft(QUESTION_TIME);
         setTimerRestartKey((current) => current + 1);
@@ -750,7 +788,7 @@ export default function ExamQuestionsPage() {
         transitionInFlightRef.current = false;
       }
     },
-    [currentQuestionIndex, examData, examId, t, terminateForInactivity],
+    [currentQuestionIndex, examData, examId, handleExamExpired, t, terminateForInactivity],
   );
 
   // Ref so the timer interval closure always sees the latest handler
@@ -767,6 +805,7 @@ export default function ExamQuestionsPage() {
       !presentedQuestionId ||
       isSubmitting ||
       sessionEnded ||
+      examExpired ||
       freeLimitReached ||
       previewFeedbackVisible
     ) {
@@ -790,6 +829,7 @@ export default function ExamQuestionsPage() {
     presentedQuestionId,
     isSubmitting,
     sessionEnded,
+    examExpired,
     freeLimitReached,
     previewFeedbackVisible,
     timerRestartKey,
@@ -823,11 +863,11 @@ export default function ExamQuestionsPage() {
     void abandonExam(target);
   }, [abandonExam]);
 
-  if (isLoading) return <LoadingSpinner message={t("exam.loading_active")} />;
+  if (isLoading) return <PageLoading message={t("exam.loading_active")} />;
 
   if (serviceUnavailable) {
     return (
-      <div className="flex min-h-screen items-center justify-center px-4 bg-gradient-to-br from-background via-muted/20 to-background">
+      <div className="flex min-h-screen items-center justify-center px-4 bg-background">
         <ServiceUnavailableBanner
           onRetry={() => {
             setServiceUnavailable(false);
@@ -836,6 +876,23 @@ export default function ExamQuestionsPage() {
           className="max-w-md"
         />
       </div>
+    );
+  }
+
+  if (examExpired) {
+    return (
+      <StatusScreen
+        dir={isRTL ? "rtl" : "ltr"}
+        badge={t("exam.expired_badge")}
+        title={t("exam.expired_title")}
+        description={t("exam.expired_description")}
+        icon={<TimerOff className="h-10 w-10" />}
+        primaryAction={{
+          label: t("exam.session_ended_action"),
+          href: "/exam",
+        }}
+        brandCaption="RijVia"
+      />
     );
   }
 
@@ -858,27 +915,15 @@ export default function ExamQuestionsPage() {
 
   if (error || !examData) {
     return (
-      <div className="flex min-h-screen items-center justify-center px-4 bg-gradient-to-br from-background via-muted/20 to-background">
-        <div className="w-full max-w-md space-y-4 text-center">
-          <div className="text-6xl">⚠️</div>
-          <Alert variant="destructive">
-            <AlertDescription>
-              {error || t("exam.results_not_found")}
-            </AlertDescription>
-          </Alert>
-          <Button
-            variant="outline"
-            onClick={() => {
-              setError(null);
-              setFetchKey((k) => k + 1);
-            }}
-            className="gap-2"
-          >
-            <RefreshCw className="w-4 h-4" />
-            {t("common.retry")}
-          </Button>
-        </div>
-      </div>
+      <ExamLoadError
+        message={error || t("exam.results_not_found")}
+        onRetry={() => {
+          setError(null);
+          setFetchKey((k) => k + 1);
+        }}
+        backHref="/exam"
+        backLabel={t("exam.session_ended_action")}
+      />
     );
   }
 
@@ -888,12 +933,7 @@ export default function ExamQuestionsPage() {
     (currentQuestion.order / examData.totalQuestions) * 100,
   );
   const questionCounter = `${currentQuestion.order} / ${examData.totalQuestions}`;
-  const timerToneClass =
-    questionTimeLeft >= 10
-      ? "text-green-700"
-      : questionTimeLeft >= 5
-        ? "text-orange-600"
-        : "text-red-600 animate-pulse";
+  const timerTone = questionTimeLeft >= 10 ? "normal" : questionTimeLeft >= 5 ? "warning" : "urgent";
   const questionText = localizeText(
     language,
     currentQuestion.questionTextEn,
@@ -945,17 +985,7 @@ export default function ExamQuestionsPage() {
       counter={questionCounter}
       difficultyLabel={difficultyLabel ?? undefined}
       difficultyClassName="bg-primary/10 text-primary"
-      timerPill={
-        <span
-          className={cn(
-            "inline-flex items-center gap-1.5 text-[13px] font-black tabular-nums sm:text-sm",
-            timerToneClass,
-          )}
-        >
-          <Clock className="h-4 w-4" />
-          {questionTimeLeft}s
-        </span>
-      }
+      timerPill={<ExamTimer seconds={questionTimeLeft} tone={timerTone} />}
       progressPercent={progressPercent}
       compactInformationBar
       afterCard={
@@ -1026,7 +1056,7 @@ export default function ExamQuestionsPage() {
                   : "border-red-300 bg-red-50 text-red-900",
               ].join(" ")}
             >
-              <p className="font-black">
+              <p className="font-semibold">
                 {t(
                   currentPreviewFeedback.correct
                     ? "practice_exam.score_correct"
@@ -1051,7 +1081,7 @@ export default function ExamQuestionsPage() {
               isSubmitting ||
               !finalizedQuestionIds.has(currentQuestion.id)
             }
-            className="w-full shadow-md shadow-primary/20"
+            className="w-full shadow-md"
           >
             {isLastQuestion
               ? t("practice_exam.submit_btn")
@@ -1066,7 +1096,7 @@ export default function ExamQuestionsPage() {
         }
         difficultyBadge={
           difficultyLabel ? (
-            <span className="inline-flex min-h-8 items-center rounded-full border border-primary/20 bg-primary/10 px-3 text-xs font-black text-primary">
+            <span className="inline-flex min-h-8 items-center rounded-md border border-primary/20 bg-primary/10 px-3 text-xs font-semibold text-primary">
               {difficultyLabel}
             </span>
           ) : null
@@ -1077,7 +1107,7 @@ export default function ExamQuestionsPage() {
               {failedImageUrl === questionImageUrl ? (
                 <div
                   role="status"
-                  className="flex h-full w-full flex-col items-center justify-center gap-2 rounded-[8px] bg-muted/40 p-4 text-center text-sm text-muted-foreground"
+                  className="flex h-full w-full flex-col items-center justify-center gap-2 rounded-sm bg-muted/40 p-4 text-center text-sm text-muted-foreground"
                 >
                   <ImageOff className="h-6 w-6" />
                   <span>{t("practice.question_image_error")}</span>
@@ -1124,7 +1154,7 @@ export default function ExamQuestionsPage() {
               Boolean(currentPreviewFeedback),
           }),
           disabled:
-            Boolean(currentPreviewFeedback),
+            Boolean(currentPreviewFeedback) || isSubmitting,
           onSelect: () =>
             handleAnswerSelect(option.number),
         }))}

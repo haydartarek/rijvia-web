@@ -9,6 +9,7 @@ import type { TrafficSign } from "@/lib/types";
 
 jest.mock("@/lib/server/public-catalog", () => ({
   getPublicTrafficSign: jest.fn(),
+  getPublicTrafficSigns: jest.fn(),
 }));
 jest.mock("@/lib/server/request-locale", () => ({
   getRequestLocale: jest.fn(),

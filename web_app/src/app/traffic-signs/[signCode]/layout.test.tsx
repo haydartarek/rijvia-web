@@ -9,6 +9,7 @@ jest.mock("next/headers", () => ({
 
 jest.mock("@/lib/server/public-catalog", () => ({
   getPublicTrafficSign: jest.fn(),
+  getPublicTrafficSigns: jest.fn(),
 }));
 
 const mockedGetPublicTrafficSign = jest.mocked(getPublicTrafficSign);
@@ -83,13 +84,74 @@ describe("traffic sign detail metadata", () => {
     );
   });
 
-  it("marks missing signs as noindex", async () => {
+  it("keeps baseline French C3 metadata for descendant routes", async () => {
+    mockedCookies.mockResolvedValue({ get: jest.fn(() => ({ value: "fr" })) } as never);
+    mockedGetPublicTrafficSign.mockResolvedValue({
+      signCode: "C3", routeCode: "C3", categoryCode: "C",
+      nameEn: "No entry in either direction", nameFr: "Accès interdit dans les deux sens",
+      descriptionFr: "Description originale", imageUrl: "/images/signs/C3.png",
+    } as Awaited<ReturnType<typeof getPublicTrafficSign>>);
+
+    const metadata = await generateMetadata({ params: Promise.resolve({ signCode: "C3" }) });
+    const title = "Accès interdit dans les deux sens | Panneaux d'interdiction | Rijvia";
+    const description = "Description originale";
+    expect(metadata.title).toEqual({ absolute: title });
+    expect(metadata.description).toBe(description);
+    expect(metadata.openGraph?.title).toBe(title);
+    expect(metadata.alternates?.canonical).toBe(`${appUrl}/fr/traffic-signs/C3`);
+    expect(metadata.alternates?.languages?.["fr-BE"]).toBe(`${appUrl}/fr/traffic-signs/C3`);
+    expect(metadata.robots).toEqual({ index: true, follow: true });
+  });
+
+  it.each([
+    ["en", "No entry in either direction | Prohibition Signs | Rijvia"],
+    ["nl", "Verboden toegang in beide richtingen | Verbodsborden | Rijvia"],
+    ["ar", "ممنوع الدخول في الاتجاهين | علامات المنع | Rijvia"],
+  ])("preserves %s C3 metadata", async (locale, title) => {
+    mockedCookies.mockResolvedValue({ get: jest.fn(() => ({ value: locale })) } as never);
+    mockedGetPublicTrafficSign.mockResolvedValue({
+      signCode: "C3", routeCode: "C3", categoryCode: "C",
+      nameEn: "No entry in either direction", nameNl: "Verboden toegang in beide richtingen",
+      nameAr: "ممنوع الدخول في الاتجاهين", descriptionEn: "English C3 description",
+      descriptionNl: "Nederlandse C3 beschrijving", descriptionAr: "وصف الإشارة",
+      imageUrl: "/images/signs/C3.png",
+    } as Awaited<ReturnType<typeof getPublicTrafficSign>>);
+
+    const metadata = await generateMetadata({ params: Promise.resolve({ signCode: "C3" }) });
+    expect(metadata.title).toEqual({ absolute: title });
+    expect(metadata.description).toBe(locale === "en" ? "English C3 description" : locale === "nl" ? "Nederlandse C3 beschrijving" : "وصف الإشارة");
+    expect(metadata.alternates?.canonical).toBe(`${appUrl}${locale === "en" ? "" : `/${locale}`}/traffic-signs/C3`);
+    expect(metadata.robots).toEqual({ index: true, follow: true });
+  });
+
+  it.each([
+    ["nl", "Voorrang verlenen", "Voorrang verlenen | Voorrangsborden | Rijvia", "Nederlandse beschrijving"],
+    ["ar", "أعط الأولوية", "أعط الأولوية | علامات الأولوية | Rijvia", "وصف عربي"],
+  ])("preserves unrelated %s sign metadata", async (locale, name, title, description) => {
+    mockedCookies.mockResolvedValue({ get: jest.fn(() => ({ value: locale })) } as never);
+    mockedGetPublicTrafficSign.mockResolvedValue({
+      signCode: "B1", routeCode: "B1", categoryCode: "B",
+      nameEn: "Give way", nameNl: locale === "nl" ? name : undefined,
+      nameAr: locale === "ar" ? name : undefined,
+      descriptionEn: "English description", descriptionNl: "Nederlandse beschrijving",
+      descriptionAr: "وصف عربي", imageUrl: "/images/signs/B1.png",
+    } as Awaited<ReturnType<typeof getPublicTrafficSign>>);
+
+    const metadata = await generateMetadata({ params: Promise.resolve({ signCode: "B1" }) });
+    expect(metadata.title).toEqual({ absolute: title });
+    expect(metadata.description).toBe(description);
+    expect(metadata.alternates?.canonical).toBe(`${appUrl}/${locale}/traffic-signs/B1`);
+    expect(metadata.robots).toEqual({ index: true, follow: true });
+  });
+
+  it("keeps a sign indexable and self-canonical when it could not be loaded", async () => {
     mockedGetPublicTrafficSign.mockResolvedValue(null);
 
     const metadata = await generateMetadata({
-      params: Promise.resolve({ signCode: "missing" }),
+      params: Promise.resolve({ signCode: "B1" }),
     });
 
-    expect(metadata.robots).toEqual({ index: false, follow: false });
+    expect(metadata.robots).toBeUndefined();
+    expect(metadata.alternates?.canonical).toBe(`${appUrl}/traffic-signs/B1`);
   });
 });

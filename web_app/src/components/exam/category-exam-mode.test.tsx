@@ -115,7 +115,7 @@ test("an empty category preserves its heading and empty state instead of showing
 
 test("expiry removes questions at the deadline without waiting for another answer", async () => {
   jest.useFakeTimers();
-  jest.mocked(getAccountAccess).mockResolvedValue({ active: true, status: "ACTIVE", plan: "RIJVIA_3_DAYS",
+  jest.mocked(getAccountAccess).mockResolvedValue({ active: true, status: "ACTIVE", plan: "RIJVIA_1_WEEK",
     expiresAt: new Date(Date.now() + 1000).toISOString() });
   render(<CategoryExamMode categoryCode="TH07" />);
   await screen.findByText("Question 1");

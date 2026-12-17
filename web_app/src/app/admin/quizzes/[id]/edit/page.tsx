@@ -12,6 +12,7 @@ import { API_ENDPOINTS } from "@/lib/constants";
 import { useLanguage } from "@/contexts/language-context";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSectionCard from "@/components/admin/AdminSectionCard";
+import { AdminLoadError } from "@/components/admin/AdminLoadError";
 import { ServiceUnavailableBanner } from "@/components/ui/service-unavailable-banner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -38,6 +39,7 @@ import {
   ClipboardList,
   ArrowUp,
   ArrowDown,
+  Loader2,
 } from "lucide-react";
 
 // ─── Types ─────────────────────────────────────────────
@@ -157,7 +159,7 @@ function FormField({
         dir={dir}
         disabled={disabled}
         className={cn(
-          "w-full rounded-xl border px-3 py-2 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all disabled:cursor-not-allowed disabled:bg-muted/50 disabled:text-muted-foreground",
+          "w-full rounded-xl border px-3 py-2 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-primary/30 transition disabled:cursor-not-allowed disabled:bg-muted/50 disabled:text-muted-foreground",
           error
             ? "border-destructive/50 focus:ring-destructive/20"
             : "border-border/50",
@@ -207,7 +209,7 @@ function FormTextarea({
         rows={3}
         disabled={disabled}
         className={cn(
-          "w-full rounded-xl border px-3 py-2 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none transition-all disabled:cursor-not-allowed disabled:bg-muted/50 disabled:text-muted-foreground",
+          "w-full rounded-xl border px-3 py-2 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none transition disabled:cursor-not-allowed disabled:bg-muted/50 disabled:text-muted-foreground",
           error
             ? "border-destructive/50 focus:ring-destructive/20"
             : "border-border/50",
@@ -253,6 +255,7 @@ export default function AdminEditQuizQuestionPage() {
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [toast, setToast] = useState<{
@@ -307,6 +310,7 @@ export default function AdminEditQuizQuestionPage() {
       })
       .catch((err) => {
         logApiError("Failed to load quiz question", err);
+        setLoadFailed(true);
         if (isServiceUnavailable(err)) setServiceUnavailable(true);
         else {
           const status = (err as { response?: { status?: number } })?.response
@@ -585,6 +589,18 @@ export default function AdminEditQuizQuestionPage() {
     );
   }
 
+  // An empty form after a failed load would look like an empty question.
+  if (loadFailed) {
+    return serviceUnavailable ? (
+      <ServiceUnavailableBanner onRetry={() => window.location.reload()} />
+    ) : (
+      <AdminLoadError
+        message={errorMsg ?? t("admin.quizzes.fetch_error")}
+        onRetry={() => window.location.reload()}
+      />
+    );
+  }
+
   return (
     <div className="space-y-5">
       {serviceUnavailable && (
@@ -595,7 +611,7 @@ export default function AdminEditQuizQuestionPage() {
       {toast && (
         <div
           className={cn(
-            "fixed top-4 right-4 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl text-sm font-semibold animate-in fade-in slide-in-from-top-2 duration-300",
+            "fixed top-4 end-4 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl shadow-md text-sm font-semibold animate-in fade-in slide-in-from-top-2 duration-300",
             toast.type === "success"
               ? "bg-green-600 text-white"
               : "bg-destructive text-white",
@@ -783,7 +799,7 @@ export default function AdminEditQuizQuestionPage() {
                   setField("contentImageUrl", "");
                   if (fileInputRef.current) fileInputRef.current.value = "";
                 }}
-                className="absolute -top-2 -right-2 w-6 h-6 bg-destructive text-white rounded-full flex items-center justify-center shadow-sm hover:opacity-90 transition-opacity"
+                className="absolute -top-2 -end-2 w-6 h-6 bg-destructive text-white rounded-full flex items-center justify-center shadow-sm hover:opacity-90 transition-opacity"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -858,7 +874,7 @@ export default function AdminEditQuizQuestionPage() {
               >
                 {uploading ? (
                   <>
-                    <span className="animate-spin">⏳</span>{" "}
+                    <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden="true" />
                     {t("admin.quizzes.upload.uploading")}
                   </>
                 ) : (
@@ -990,9 +1006,9 @@ export default function AdminEditQuizQuestionPage() {
                   <div className="flex min-w-0 flex-wrap items-center gap-2">
                     <div
                       className={cn(
-                        "w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black",
+                        "w-7 h-7 rounded-lg flex items-center justify-center text-xs font-semibold",
                         opt.isCorrect
-                          ? "bg-green-500 text-white"
+                          ? "bg-green-600 text-white"
                           : "bg-muted text-muted-foreground",
                       )}
                     >
@@ -1101,11 +1117,11 @@ export default function AdminEditQuizQuestionPage() {
         </AdminSectionCard>
 
         {/* Actions */}
-        <div className="flex items-center justify-between pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           <p className="text-xs text-muted-foreground">
             {t("admin.quizzes.form.required_note")}
           </p>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-3">
             <Button variant="outline" asChild>
               <Link href={returnTo}>
                 {t("admin.quizzes.cancel") || "Cancel"}
@@ -1114,11 +1130,11 @@ export default function AdminEditQuizQuestionPage() {
             <Button
               type="submit"
               disabled={!isValid || submitting}
-              className="gap-2 shadow-md shadow-primary/20 hover:shadow-lg hover:scale-[1.01] transition-all disabled:shadow-none disabled:scale-100"
+              className="gap-2 shadow-md hover:shadow-lg transition disabled:shadow-none"
             >
               {submitting ? (
                 <>
-                  <span className="animate-spin">⏳</span>{" "}
+                  <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden="true" />
                   {t("admin.quizzes.form.updating")}
                 </>
               ) : (

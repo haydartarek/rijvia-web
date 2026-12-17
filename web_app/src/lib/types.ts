@@ -118,4 +118,8 @@ export interface Lesson {
 /** Full lesson with pages — returned by GET /api/lessons/{code}. */
 export interface LessonDetail extends Omit<Lesson, "totalPages"> {
   pages: LessonPage[];
+  publishedSeo?: Partial<Record<"ar" | "nl" | "fr" | "en", {
+    title?: string;
+    description?: string;
+  }>>;
 }

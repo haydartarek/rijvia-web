@@ -16,6 +16,7 @@ import {
   Settings,
   RefreshCw,
   Gauge,
+  AlertTriangle,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
@@ -128,10 +129,11 @@ export default function AdminDashboard() {
   if (error) {
     return (
       <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-6 space-y-3">
-        <h3 className="font-black text-destructive">
-          ⚠️ {t("admin.error_loading")}
+        <h3 className="font-semibold text-destructive">
+          <AlertTriangle className="me-2 inline h-4 w-4" aria-hidden="true" />
+            {t("admin.error_loading")}
         </h3>
-        <p className="text-sm text-destructive/80">
+        <p className="text-sm text-destructive">
           {error.message || t("admin.error_unexpected")}
         </p>
         <button
@@ -167,7 +169,7 @@ export default function AdminDashboard() {
       {/* Stats */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <AdminMetricCard
-          className="rounded-[24px] border-border/60 bg-card/95 p-5 shadow-sm"
+          className="rounded-3xl border-border/60 bg-card/95 p-5 shadow-sm"
           label={t("admin.total_users")}
           value={data?.totalUsers?.toLocaleString()}
           icon={<Users className="w-6 h-6" />}
@@ -176,7 +178,7 @@ export default function AdminDashboard() {
           description={t("admin.total_users_desc")}
         />
         <AdminMetricCard
-          className="rounded-[24px] border-border/60 bg-card/95 p-5 shadow-sm"
+          className="rounded-3xl border-border/60 bg-card/95 p-5 shadow-sm"
           label={t("admin.total_signs")}
           value={data?.totalSigns?.toLocaleString()}
           icon={<TrafficCone className="w-6 h-6" />}
@@ -184,7 +186,7 @@ export default function AdminDashboard() {
           description={t("admin.total_signs_desc")}
         />
         <AdminMetricCard
-          className="rounded-[24px] border-border/60 bg-card/95 p-5 shadow-sm"
+          className="rounded-3xl border-border/60 bg-card/95 p-5 shadow-sm"
           label={t("admin.total_quizzes")}
           value={data?.totalQuizQuestions?.toLocaleString()}
           icon={<ClipboardList className="w-6 h-6" />}
@@ -203,8 +205,8 @@ export default function AdminDashboard() {
       </div>
 
       {/* Quick Actions */}
-      <div className="rounded-[24px] border border-border/60 bg-card/95 p-5 shadow-sm sm:p-6">
-        <h2 className="text-lg font-black text-foreground">
+      <div className="rounded-3xl border border-border/60 bg-card/95 p-5 shadow-sm sm:p-6">
+        <h2 className="text-lg font-semibold text-foreground">
           {t("admin.quick_actions")}
         </h2>
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">

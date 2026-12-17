@@ -121,7 +121,7 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
               height={1080}
               priority
               sizes="(max-width: 768px) 100vw, 896px"
-              className="h-auto w-full rounded-[24px] border border-border/50 object-cover shadow-md shadow-black/10"
+              className="h-auto w-full rounded-3xl border border-border/50 object-cover shadow-md shadow-black/10"
             />
             {imageCaption || imageCredit ? (
               <figcaption className="mt-3 text-center text-xs leading-5 text-muted-foreground">
@@ -145,16 +145,28 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
           </figure>
         ) : null}
 
+        {locale === "nl" && article.slug === "hoeveel-vragen-theorie-examen-rijbewijs-b-belgie" ? (
+          <section className="mx-auto mt-8 max-w-[70ch] md:mt-10">
+            <h2 className="text-xl font-semibold">Hoeveel moet je halen op het theorie-examen?</h2>
+            <p className="mt-3 leading-8">Je moet minstens 41 op 50 behalen om te slagen voor het theorie-examen voor rijbewijs B.</p>
+          </section>
+        ) : null}
+
         <ArticleMarkdown
           body={article.body}
           typography={article.typography}
+          contextualLinks={{
+            locale,
+            selfPath: `/blog/${article.slug}`,
+            exclude: article.internalLinks.map((internalLink) => internalLink.targetPath),
+          }}
           afterSecondParagraph={<ArticleLearningCards locale={locale} />}
           className="mx-auto mt-8 max-w-[70ch] text-start leading-8 md:mt-10 md:leading-9"
         />
 
         {article.internalLinks.length ? (
           <section className="mx-auto mt-10 max-w-[70ch] border-t border-border/60 pt-7">
-            <h2 className="text-xl font-black">
+            <h2 className="text-xl font-semibold">
               {translateMessage(locale, "blog.continue_learning")}
             </h2>
             <ul className="mt-4 grid gap-3 sm:grid-cols-2">

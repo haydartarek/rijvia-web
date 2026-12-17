@@ -84,13 +84,10 @@ export async function getPublicTrafficSign(
   );
 }
 
-export async function getPublicLessons(): Promise<Lesson[]> {
-  return (
-    (await fetchPublicCatalog<Lesson[]>(
-      "lessons",
-      "fresh",
-    )) ?? []
-  );
+export async function getPublicLessons(
+  cacheMode: "cached" | "fresh" = "fresh",
+): Promise<Lesson[]> {
+  return (await fetchPublicCatalog<Lesson[]>("lessons", cacheMode)) ?? [];
 }
 
 export async function getPublicLesson(

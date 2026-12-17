@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isSafeInternalPath, validateReturnUrl } from "@/lib/auth-return-url";
 import { LANGUAGES, STORAGE_KEYS, type Language } from "@/lib/constants";
 import { localizeHref } from "@/lib/i18n-routing";
 import {
@@ -7,6 +8,7 @@ import {
   generateCsrfToken,
   getAuthCookieOptionsForToken,
   getBackendUrl,
+  getForwardedClientHeaders,
   getFrontendUrl,
   getCsrfCookieOptions,
   shouldUseSecureCookies,
@@ -33,10 +35,6 @@ function clearGoogleFlowCookies(request: NextRequest, response: NextResponse) {
   response.cookies.set(GOOGLE_CODE_VERIFIER_COOKIE, "", expired);
   response.cookies.set(GOOGLE_MODE_COOKIE, "", expired);
   response.cookies.set(GOOGLE_RETURN_TO_COOKIE, "", expired);
-}
-
-function isValidReturnTo(value: string | null | undefined): value is string {
-  return !!value && value.startsWith("/") && !value.startsWith("//");
 }
 
 function getRequestLanguage(request: NextRequest): Language {
@@ -70,10 +68,10 @@ function buildRedirectUrl(
 
   const successTarget =
     mode === "link"
-      ? isValidReturnTo(returnTo)
+      ? isSafeInternalPath(returnTo)
         ? returnTo
         : localizeHref("/dashboard?section=profile", language)
-      : isValidReturnTo(returnTo)
+      : isSafeInternalPath(returnTo)
         ? returnTo
         : localizeHref("/dashboard", language);
 
@@ -85,6 +83,9 @@ function buildRedirectUrl(
     redirectUrl.searchParams.set("authStatus", value);
   } else {
     redirectUrl.searchParams.set("authError", value);
+    // A failed attempt keeps the page to come back to for the next one.
+    const back = mode === "link" ? undefined : validateReturnUrl(returnTo ?? null);
+    if (back) redirectUrl.searchParams.set("returnUrl", back);
   }
 
   return redirectUrl;
@@ -135,8 +136,9 @@ export async function GET(request: NextRequest) {
       ? `${getBackendUrl()}/users/me/auth-identities/google/link`
       : `${getBackendUrl()}/auth/google/exchange`;
 
-  const headers: HeadersInit = {
+  const headers: Record<string, string> = {
     "Content-Type": "application/json",
+    ...getForwardedClientHeaders(request),
   };
 
   if (mode === "link") {

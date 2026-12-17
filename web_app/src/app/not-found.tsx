@@ -26,11 +26,11 @@ export default async function NotFound() {
       <section
         data-testid="not-found-card"
         aria-labelledby="not-found-title"
-        className="mx-auto w-full max-w-3xl rounded-2xl border border-border/60 bg-card/95 px-5 py-8 text-center shadow-[0_24px_80px_rgba(15,23,42,0.10)] sm:px-10 sm:py-12"
+        className="mx-auto w-full max-w-3xl rounded-2xl border border-border/60 bg-card/95 px-5 py-8 text-center shadow-sm sm:px-10 sm:py-12"
       >
         <p
           data-testid="not-found-code"
-          className="text-7xl font-black leading-none text-primary sm:text-8xl lg:text-9xl"
+          className="text-7xl font-semibold leading-none text-primary sm:text-8xl lg:text-9xl"
         >
           404
         </p>
@@ -46,7 +46,7 @@ export default async function NotFound() {
         <h1
           id="not-found-title"
           data-testid="not-found-title"
-          className="mt-5 break-words text-2xl font-black text-foreground sm:text-3xl"
+          className="mt-5 break-words text-2xl font-semibold text-foreground sm:text-3xl"
         >
           {translateMessage(locale, "common.not_found_title")}
         </h1>

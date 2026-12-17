@@ -65,19 +65,17 @@ export function resolveTheoryTimedAttemptStep({
   };
 }
 
+// Mixed sign exam: a question that runs out of time counts as wrong, as in the
+// theory exam. Three in a row mean nobody is there, and the attempt is dropped.
 export function resolveTimedAttemptStep({
   reason,
   isCurrentAnswered,
   isLastQuestion,
-  answeredCount,
-  totalQuestions,
   consecutiveUnanswered,
 }: {
   reason: "manual" | "timeout";
   isCurrentAnswered: boolean;
   isLastQuestion: boolean;
-  answeredCount: number;
-  totalQuestions: number;
   consecutiveUnanswered: number;
 }): {
   action: TimedAttemptStepAction;
@@ -93,15 +91,8 @@ export function resolveTimedAttemptStep({
     };
   }
 
-  if (!isLastQuestion) {
-    return {
-      action: "advance",
-      consecutiveUnanswered: nextConsecutiveUnanswered,
-    };
-  }
-
   return {
-    action: answeredCount === totalQuestions ? "submit" : "abandon",
+    action: isLastQuestion ? "submit" : "advance",
     consecutiveUnanswered: nextConsecutiveUnanswered,
   };
 }

@@ -1,9 +1,29 @@
 "use client";
 
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { useLanguage } from "@/contexts/language-context";
 import { UserSidebar } from "@/components/layout/UserSidebar";
 import { cn } from "@/lib/utils";
 import { useRoutePathname } from "@/hooks/use-route-pathname";
+
+/** Sign exam results live under /exam/results: name the exam they really came from. */
+function ProtectedBreadcrumb({ pathname }: { pathname: string }) {
+  const params = useSearchParams();
+  const { t } = useLanguage();
+  const origin = pathname !== "/exam/results" ? null
+    : params.has("randomSignExamId") ? { label: t("practice.random"), href: "/practice/random" }
+      : params.has("signExamResultId") ? { label: t("nav.traffic_signs"), href: "/traffic-signs" }
+        : null;
+
+  if (!origin) return <Breadcrumb />;
+  return (
+    <Breadcrumb
+      items={[{ label: t("nav.dashboard"), href: "/dashboard" }, origin, { label: t("exam.results") }]}
+    />
+  );
+}
 
 export default function ProtectedLayout({
   children,
@@ -26,7 +46,7 @@ export default function ProtectedLayout({
         "flex",
         isLearningHubRoute
           ? "bg-transparent"
-          : "bg-gradient-to-br from-background via-muted/10 to-background",
+          : "bg-background",
         !pathname.startsWith("/practice/random") && "min-h-screen",
       )}
     >
@@ -38,7 +58,11 @@ export default function ProtectedLayout({
           isLearningHubRoute ? "" : isFocusedExamRoute ? "pt-1 md:pt-2" : "pt-8",
         )}
       >
-        {!isFocusedExamRoute && !isPracticeHubRoute ? <Breadcrumb /> : null}
+        {!isFocusedExamRoute && !isPracticeHubRoute ? (
+          <Suspense fallback={null}>
+            <ProtectedBreadcrumb pathname={pathname} />
+          </Suspense>
+        ) : null}
         {children}
       </main>
     </div>

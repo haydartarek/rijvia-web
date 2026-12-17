@@ -29,12 +29,21 @@
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) + 2px);
+  --radius-3xl: calc(var(--radius) + 4px);
+  /* Quiet, neutral elevation: three visible steps, no coloured glows. */
+  --shadow-xs: 0 1px 1px rgb(15 23 42 / 0.04);
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.05);
+  --shadow-md: 0 2px 6px rgb(15 23 42 / 0.07);
+  --shadow-lg: 0 8px 20px rgb(15 23 42 / 0.10);
+  --shadow-xl: 0 12px 28px rgb(15 23 42 / 0.12);
+  --shadow-2xl: 0 16px 40px rgb(15 23 42 / 0.16);
 }
 
 .traffic-sign-card {
   content-visibility: auto;
-  contain-intrinsic-block-size: auto 420px;
+  contain-intrinsic-block-size: auto 220px;
 }
 
 html[data-rijvia-consent="stored"] .rijvia-cookie-consent-banner {
@@ -42,7 +51,7 @@ html[data-rijvia-consent="stored"] .rijvia-cookie-consent-banner {
 }
 
 :root {
-  --radius: 1.5rem;
+  --radius: 0.75rem;
   --background: 0 0% 100%;
   --foreground: 0 0% 9%;
   --card: 0 0% 100%;
@@ -65,7 +74,7 @@ html[data-rijvia-consent="stored"] .rijvia-cookie-consent-banner {
   --muted-foreground: 0 0% 42%;
   --accent: 0 0% 96%;
   --accent-foreground: 0 0% 9%;
-  --destructive: 6 78% 57%;
+  --destructive: 6 63% 45%;
   --destructive-foreground: 0 0% 100%;
   --border: 0 0% 90%;
   --input: 0 0% 90%;
@@ -94,11 +103,29 @@ html[data-rijvia-consent="stored"] .rijvia-cookie-consent-banner {
   --muted-foreground: 0 0% 60%;
   --accent: 220 13% 18%;
   --accent-foreground: 0 0% 96%;
-  --destructive: 6 78% 57%;
+  --destructive: 6 63% 45%;
   --destructive-foreground: 0 0% 100%;
   --border: 220 13% 22%;
   --input: 220 13% 22%;
   --ring: var(--brand-orange);
+}
+
+/*
+ * Dark mode text contrast (WCAG AA). --primary (brand-orange-strong) and
+ * --secondary (navy) are fine as button/section backgrounds but too dark to
+ * read as text on the dark surface (3.2:1 and 2.4:1). Primary text uses a
+ * lightened brand orange to reach 4.5:1; secondary text uses the foreground.
+ */
+@layer utilities {
+  /* :where() keeps specificity at one class, so hover:/focus:/data-[]: text
+     colours (higher specificity) still override these base text colours. */
+  :where(.dark) .text-primary {
+    color: hsl(13.71 73.22% 60%); /* brand-orange, lightened to 4.5:1 */
+  }
+
+  :where(.dark) .text-secondary {
+    color: hsl(var(--foreground));
+  }
 }
 
 @layer base {
@@ -264,9 +291,7 @@ html[data-rijvia-consent="stored"] .rijvia-cookie-consent-banner {
 
   .rr-card {
     @apply rounded-2xl border bg-card text-card-foreground;
-    box-shadow:
-      0 1px 2px hsl(var(--foreground) / 0.04),
-      0 8px 24px hsl(var(--foreground) / 0.06);
+    box-shadow: var(--shadow-sm);
   }
 
   .rr-card-hover {
@@ -277,11 +302,8 @@ html[data-rijvia-consent="stored"] .rijvia-cookie-consent-banner {
   }
 
   .rr-card-hover:hover {
-    transform: translateY(-1px);
-    box-shadow:
-      0 2px 6px hsl(var(--foreground) / 0.06),
-      0 16px 40px hsl(var(--foreground) / 0.1);
-    border-color: hsl(var(--border) / 0.65);
+    box-shadow: var(--shadow-md);
+    border-color: hsl(var(--primary) / 0.35);
   }
 
   .rr-input {
@@ -310,11 +332,11 @@ html[data-rijvia-consent="stored"] .rijvia-cookie-consent-banner {
   .rr-btn-primary {
     background: hsl(var(--primary));
     color: hsl(var(--primary-foreground));
-    box-shadow: 0 10px 22px hsl(var(--primary) / 0.22);
+    box-shadow: var(--shadow-xs);
   }
 
   .rr-btn-primary:hover {
-    box-shadow: 0 14px 30px hsl(var(--primary) / 0.28);
+    background: hsl(var(--primary) / 0.92);
   }
 
   .rr-btn-secondary {
@@ -507,11 +529,6 @@ html[data-rijvia-consent="stored"] .rijvia-cookie-consent-banner {
 
 .rijvia-page-background {
   background-image:
-    radial-gradient(
-      circle at top,
-      hsl(var(--brand-orange) / 0.10),
-      transparent 35%
-    ),
     linear-gradient(
       to bottom,
       hsl(var(--muted)) 0%,
@@ -521,11 +538,6 @@ html[data-rijvia-consent="stored"] .rijvia-cookie-consent-banner {
 
 .rijvia-learning-page-background {
   background-image:
-    radial-gradient(
-      circle at top,
-      hsl(var(--brand-orange) / 0.10),
-      transparent 35%
-    ),
     linear-gradient(
       to bottom,
       hsl(var(--muted)) 0%,
@@ -534,4 +546,106 @@ html[data-rijvia-consent="stored"] .rijvia-cookie-consent-banner {
   background-attachment: fixed;
   background-repeat: no-repeat;
   background-size: 100% 100vh;
+}
+
+/* Arabic letters join: tracking utilities must not apply in RTL. */
+html[dir="rtl"] body,
+html[dir="rtl"] * {
+  letter-spacing: 0 !important;
+}
+
+/*
+ * Status text contrast (WCAG AA). The 600 shades of these status colours read
+ * at 2.8-3.6:1 on white and tinted badges, so the 600 name carries the 700
+ * value. On dark surfaces the status text uses the 400 value instead, except
+ * on the solid light tint boxes, which stay light in dark mode.
+ */
+:root {
+  --color-green-600: oklch(50% 0.146 150.069);
+  --color-emerald-600: oklch(50.8% 0.118 165.612);
+  --color-amber-600: oklch(55.5% 0.163 48.998);
+  --color-orange-600: oklch(55.3% 0.195 38.402);
+  --color-red-600: oklch(50.5% 0.213 27.518);
+}
+
+@layer utilities {
+  :where(.dark) .text-green-600:not(:where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100),
+    :where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100) *),
+  :where(.dark) .text-green-700:not(:where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100),
+    :where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100) *),
+  :where(.dark) .text-green-800:not(:where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100),
+    :where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100) *),
+  :where(.dark) .text-green-900:not(:where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100),
+    :where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100) *) {
+    color: oklch(79.2% 0.209 151.711);
+  }
+
+  :where(.dark) .text-emerald-600:not(:where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100),
+    :where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100) *),
+  :where(.dark) .text-emerald-700:not(:where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100),
+    :where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100) *),
+  :where(.dark) .text-emerald-800:not(:where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100),
+    :where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100) *),
+  :where(.dark) .text-emerald-900:not(:where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100),
+    :where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100) *) {
+    color: oklch(76.5% 0.177 163.223);
+  }
+
+  :where(.dark) .text-amber-600:not(:where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100),
+    :where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100) *),
+  :where(.dark) .text-amber-700:not(:where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100),
+    :where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100) *),
+  :where(.dark) .text-amber-800:not(:where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100),
+    :where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100) *),
+  :where(.dark) .text-amber-900:not(:where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100),
+    :where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100) *) {
+    color: oklch(82.8% 0.189 84.429);
+  }
+
+  :where(.dark) .text-orange-600:not(:where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100),
+    :where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100) *),
+  :where(.dark) .text-orange-700:not(:where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100),
+    :where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100) *) {
+    color: oklch(75% 0.183 55.934);
+  }
+
+  :where(.dark) .text-red-600:not(:where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100),
+    :where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100) *),
+  :where(.dark) .text-red-700:not(:where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100),
+    :where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100) *),
+  :where(.dark) .text-red-800:not(:where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100),
+    :where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100) *),
+  :where(.dark) .text-red-900:not(:where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100),
+    :where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100) *) {
+    color: oklch(70.4% 0.191 22.216);
+  }
+
+  :where(.dark) .text-destructive:not(:where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100),
+    :where(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-red-50, .bg-red-100) *) {
+    color: hsl(6 78% 66%);
+  }
+}
+
+/* Dark mode: keep translucent status tints dark instead of washed-out light boxes. */
+@layer utilities {
+  :where(.dark) :is(.bg-green-50\/30, .bg-green-50\/35, .bg-green-50\/40, .bg-green-50\/60) {
+    background-color: oklch(72.3% 0.219 149.579 / 0.1);
+    border-color: oklch(72.3% 0.219 149.579 / 0.35);
+  }
+  :where(.dark) :is(.bg-emerald-50\/35) {
+    background-color: oklch(69.6% 0.17 162.48 / 0.1);
+    border-color: oklch(69.6% 0.17 162.48 / 0.35);
+  }
+  :where(.dark) :is(.bg-amber-50\/30, .bg-amber-50\/40, .bg-amber-50\/60, .bg-amber-50\/70) {
+    background-color: oklch(76.9% 0.188 70.08 / 0.1);
+    border-color: oklch(76.9% 0.188 70.08 / 0.35);
+  }
+  :where(.dark) :is(.bg-orange-50\/30) {
+    background-color: oklch(70.5% 0.213 47.604 / 0.1);
+    border-color: oklch(70.5% 0.213 47.604 / 0.35);
+  }
+  :where(.dark) :is(.bg-red-50\/30, .bg-red-50\/35, .bg-red-50\/40) {
+    background-color: oklch(63.7% 0.237 25.331 / 0.1);
+    border-color: oklch(63.7% 0.237 25.331 / 0.35);
+  }
 }

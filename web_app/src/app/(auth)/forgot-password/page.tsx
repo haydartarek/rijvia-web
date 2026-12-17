@@ -56,7 +56,11 @@ export default function ForgotPasswordPage() {
         ?.status;
       if (status === 503) {
         setServiceUnavailable(true);
+      } else if (!status || status === 429 || status >= 500) {
+        // Nothing was sent, so "check your inbox" would be untrue.
+        setError(t("common.error_desc"));
       } else {
+        // Other answers read like success, so they reveal nothing about accounts.
         setSubmitted(true);
       }
     } finally {
@@ -89,7 +93,7 @@ export default function ForgotPasswordPage() {
       subtitle={submitted ? undefined : t("auth.forgot_password_desc")}
       maxWidthClassName="max-w-md"
       footer={
-        <p className="text-center text-xs text-muted-foreground/80">
+        <p className="text-center text-xs text-muted-foreground">
           © {new Date().getFullYear()} {t("app.name")}. {t("auth.copyright")}
         </p>
       }
@@ -176,7 +180,7 @@ export default function ForgotPasswordPage() {
 
           <Button
             type="submit"
-            className="h-12 w-full rounded-2xl text-base font-bold shadow-lg shadow-primary/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/25"
+            className="h-12 w-full rounded-2xl text-base font-bold shadow-sm transition-colors duration-200"
             disabled={isLoading}
           >
             {isLoading ? (

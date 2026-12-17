@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { API_ENDPOINTS, EXAM_RULES } from "@/lib/constants";
+import { AdminLoadError } from "@/components/admin/AdminLoadError";
 import { ServiceUnavailableBanner } from "@/components/ui/service-unavailable-banner";
 import {
   Select,
@@ -77,7 +78,7 @@ function SectionHeader({
       >
         {icon}
       </div>
-      <CardTitle className="text-base font-black">{title}</CardTitle>
+      <CardTitle className="text-base font-semibold">{title}</CardTitle>
     </div>
   );
 }
@@ -127,7 +128,7 @@ function Toggle({
   return (
     <div
       className={cn(
-        "flex items-center justify-between gap-4 rounded-2xl border p-4 transition-all",
+        "flex items-center justify-between gap-4 rounded-2xl border p-4 transition",
         danger && value
           ? "border-destructive/40 bg-destructive/5"
           : "border-border/50 hover:border-border",
@@ -144,6 +145,8 @@ function Toggle({
       <button
         type="button"
         role="switch"
+        dir="ltr"
+        aria-label={label}
         aria-checked={value}
         onClick={() => onChange(!value)}
         className={cn(
@@ -256,7 +259,7 @@ export default function AdminSettingsPage() {
   ) => setSettings((prev) => ({ ...prev, [key]: value }));
 
   const inputClass =
-    "w-full rounded-xl border border-border/50 bg-background px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all";
+    "w-full rounded-xl border border-border/50 bg-background px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 transition";
 
   const scoreColor =
     settings.passingScorePercent >= 80
@@ -266,6 +269,19 @@ export default function AdminSettingsPage() {
         : "bg-destructive/10 text-destructive border-destructive/30";
 
   if (loading) return <LoadingSkeleton />;
+
+  // Without the stored values the form would show defaults, and Save would
+  // write those defaults over the real settings.
+  if (!savedSettings) {
+    return serviceUnavailable ? (
+      <ServiceUnavailableBanner onRetry={loadSettings} />
+    ) : (
+      <AdminLoadError
+        message={t("admin.settings_page.load_error")}
+        onRetry={loadSettings}
+      />
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -338,7 +354,7 @@ export default function AdminSettingsPage() {
           <Button
             onClick={saveSettings}
             disabled={saving}
-            className="w-full gap-2 rounded-xl shadow-md shadow-primary/20 transition-all hover:scale-[1.01] hover:shadow-lg disabled:scale-100 disabled:shadow-none sm:w-auto"
+            className="w-full gap-2 rounded-xl shadow-md transition hover:shadow-lg disabled:shadow-none sm:w-auto"
           >
             {saving ? (
               <>
@@ -364,7 +380,7 @@ export default function AdminSettingsPage() {
           </span>
           <button
             onClick={() => setSuccess(null)}
-            className="hover:opacity-70 transition-opacity ml-4"
+            className="hover:opacity-70 transition-opacity ms-4"
           >
             <X className="w-4 h-4" />
           </button>
@@ -379,7 +395,7 @@ export default function AdminSettingsPage() {
           </span>
           <button
             onClick={() => setError(null)}
-            className="hover:opacity-70 transition-opacity ml-4"
+            className="hover:opacity-70 transition-opacity ms-4"
           >
             <X className="w-4 h-4" />
           </button>
@@ -500,8 +516,8 @@ export default function AdminSettingsPage() {
         </CardHeader>
         <CardContent className="space-y-5">
           {!settings.examSettingsEditable ? (
-            <div className="flex items-start gap-2 rounded-xl border border-blue-500/20 bg-blue-500/5 px-3 py-2 text-sm text-muted-foreground">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-500" />
+            <div className="flex items-start gap-2 rounded-xl border border-brand-navy/20 bg-brand-navy/5 px-3 py-2 text-sm text-muted-foreground">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-navy dark:text-foreground" />
               <span>{t("admin.settings_page.fixed_exam_note")}</span>
             </div>
           ) : null}
@@ -512,7 +528,7 @@ export default function AdminSettingsPage() {
               hint={t("admin.settings_page.exam_questions_hint")}
             >
               <div className="relative">
-                <HelpCircle className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <HelpCircle className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <input
                   id="admin-settings-exam-questions"
                   name="examQuestions"
@@ -525,7 +541,7 @@ export default function AdminSettingsPage() {
                   onChange={(e) =>
                     update("examQuestions", Number(e.target.value))
                   }
-                  className={cn(inputClass, "pl-9")}
+                  className={cn(inputClass, "ps-9")}
                 />
               </div>
             </Field>
@@ -535,7 +551,7 @@ export default function AdminSettingsPage() {
               hint={t("admin.settings_page.exam_duration_hint")}
             >
               <div className="relative">
-                <Timer className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Timer className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <input
                   id="admin-settings-exam-duration"
                   name="examDurationMinutes"
@@ -549,7 +565,7 @@ export default function AdminSettingsPage() {
                   onChange={(e) =>
                     update("examDurationMinutes", Number(e.target.value))
                   }
-                  className={cn(inputClass, "pl-9")}
+                  className={cn(inputClass, "ps-9")}
                 />
               </div>
             </Field>
@@ -570,11 +586,11 @@ export default function AdminSettingsPage() {
                   onChange={(e) =>
                     update("passingScorePercent", Number(e.target.value))
                   }
-                  className="flex-1 accent-primary"
+                  className="h-6 flex-1 accent-primary"
                 />
                 <div
                   className={cn(
-                    "w-14 h-9 rounded-xl flex items-center justify-center text-sm font-black border flex-shrink-0",
+                    "w-14 h-9 rounded-xl flex items-center justify-center text-sm font-semibold border flex-shrink-0",
                     scoreColor,
                   )}
                 >
@@ -586,7 +602,7 @@ export default function AdminSettingsPage() {
 
           {/* Preview chips */}
           <div className="flex flex-wrap gap-3 rounded-2xl border border-border/40 bg-muted/30 p-4">
-            <p className="w-full text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
+            <p className="w-full text-xs font-semibold text-muted-foreground  mb-1">
               {t("admin.settings_page.current_exam_config")}
             </p>
             <div className="flex items-center gap-2 rounded-xl bg-background border border-border/50 px-3 py-2">
@@ -617,7 +633,7 @@ export default function AdminSettingsPage() {
               <span className="text-sm font-bold">
                 {settings.passingScorePercent}%
               </span>
-              <span className="text-xs opacity-70">
+              <span className="text-xs">
                 {t("admin.settings_page.to_pass_label")}
               </span>
             </div>
@@ -626,8 +642,8 @@ export default function AdminSettingsPage() {
       </Card>
 
       {/* Info Note */}
-      <div className="flex items-start gap-3 rounded-2xl border border-blue-500/20 bg-blue-500/5 px-4 py-3">
-        <Info className="w-4 h-4 text-blue-500 flex-shrink-0 mt-0.5" />
+      <div className="flex items-start gap-3 rounded-2xl border border-brand-navy/20 bg-brand-navy/5 px-4 py-3">
+        <Info className="w-4 h-4 text-brand-navy dark:text-foreground flex-shrink-0 mt-0.5" />
         <p className="text-xs text-muted-foreground leading-relaxed">
           {t("admin.settings_page.database_note")}
         </p>

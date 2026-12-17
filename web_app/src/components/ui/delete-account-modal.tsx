@@ -66,7 +66,7 @@ function DeleteAccountModalContent({
   return (
     <DialogContent
       showCloseButton={false}
-      overlayClassName="z-[9998] bg-black/60 backdrop-blur-md"
+      overlayClassName="z-[9998] bg-black/60"
       className="z-[9999] max-w-[400px] border-0 bg-transparent p-0 shadow-none"
       onEscapeKeyDown={(event) => event.preventDefault()}
       onPointerDownOutside={(event) => event.preventDefault()}
@@ -78,7 +78,7 @@ function DeleteAccountModalContent({
 
       {/* Card */}
       <div
-        className="auth-redirect-animation relative z-10 w-full max-w-[400px] overflow-hidden rounded-3xl shadow-2xl"
+        className="auth-redirect-animation relative z-10 w-full max-w-[400px] overflow-hidden rounded-3xl shadow-lg"
         style={{
           animation: prefersReducedMotion
             ? "none"
@@ -92,27 +92,13 @@ function DeleteAccountModalContent({
           className="relative flex flex-col items-center pt-9 pb-16 overflow-hidden"
           style={{
             background:
-              "linear-gradient(135deg, hsl(0 60% 28%), hsl(0 55% 20%) 50%, hsl(0 50% 14%))",
+              "hsl(0 60% 38%)",
           }}
         >
-          {/* Decorative blobs */}
-          <span
-            aria-hidden="true"
-            className="absolute -top-10 -left-10 w-40 h-40 rounded-full bg-white/5"
-          />
-          <span
-            aria-hidden="true"
-            className="absolute -bottom-6 -right-8 w-32 h-32 rounded-full bg-black/20"
-          />
-          <span
-            aria-hidden="true"
-            className="absolute top-4 right-8 w-10 h-10 rounded-full bg-white/8"
-          />
-
           {/* RijVia wordmark */}
           <p
-            className="relative z-10 text-xs font-bold tracking-[0.2em] uppercase mb-5 select-none"
-            style={{ color: "rgba(255,255,255,0.5)" }}
+            className="relative z-10 text-xs font-bold mb-5 select-none"
+            style={{ color: "rgba(255,255,255,0.75)" }}
           >
             RijVia
           </p>
@@ -223,15 +209,8 @@ function DeleteAccountModalContent({
 
           {/* Username */}
           <h2
-            className="font-extrabold leading-tight mb-1"
-            style={{
-              fontSize: "2rem",
-              background:
-                "linear-gradient(135deg, hsl(0 60% 35%), hsl(0 72% 51%))",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              backgroundClip: "text",
-            }}
+            className="font-semibold leading-tight mb-1 text-[hsl(0_60%_38%)] dark:text-red-400"
+            style={{ fontSize: "2rem" }}
           >
             {username}
           </h2>
@@ -260,7 +239,7 @@ function DeleteAccountModalContent({
                 style={{
                   width: `${progress}%`,
                   background:
-                    "linear-gradient(90deg, hsl(0 72% 40%), hsl(0 72% 56%), hsl(0 60% 42%))",
+                    "hsl(0 60% 38%)",
                   transition: prefersReducedMotion
                     ? "none"
                     : `width ${TICK_MS}ms linear`,
@@ -269,7 +248,7 @@ function DeleteAccountModalContent({
             </div>
             <p
               aria-live="polite"
-              className="text-xs text-muted-foreground/70 flex items-center justify-center gap-1.5"
+              className="text-xs text-muted-foreground flex items-center justify-center gap-1.5"
             >
               {/* Login arrow icon */}
               <svg

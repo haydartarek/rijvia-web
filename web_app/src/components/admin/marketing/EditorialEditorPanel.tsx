@@ -757,7 +757,7 @@ export default function EditorialEditorPanel({
               <Network className="h-4 w-4" aria-hidden="true" />
             </span>
             <div>
-              <h2 className="text-sm font-black">{t("admin.marketing.editorial_content_graph")}</h2>
+              <h2 className="text-sm font-semibold">{t("admin.marketing.editorial_content_graph")}</h2>
               <p className="text-xs text-muted-foreground">
                 {workspace.contentGraph.articleNodeCount} {t("admin.marketing.editorial_graph_articles")} · {workspace.contentGraph.edgeCount} {t("admin.marketing.editorial_graph_links")}
               </p>
@@ -830,13 +830,13 @@ export default function EditorialEditorPanel({
               </div>
             ) : null}
 
-            <header className="border-b border-border/50 bg-gradient-to-b from-primary/[0.055] to-transparent p-4 sm:p-6">
+            <header className="border-b border-border/50 bg-muted/30 p-4 sm:p-6">
               <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="min-w-0">
-                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">
+                  <p className="text-xs font-bold  text-primary">
                     {editorialArticleLabel(selectedTopic.order, uiLanguage)}
                   </p>
-                  <h2 className="mt-1 break-words text-xl font-black text-foreground sm:text-2xl">
+                  <h2 className="mt-1 break-words text-xl font-semibold text-foreground sm:text-2xl">
                     {selectedTopic.title}
                   </h2>
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -857,7 +857,7 @@ export default function EditorialEditorPanel({
                       aria-selected={language === item}
                       onClick={() => selectLanguage(item)}
                       className={cn(
-                        "h-10 min-w-12 rounded-lg px-3 text-xs font-black transition",
+                        "h-10 min-w-12 rounded-lg px-3 text-xs font-semibold transition",
                         language === item
                           ? "bg-primary text-primary-foreground shadow-sm"
                           : "text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -889,7 +889,7 @@ export default function EditorialEditorPanel({
                 >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
-                      <h3 className="font-black text-foreground">
+                      <h3 className="font-semibold text-foreground">
                         {workflowCopy.title}
                       </h3>
                       <p className="mt-1 text-sm leading-6 text-muted-foreground">
@@ -920,7 +920,7 @@ export default function EditorialEditorPanel({
                 <section className="rounded-2xl border border-primary/20 bg-primary/[0.035] p-4 sm:p-5" data-testid="editorial-start-update">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
-                      <h3 className="flex items-center gap-2 font-black text-foreground">
+                      <h3 className="flex items-center gap-2 font-semibold text-foreground">
                         <RefreshCw className="h-4 w-4 text-primary" aria-hidden="true" />
                         {copy.startUpdate}
                       </h3>
@@ -948,7 +948,7 @@ export default function EditorialEditorPanel({
               <section className="space-y-4" aria-label={copy.editorTitle}>
                 <section className="min-w-0 space-y-2">
                   <div>
-                    <h3 className="font-black text-foreground">{copy.editorTitle}</h3>
+                    <h3 className="font-semibold text-foreground">{copy.editorTitle}</h3>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {t("admin.marketing.editorial_markdown_help")}
                     </p>
@@ -1062,7 +1062,7 @@ export default function EditorialEditorPanel({
                 onChange={(internalLinks) => setForm((current) => ({ ...current, internalLinks }))}
               />
 
-              <div className="sticky bottom-3 z-10 flex flex-col gap-3 rounded-2xl border border-border/60 bg-background/95 p-3 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+              <div className="sticky bottom-3 z-10 flex flex-col gap-3 rounded-2xl border border-border/60 bg-background p-3 shadow-lg sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-xs text-muted-foreground">
                   {currentSummary
                     ? t("admin.marketing.editorial_current_version", { version: editorialVersionLabel(currentSummary.versionNumber, uiLanguage) })
@@ -1129,7 +1129,7 @@ export default function EditorialEditorPanel({
               {["WAITING_APPROVAL", "APPROVED", "SCHEDULED"].includes(lifecycleState ?? "") ? (
                 <section className="space-y-4 rounded-2xl border border-amber-200 bg-amber-50/40 p-4 dark:bg-amber-950/10 sm:p-5" data-testid="editorial-awaiting-approval">
                   {selectedTopic.pendingApprovalTaskId ? (<>
-                  <h3 className="flex items-center gap-2 font-black">
+                  <h3 className="flex items-center gap-2 font-semibold">
                     <ShieldCheck className="h-4 w-4" />
                     {t("admin.marketing.editorial_waiting_approval")}
                   </h3>
@@ -1253,7 +1253,7 @@ function InternalLinksEditor({
     <section className="space-y-3 border-t border-border/50 pt-5" data-testid="editorial-internal-links">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h3 className="flex items-center gap-2 font-black">
+          <h3 className="flex items-center gap-2 font-semibold">
             <Link2 className="h-4 w-4 text-primary" aria-hidden="true" />
             {t("admin.marketing.editorial_internal_links")}
           </h3>
@@ -1358,7 +1358,7 @@ function VersionHistory({
           <FileClock className="h-5 w-5" aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <h3 className="font-black text-foreground">{copy.versionTitle}</h3>
+          <h3 className="font-semibold text-foreground">{copy.versionTitle}</h3>
           <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">{copy.versionDescription}</p>
         </div>
       </div>
@@ -1376,7 +1376,7 @@ function VersionHistory({
             <article key={version.id} className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border/50 bg-background/65 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-black text-foreground">{editorialVersionLabel(version.versionNumber, uiLanguage)}</span>
+                  <span className="text-sm font-semibold text-foreground">{editorialVersionLabel(version.versionNumber, uiLanguage)}</span>
                   {version.current ? <Badge>{copy.versionCurrent}</Badge> : <Badge variant="outline">{editorialTaskStatusLabel(version.status, uiLanguage)}</Badge>}
                 </div>
                 <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
@@ -1446,7 +1446,7 @@ function TranslationPanel({
   return (
     <section className="space-y-4 rounded-2xl border border-primary/15 bg-primary/5 p-4 dark:bg-primary/10 sm:p-5" data-testid="editorial-translation-request">
       <div>
-        <h3 className="flex items-center gap-2 font-black">
+        <h3 className="flex items-center gap-2 font-semibold">
           <FilePenLine className="h-4 w-4 text-primary" />
           {t("admin.marketing.editorial_translation_title")}
         </h3>
@@ -1508,7 +1508,7 @@ function ApprovalPanel({
   return (
     <section className="space-y-4 rounded-2xl border border-amber-200 bg-amber-50/40 p-4 dark:bg-amber-950/10 sm:p-5" data-testid="editorial-approval-request">
       <div>
-        <h3 className="flex items-center gap-2 font-black"><ShieldCheck className="h-4 w-4" />{t("admin.marketing.editorial_approval_title")}</h3>
+        <h3 className="flex items-center gap-2 font-semibold"><ShieldCheck className="h-4 w-4" />{t("admin.marketing.editorial_approval_title")}</h3>
         <p className="mt-1 text-sm text-muted-foreground">{t("admin.marketing.editorial_approval_description")}</p>
       </div>
       <div className="flex flex-wrap gap-1.5" aria-label={t("admin.marketing.editorial_quality_gates")}>
@@ -1557,7 +1557,7 @@ function PerformancePanel({
       <div className="flex items-start gap-2">
         <Activity className="mt-0.5 h-4 w-4 text-primary" aria-hidden="true" />
         <div>
-          <h3 className="font-black">{t("admin.marketing.editorial_performance")}</h3>
+          <h3 className="font-semibold">{t("admin.marketing.editorial_performance")}</h3>
           <p className="mt-1 text-sm leading-6 text-muted-foreground">{t("admin.marketing.editorial_performance_description")}</p>
         </div>
       </div>
@@ -1568,7 +1568,7 @@ function PerformancePanel({
           {performance.latestSnapshots.map((snapshot) => (
             <article key={snapshot.id} className="min-w-0 rounded-xl border border-border/50 p-3">
               <div className="flex min-w-0 items-start justify-between gap-2">
-                <div className="min-w-0"><strong className="text-sm">{snapshot.language}</strong><p dir="ltr" className="mt-0.5 break-all text-start text-[11px] text-muted-foreground">{snapshot.publishedPath}</p></div>
+                <div className="min-w-0"><strong className="text-sm">{snapshot.language}</strong><p dir="ltr" className="mt-0.5 break-all text-start text-xs text-muted-foreground">{snapshot.publishedPath}</p></div>
                 <Badge variant="outline" className="shrink-0">{snapshot.evidenceState === "PRESENT" ? snapshot.indexingState : t("admin.marketing.editorial_performance_no_data")}</Badge>
               </div>
               <dl className="mt-3 grid grid-cols-2 gap-2 text-center text-xs sm:grid-cols-4">
@@ -1688,12 +1688,12 @@ function ArticlePreview({
   return (
     <article lang={language.toLowerCase()} dir={language === "AR" ? "rtl" : "ltr"} className="min-w-0 overflow-hidden rounded-2xl border border-border/60 bg-card p-4 text-start shadow-sm sm:p-8" data-testid="editorial-preview">
       <Badge variant="outline">{language}</Badge>
-      <h1 className="mt-4 break-words text-2xl font-black leading-tight sm:text-3xl">{title}</h1>
+      <h1 className="mt-4 break-words text-2xl font-semibold leading-tight sm:text-3xl">{title}</h1>
       {summary ? <p className="mt-4 whitespace-pre-wrap break-words text-base leading-7 text-muted-foreground">{summary}</p> : null}
       <ArticleMarkdown body={body} typography={typography} className="mt-6 text-base leading-8 text-foreground" />
       {internalLinks.length ? (
         <section className="mt-8 border-t border-border/60 pt-5">
-          <h2 className="flex items-center gap-2 text-base font-black"><Link2 className="h-4 w-4" />{t("admin.marketing.editorial_internal_links")}</h2>
+          <h2 className="flex items-center gap-2 text-base font-semibold"><Link2 className="h-4 w-4" />{t("admin.marketing.editorial_internal_links")}</h2>
           <ul className="mt-3 space-y-2">{internalLinks.map((link, index) => <li key={`${index}:${link.targetPath}`} className="break-words text-sm font-semibold text-primary">{link.anchorText || link.targetPath}</li>)}</ul>
         </section>
       ) : null}

@@ -374,7 +374,7 @@ function FeaturedVideoCard({
         onPlay={onPlay}
       />
       <CardContent className="flex min-w-0 flex-col justify-center p-5 sm:p-7">
-        <span className="inline-flex w-fit items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+        <span className="inline-flex w-fit items-center gap-2 rounded-md bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
           <Video className="h-3.5 w-3.5" aria-hidden="true" />
           {t("videos.featured_label")}
         </span>
@@ -436,7 +436,7 @@ function VideoCard({
         <Button
           type="button"
           variant="outline"
-          className="mt-5 w-full"
+          className="mt-5 h-11 w-full"
           onClick={() => onPlay(video)}
         >
           <Play className="h-4 w-4" aria-hidden="true" />
@@ -473,10 +473,10 @@ function VideoThumbnail({
         fill
         sizes={sizes}
         preload={preload}
-        className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+        className="object-cover transition-transform duration-300"
       />
       <span className="absolute inset-0 bg-foreground/15 transition-colors group-hover:bg-foreground/25" />
-      <span className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-background/95 text-primary shadow-lg ring-1 ring-border/50 transition-transform group-hover:scale-105">
+      <span className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-background/95 text-primary shadow-lg ring-1 ring-border/50 transition-transform">
         <Play className="ms-0.5 h-6 w-6" fill="currentColor" aria-hidden="true" />
       </span>
     </button>

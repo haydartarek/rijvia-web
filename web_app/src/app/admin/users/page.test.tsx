@@ -40,12 +40,15 @@ jest.mock("@/components/ui/dialog", () => ({
 jest.mock("@/lib/api", () => ({
   __esModule: true,
   default: { get: jest.fn(), post: jest.fn(), put: jest.fn() },
+  getApiErrorMessage: (error: unknown, fallback: string) =>
+    error instanceof Error && error.message ? error.message : fallback,
   isServiceUnavailable: () => false,
   logApiError: jest.fn(),
 }));
 
 const mockedGet = apiClient.get as jest.Mock;
 const mockedPost = apiClient.post as jest.Mock;
+const mockedPut = apiClient.put as jest.Mock;
 
 describe("Admin user creation", () => {
   beforeEach(() => {
@@ -119,5 +122,63 @@ describe("Admin user creation", () => {
       );
     });
     expect(mockedGet).toHaveBeenCalledTimes(2);
+  });
+
+  it("clears the typed password when the dialog is cancelled", async () => {
+    render(<AdminUsersPage />);
+    await screen.findByRole("heading", { name: "admin.users.title" });
+
+    fireEvent.click(screen.getByRole("button", { name: "admin.users.create" }));
+    fireEvent.change(screen.getByLabelText("admin.users.password"), { target: { value: "Secret#123" } });
+    fireEvent.click(screen.getByRole("button", { name: "common.cancel" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "admin.users.create" }));
+    expect(screen.getByLabelText("admin.users.password")).toHaveValue("");
+  });
+
+  it("shows the server's reason when a role change is refused", async () => {
+    mockedGet.mockImplementation((url: string) =>
+      Promise.resolve({
+        data: url.endsWith("/summary")
+          ? { total: 2, active: 2, locked: 0, inactive: 0, newThisWeek: 0, newSince: "" }
+          : {
+              users: [
+                { id: 7, username: "boss", email: "boss@test.local", fullName: "Boss", role: "ADMIN", isActive: true, isLocked: false, createdAt: "2026-08-20T10:00:00Z" },
+              ],
+              total: 1,
+              page: 0,
+              size: 20,
+              totalPages: 1,
+            },
+      }),
+    );
+    mockedPut.mockRejectedValueOnce(new Error("At least one administrator must remain."));
+    jest.spyOn(window, "confirm").mockReturnValue(true);
+
+    render(<AdminUsersPage />);
+    const select = await screen.findByLabelText("admin.users.col_role: Boss");
+    fireEvent.change(select, { target: { value: "USER" } });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("At least one administrator must remain.");
+    fireEvent.click(screen.getByRole("button", { name: "common.close" }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("keeps the email and username left-to-right", async () => {
+    mockedGet.mockImplementation((url: string) =>
+      Promise.resolve({
+        data: url.endsWith("/summary")
+          ? { total: 1, active: 1, locked: 0, inactive: 0, newThisWeek: 0, newSince: "" }
+          : {
+              users: [
+                { id: 8, username: "learner8", email: "learner8@test.local", fullName: "Learner", role: "USER", isActive: true, isLocked: false, createdAt: "2026-08-20T10:00:00Z" },
+              ],
+              total: 1, page: 0, size: 20, totalPages: 1,
+            },
+      }),
+    );
+    render(<AdminUsersPage />);
+    expect(await screen.findByText("@learner8")).toHaveAttribute("dir", "ltr");
+    expect(screen.getByText("learner8@test.local")).toHaveAttribute("dir", "ltr");
   });
 });

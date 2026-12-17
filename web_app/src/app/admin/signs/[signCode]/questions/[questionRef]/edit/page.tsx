@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import Link from "@/components/localized-link";
 import { ArrowLeft, TrafficCone } from "lucide-react";
+import { AdminLoadError } from "@/components/admin/AdminLoadError";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSectionCard from "@/components/admin/AdminSectionCard";
 import { Button } from "@/components/ui/button";
@@ -54,6 +55,7 @@ export default function EditSignQuestionPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -67,7 +69,7 @@ export default function EditSignQuestionPage() {
       if (active) setError(t("admin.signs.question_load_error"));
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [endpoint, t]);
+  }, [attempt, endpoint, t]);
 
   const edit = (change: (current: SourceQuestion) => void) => {
     setForm((current) => {
@@ -125,7 +127,18 @@ export default function EditSignQuestionPage() {
         description={`${signCode} · ${questionRef}`}
         actions={<Button variant="outline" asChild className="gap-2"><Link href={returnTo}><ArrowLeft className="h-4 w-4" />{t("common.back")}</Link></Button>}
       />
-      {error && <p role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{error}</p>}
+      {error && !form ? (
+        <AdminLoadError
+          message={error}
+          onRetry={() => {
+            setError("");
+            setLoading(true);
+            setAttempt((value) => value + 1);
+          }}
+        />
+      ) : error ? (
+        <p role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{error}</p>
+      ) : null}
       {form && <form onSubmit={submit} className="space-y-5">
         <AdminSectionCard title={t("admin.quizzes.form.basic_info")}>
           <div className="flex flex-wrap gap-2">

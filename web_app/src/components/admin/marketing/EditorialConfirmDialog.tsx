@@ -46,9 +46,9 @@ export default function EditorialConfirmDialog({
       <DialogContent
         showCloseButton={false}
         dir={direction}
-        className="w-[calc(100vw-2rem)] max-w-md overflow-hidden rounded-3xl border border-border/60 bg-card p-0 shadow-2xl"
+        className="w-[calc(100vw-2rem)] max-w-md overflow-hidden rounded-3xl border border-border/60 bg-card p-0 shadow-lg"
       >
-        <div className="bg-gradient-to-b from-primary/[0.08] to-transparent p-6">
+        <div className="bg-muted/40 p-6">
           <DialogHeader className="text-start">
             <div className="mb-1 flex items-center gap-3">
               <span
@@ -61,7 +61,7 @@ export default function EditorialConfirmDialog({
                 <AlertTriangle className="h-5 w-5" />
               </span>
 
-              <DialogTitle className="text-start text-lg font-black">
+              <DialogTitle className="text-start text-lg font-semibold">
                 {title}
               </DialogTitle>
             </div>

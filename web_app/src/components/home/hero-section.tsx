@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "@/components/localized-link";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/language-context";
@@ -7,7 +8,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { ROUTES } from "@/lib/constants";
 
 const CTA_CLASS =
-  "h-12 w-full rounded-xl px-7 text-sm font-bold shadow-none transition-all hover:-translate-y-0.5 active:translate-y-0 sm:w-auto";
+  "h-12 w-full rounded-xl px-7 text-sm font-bold shadow-none transition sm:w-auto";
 
 function CtaSkeleton() {
   return (
@@ -67,28 +68,28 @@ export function HeroSection() {
       />
 
 
-      <div
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-        aria-hidden="true"
-      >
-        <div className="absolute -left-24 top-12 h-72 w-72 rounded-full bg-primary/[0.07] blur-3xl sm:h-96 sm:w-96 lg:-left-32 lg:h-[30rem] lg:w-[30rem]" />
-        <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-primary/[0.06] blur-3xl sm:h-80 sm:w-80 lg:h-96 lg:w-96" />
-        <div className="absolute bottom-6 left-[28%] h-36 w-36 rounded-full bg-primary/[0.045] blur-2xl sm:h-48 sm:w-48" />
-      </div>
-
       <div className="rv-container">
         <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
-          <div
-            dir="ltr"
-            className="inline-flex items-baseline text-[clamp(4rem,10vw,8.5rem)] font-[950] leading-none tracking-[-0.065em] text-foreground"
-          >
-            <span className="text-primary">R</span>
-            <span>ij</span>
-            <span className="text-primary">V</span>
-            <span>ia</span>
-          </div>
+          <span className="relative block aspect-[3/1] w-64 max-w-full sm:w-80 lg:w-96">
+            <Image
+              src="/images/logo.png"
+              alt="RijVia"
+              fill
+              sizes="(min-width: 1024px) 384px, 320px"
+              className="object-contain dark:hidden"
+              priority
+            />
+            <Image
+              src="/images/logo-dark.png"
+              alt="RijVia"
+              fill
+              sizes="(min-width: 1024px) 384px, 320px"
+              className="hidden object-contain dark:block"
+              priority
+            />
+          </span>
 
-            <h1 className="mt-6 max-w-4xl text-balance text-[clamp(2.1rem,5vw,4.35rem)] font-black leading-[1.08] tracking-normal text-foreground">
+            <h1 className="mt-6 max-w-4xl text-balance text-[clamp(2.1rem,5vw,4.35rem)] font-semibold leading-[1.08] tracking-normal text-foreground">
             {headline}{" "}
             <span className="text-primary">
             {t("home.hero.headline_highlight")}
@@ -96,7 +97,7 @@ export function HeroSection() {
             </h1>
 
             <p className="mt-5 max-w-3xl text-pretty text-base font-bold leading-7 text-foreground/70 sm:mt-6 sm:text-lg sm:leading-8">
-            {t("home.hero.subtitle")}
+            {t("home.hero.lead")}
             </p>
 
           <div className="mt-8 flex w-full max-w-xl flex-col justify-center gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:items-center">

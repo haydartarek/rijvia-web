@@ -217,3 +217,47 @@ describe("random sign exam review", () => {
     expect(screen.queryByText("English selected")).not.toBeInTheDocument();
   });
 });
+
+describe("theory exam history totals", () => {
+  const attempt = (examId: number, status: string, passed: boolean) => ({
+    examId,
+    startedAt: "2026-08-04T10:00:00Z",
+    completedAt: status === "COMPLETED" ? "2026-08-04T10:10:00Z" : null,
+    status,
+    scorePercentage: passed ? 90 : 0,
+    totalQuestions: 50,
+    correctAnswers: passed ? 45 : 0,
+    passed,
+  });
+  const header = async (label: string) =>
+    (await screen.findByText(label)).parentElement?.querySelector("p")?.textContent;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockRandomSignExamId = null;
+    mockedRandomHistory.mockResolvedValue({ totalSessions: 0, sessions: [] });
+    mockedSignHistory.mockResolvedValue({ totalResults: 0, results: [] });
+  });
+
+  it("counts completed exams only, not abandoned or expired attempts", async () => {
+    const exams = [
+      attempt(3, "ABANDONED", false),
+      attempt(2, "EXPIRED", false),
+      attempt(1, "COMPLETED", true),
+    ];
+    mockedApiGet.mockResolvedValue({ data: { totalExams: exams.length, exams } });
+    render(<ExamResultsPageContent />);
+
+    expect(await header("user_sidebar.exam_total_taken")).toBe("1");
+    expect(await header("progress.pass_rate")).toBe("100%");
+  });
+
+  it("shows no pass rate before any exam is completed", async () => {
+    const exams = [attempt(1, "ABANDONED", false)];
+    mockedApiGet.mockResolvedValue({ data: { totalExams: 1, exams } });
+    render(<ExamResultsPageContent />);
+
+    expect(await header("user_sidebar.exam_total_taken")).toBe("0");
+    expect(await header("progress.pass_rate")).toBe("—");
+  });
+});

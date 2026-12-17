@@ -291,7 +291,7 @@ export function AdminTheoryCategories() {
             <div className="space-y-4 p-4 sm:p-5">
               <div className="flex min-w-0 flex-col items-start justify-between gap-3 sm:flex-row">
                 <div className="min-w-0">
-                  <h3 className="break-words text-base font-black leading-6 text-foreground">
+                  <h3 className="break-words text-base font-semibold leading-6 text-foreground">
                     {categoryName(category, language)}
                   </h3>
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
@@ -455,7 +455,7 @@ function CategoryForm({
       <div className="space-y-5 p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-base font-black text-foreground">
+            <h2 className="text-base font-semibold text-foreground">
               {t(
                 draft.id == null
                   ? "admin.quizzes.health.add_category"
@@ -608,7 +608,7 @@ function SummaryMetric({ label, value }: { label: string; value: number }) {
   return (
     <div className="min-w-0">
       <dt className="break-words text-xs font-semibold text-muted-foreground">{label}</dt>
-      <dd className="mt-1 text-2xl font-black text-foreground">
+      <dd className="mt-1 text-2xl font-semibold text-foreground">
         {value}
       </dd>
     </div>
@@ -632,7 +632,7 @@ function Metric({
         {label}
       </p>
       <p
-        className={`mt-1 font-black ${compact ? "text-base" : "text-lg"} ${emphasized ? "text-primary" : "text-foreground"}`}
+        className={`mt-1 font-semibold ${compact ? "text-base" : "text-lg"} ${emphasized ? "text-primary" : "text-foreground"}`}
       >
         {value}
       </p>

@@ -5,8 +5,8 @@ jest.mock("@/lib/server/public-catalog", () => ({ getPublicLesson: jest.fn() }))
 jest.mock("@/lib/server/request-locale", () => ({ getRequestLocale: jest.fn() }));
 const fetchLesson = getPublicLesson as jest.Mock;
 const requestLocale = getRequestLocale as jest.Mock;
-const targetTitle = "Verkeersbord D1: betekenis en verschil met eenrichtingsweg | Rijvia";
-const targetDescription = "Wat betekent verkeersbord D1? Leer het verschil tussen verplichte rijrichting en eenrichtingsweg, met uitleg over verkeersborden en hindernissen in België.";
+const targetTitle = "Verkeersbord D1: verschil met eenrichtingsweg | Rijvia";
+const targetDescription = "Verkeersbord D1 (gebodsbord): wat betekent verplichte rijrichting en wat is het verschil met een eenrichtingsweg? Uitleg voor het theorie-examen.";
 const lesson = { lessonCode: "les-24", titleNl: "Verplichte rijrichting, hindernissen en eenrichtingswegen", descriptionNl: "Oorspronkelijke beschrijving", titleEn: "Mandatory direction", descriptionEn: "English description", titleFr: "Direction obligatoire", descriptionFr: "Description française", titleAr: "الاتجاه الإجباري", descriptionAr: "شرح عربي" };
 describe("Dutch lesson 24 CTR pilot", () => {
   beforeEach(() => { jest.resetAllMocks(); fetchLesson.mockResolvedValue(lesson); requestLocale.mockResolvedValue("nl"); });
@@ -14,5 +14,5 @@ describe("Dutch lesson 24 CTR pilot", () => {
   it("uses the approved metadata", async () => { const m = await load(); expect(m.title).toEqual({ absolute: targetTitle }); expect(m.description).toBe(targetDescription); expect(m.openGraph?.title).toBe(targetTitle); expect(m.twitter?.description).toBe(targetDescription); });
   it("preserves canonical and indexability", async () => { const m = await load(); expect(m.alternates?.canonical).toContain("/nl/lessons/les-24"); expect(m.robots).toEqual({ index: true, follow: true }); });
   it.each([["en", "English description"], ["fr", "Description française"], ["ar", "شرح عربي"]] as const)("preserves original metadata for %s", async (locale, description) => { requestLocale.mockResolvedValue(locale); const m = await load(); expect(m.description).toBe(description); expect(m.title).not.toEqual({ absolute: targetTitle }); });
-  it("preserves other Dutch lessons", async () => { fetchLesson.mockResolvedValue({ ...lesson, lessonCode: "les-25" }); const m = await generateMetadata({ params: Promise.resolve({ lessonId: "les-25" }) }); expect(m.description).toBe("Oorspronkelijke beschrijving"); expect(m.title).not.toEqual({ absolute: targetTitle }); });
+  it("preserves other Dutch lessons", async () => { fetchLesson.mockResolvedValue({ ...lesson, lessonCode: "les-26" }); const m = await generateMetadata({ params: Promise.resolve({ lessonId: "les-26" }) }); expect(m.description).toBe("Oorspronkelijke beschrijving"); expect(m.title).not.toEqual({ absolute: targetTitle }); });
 });

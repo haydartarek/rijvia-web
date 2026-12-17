@@ -82,6 +82,7 @@ const document: AdminLessonDocument = {
 
   pages: [
     {
+      pageId: 101,
       pageNumber: 1,
 
       title: {
@@ -147,6 +148,31 @@ describe(
       mockedSaveAdminLessonDraft.mockReset();
       mockedPurgeAdminLessonMedia.mockReset();
     });
+
+    it(
+      "gives each hidden page image file input an accessible name",
+      () => {
+        const { container } = render(
+          <LessonDraftEditor
+            idOrCode="TH01"
+            draft={draft}
+            mediaAssets={[]}
+            onSaved={jest.fn()}
+          />,
+        );
+
+        const inputs = container.querySelectorAll<HTMLInputElement>(
+          'input[type="file"]',
+        );
+        expect(inputs.length).toBeGreaterThan(0);
+        inputs.forEach((input, index) => {
+          expect(input).toHaveAttribute(
+            "aria-label",
+            `admin.lessons.editor.upload_image ${index + 1}`,
+          );
+        });
+      },
+    );
 
     it(
       "permanently deletes a page image through the admin purge endpoint",
@@ -410,6 +436,15 @@ describe(
                 },
               }),
             ),
+
+          seo: {
+            ...document.seo,
+            en: {
+              ...document.seo.en,
+              title: "Approved English SEO title",
+              description: "Approved English SEO description",
+            },
+          },
         };
 
         const savedDraft: AdminLessonDraft = {
@@ -457,6 +492,13 @@ describe(
             },
           },
         );
+
+        fireEvent.change(screen.getByLabelText("admin.lessons.editor.seo_title"), {
+          target: { value: "Approved English SEO title" },
+        });
+        fireEvent.change(screen.getByLabelText("admin.lessons.editor.seo_description"), {
+          target: { value: "Approved English SEO description" },
+        });
 
         fireEvent.click(
           screen.getByRole(
@@ -506,16 +548,16 @@ describe(
         );
 
         expect(
+          calledRequest.document.pages[0].pageId,
+        ).toBe(101);
+
+        expect(
           calledRequest.document.structuredSections,
         ).toEqual(
           document.structuredSections,
         );
 
-        expect(
-          calledRequest.document.seo,
-        ).toEqual(
-          document.seo,
-        );
+        expect(calledRequest.document.seo).toEqual(savedDocument.seo);
 
         expect(
           calledRequest.document.media,

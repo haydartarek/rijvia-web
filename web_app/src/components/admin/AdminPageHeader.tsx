@@ -41,7 +41,7 @@ export default function AdminPageHeader({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-3xl border border-primary/15 bg-gradient-to-br from-primary/10 via-primary/5 to-background px-6 py-7 shadow-sm",
+        "relative overflow-hidden rounded-3xl border border-primary/15 bg-card px-6 py-7 shadow-sm",
         className,
       )}
     >
@@ -59,7 +59,7 @@ export default function AdminPageHeader({
           </div>
           <div className="min-w-0 space-y-1.5">
             {badge}
-            <h1 className="text-3xl font-black tracking-tight text-foreground">
+            <h1 className="text-3xl font-semibold tracking-tight text-foreground">
               {title}
             </h1>
             {description ? (
@@ -91,12 +91,12 @@ export default function AdminPageHeader({
                       </div>
                     ) : null}
                     <div className="min-w-0">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                      <p className="text-xs font-semibold  text-muted-foreground">
                         {metric.label}
                       </p>
                       <p
                         className={cn(
-                          "truncate text-sm font-black leading-tight",
+                          "truncate text-sm font-semibold leading-tight",
                           TONE_CLASSES[metric.tone ?? "default"],
                         )}
                       >

@@ -1,4 +1,4 @@
-import { CalendarCheck, CalendarRange, Trophy, Zap } from "lucide-react";
+import { CalendarCheck, CalendarRange, Trophy } from "lucide-react";
 
 import type { PaymentPlan } from "@/services/paymentService";
 
@@ -31,14 +31,6 @@ export function PlanGlyph({
   const iconClass = className;
 
   switch (plan) {
-    case "RIJVIA_3_DAYS":
-      return (
-        <Zap
-          className={iconClass}
-          aria-hidden
-        />
-      );
-
     case "RIJVIA_1_WEEK":
       return (
         <CalendarCheck
@@ -94,11 +86,11 @@ const LABEL_CLASSES: Record<
   string
 > = {
   home:
-    "text-center text-lg font-black sm:text-xl",
+    "text-center text-lg font-semibold sm:text-xl",
   selection:
-    "min-w-0 text-center text-2xl font-black",
+    "min-w-0 text-center text-2xl font-semibold",
   paywall:
-    "truncate text-sm font-black md:whitespace-normal md:text-center md:text-base",
+    "truncate text-sm font-semibold md:whitespace-normal md:text-center md:text-base",
 };
 
 export function PlanIdentity({
@@ -152,7 +144,7 @@ export function PlanIdentity({
 
 export function RecommendedPlanAccent() {
   return (
-    <div className="pointer-events-none absolute inset-0 rounded-2xl border-t-[3px] border-primary md:rounded-[20px] xl:rounded-[24px]" />
+    <div className="pointer-events-none absolute inset-0 rounded-2xl border-t-[3px] border-primary md:rounded-2xl xl:rounded-3xl" />
   );
 }
 
@@ -182,7 +174,7 @@ export function RecommendedPlanBadge({
   return (
     <span
       className={[
-        "z-20 items-center whitespace-nowrap rounded-full font-black shadow-md",
+        "z-20 items-center whitespace-nowrap rounded-md font-semibold shadow-md",
         featured ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground",
         BADGE_VARIANTS[variant],
       ].join(" ")}

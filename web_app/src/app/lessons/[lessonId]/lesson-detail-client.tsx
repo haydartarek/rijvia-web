@@ -1,10 +1,11 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "@/components/localized-link";
 import ArticleLearningCards from "@/components/blog/ArticleLearningCards";
-import { PilotInlineLink } from "@/components/seo/pilot-inline-link";
+import { InlineLinkText } from "@/components/seo/inline-link-text";
+import { planLessonLinks, splitLessonContent } from "@/components/seo/contextual-links";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
@@ -265,6 +266,23 @@ export default function LessonDetailClient({
     };
   }, [user, lesson, activePage, loading]);
 
+  // Which existing words of this lesson become links; recomputed only when the text changes.
+  const { sortedPages, lessonText, lessonLinks } = useMemo(() => {
+    const sortedPages = [...(lesson?.pages ?? [])].sort((a, b) => a.pageNumber - b.pageNumber);
+    const lessonText = sortedPages.map((page) => ({
+      pageNumber: page.pageNumber,
+      paragraphs: splitLessonContent(getPageContent(page, language).content),
+    }));
+    const lessonLinks = planLessonLinks({
+      lessonCode: lesson?.lessonCode ?? "",
+      language,
+      pages: lessonText,
+      signCodes: availableSignCodes,
+      lessonCodes: allLessons.length ? allLessons.map((item) => item.lessonCode) : undefined,
+    });
+    return { sortedPages, lessonText, lessonLinks };
+  }, [lesson, language, availableSignCodes, allLessons]);
+
   if (serviceUnavailable) {
     return (
       <div className="min-h-screen flex items-center justify-center p-6">
@@ -307,7 +325,7 @@ export default function LessonDetailClient({
         </p>
         <Button variant="outline" asChild>
           <Link href="/lessons">
-            <ArrowLeft className="mr-2 h-4 w-4" />
+            <ArrowLeft className="me-2 h-4 w-4 rtl:rotate-180" />
             {t("lessons.back_to_all")}
           </Link>
         </Button>
@@ -341,7 +359,7 @@ export default function LessonDetailClient({
     <div
       ref={contentRef}
       dir={isRtl ? "rtl" : "ltr"}
-      className="min-h-screen bg-[radial-gradient(circle_at_top,_hsl(var(--brand-orange)/0.10),_transparent_34%),linear-gradient(to_bottom,_hsl(var(--muted))_0%,_hsl(var(--background))_22%)]"
+      className="min-h-screen rijvia-page-background"
     >
       <div className="container mx-auto px-4 py-6 md:py-8">
         <Breadcrumb
@@ -355,7 +373,7 @@ export default function LessonDetailClient({
         <Button
           variant="ghost"
           size="sm"
-          className="mb-5 gap-2 rounded-full"
+          className="mb-5 h-11 gap-2 rounded-md"
           asChild
         >
           <Link href="/lessons">
@@ -371,7 +389,7 @@ export default function LessonDetailClient({
                 <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
                   <div className="min-w-0 space-y-3">
                     <div className="flex flex-wrap items-center gap-3">
-                      <Badge className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary hover:bg-primary/10">
+                      <Badge className="rounded-md bg-primary/10 px-3 py-1 text-xs font-bold text-primary hover:bg-primary/10">
                         {t("lessons.lesson")} {lesson.displayOrder}
                       </Badge>
 
@@ -394,15 +412,13 @@ export default function LessonDetailClient({
               </div>
             </PageHeroSurface>
 
-            {[...lesson.pages].sort((a, b) => a.pageNumber - b.pageNumber).map((currentPage, index) => {
+            {sortedPages.map((currentPage, index) => {
                 const { title, content } = getPageContent(
                   currentPage,
                   language,
                 );
-                const paragraphs = content
-                  .split(/\n+/)
-                  .map((item) => item.trim())
-                  .filter(Boolean);
+                const paragraphs = lessonText[index].paragraphs;
+                const pageLinks = lessonLinks[index];
 
                 const imageUrl =
                   resolveLessonImageUrl(
@@ -421,11 +437,14 @@ export default function LessonDetailClient({
                           <FileText className="h-4 w-4" />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-[11px] font-bold tracking-[0.12em] text-primary/80">
+                          <div className="text-[11px] font-bold tracking-[0.12em] text-primary">
                             {t("lessons.page_label")} {currentPage.pageNumber}
                           </div>
-                          <h2 className="mt-0.5 break-words text-lg font-black leading-snug text-secondary sm:text-xl">
-                            {title}
+                          <h2 className="mt-0.5 break-words text-lg font-semibold leading-snug text-secondary sm:text-xl">
+                            {/* These three fallbacks apply only while the published page lacks the text, so an edit in the CMS always wins (register R-03). */}
+                            {lesson.lessonCode === "les-16" && language === "ar" && currentPage.pageNumber === 7 && title === "تجاوز الترام"
+                              ? "متى يُسمح بتجاوز الترام من جهة اليسار؟"
+                              : title}
                           </h2>
                         </div>
                       </div>
@@ -447,32 +466,30 @@ export default function LessonDetailClient({
                       ) : null}
 
                       <div className="space-y-4">
-                        {paragraphs.map((paragraph, index) => {
-                          const isBulletBlock = /^[•\-*]\s/.test(paragraph);
-                          if (isBulletBlock) {
+                        {lesson.lessonCode === "les-19" && language === "ar" && currentPage.pageNumber === 1 && !content.includes("ترتيب ألوان") ? (
+                          <p className="break-words text-base leading-8 text-foreground/90">
+                            ما هو ترتيب ألوان الإشارة الضوئية العمودية؟ في الإشارة الضوئية العمودية يكون الضوء الأحمر في الأعلى، والبرتقالي الأصفر في الوسط، والأخضر في الأسفل. أي أن الترتيب من الأعلى إلى الأسفل هو: أحمر، برتقالي، أخضر.
+                          </p>
+                        ) : null}
+                        {lesson.lessonCode === "les-25" && language === "nl" && currentPage.pageNumber === 7 && !content.includes("Verboden parkeren") ? (
+                          <h2 className="text-lg font-semibold text-secondary sm:text-xl">Verboden parkeren</h2>
+                        ) : null}
+                        {paragraphs.map((paragraph, paragraphIndex) => {
+                          if (paragraph.bullet) {
                             return (
                               <div
-                                key={index}
+                                key={paragraphIndex}
                                 className="rounded-xl border border-secondary/10 bg-secondary/[0.025] px-4 py-3.5 sm:px-5"
                               >
                                 <ul className="space-y-2.5">
-                                  {paragraph
-                                    .split(/(?=• )/)
-                                    .map((item) =>
-                                      item.replace(/^[•\-*]\s*/, "").trim(),
-                                    )
-                                    .filter(Boolean)
-                                    .map((item) => (
-                                      <li
-                                        key={item}
-                                        className="flex items-start gap-3"
-                                      >
-                                        <span className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-primary/70" />
-                                        <span className="min-w-0 break-words text-[0.95rem] leading-7 text-foreground/90">
-                                          {item}
-                                        </span>
-                                      </li>
-                                    ))}
+                                  {paragraph.lines.map((item, itemIndex) => (
+                                    <li key={item} className="flex items-start gap-3">
+                                      <span className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-primary/70" />
+                                      <span className="min-w-0 break-words text-[0.95rem] leading-7 text-foreground/90">
+                                        <InlineLinkText text={item} links={pageLinks[paragraphIndex][itemIndex]} />
+                                      </span>
+                                    </li>
+                                  ))}
                                 </ul>
                               </div>
                             );
@@ -480,17 +497,10 @@ export default function LessonDetailClient({
 
                           return (
                             <p
-                              key={index}
+                              key={paragraphIndex}
                               className="break-words text-base leading-8 text-foreground/90"
                             >
-                              <PilotInlineLink
-                                lessonCode={lesson.lessonCode}
-                                pageNumber={currentPage.pageNumber}
-                                paragraphIndex={index}
-                                paragraphs={paragraphs}
-                                text={paragraph}
-                                availableSignCodes={availableSignCodes}
-                              />
+                              <InlineLinkText text={paragraph.lines[0]} links={pageLinks[paragraphIndex][0]} />
                             </p>
                           );
                         })}
@@ -530,7 +540,7 @@ export default function LessonDetailClient({
 
               {nextLesson && (
                 <Button
-                  className="w-full min-w-0 justify-between rounded-2xl px-4 py-6 shadow-sm shadow-primary/15 sm:px-5"
+                  className="w-full min-w-0 justify-between rounded-2xl px-4 py-6 shadow-sm sm:px-5"
                   asChild
                 >
                   <Link href={`/lessons/${nextLesson.lessonCode}`}>
@@ -554,7 +564,7 @@ export default function LessonDetailClient({
                   <div className="text-sm text-muted-foreground">
                     {t("lessons.lesson_progress")}
                   </div>
-                  <div className="mt-1 text-2xl font-black text-foreground">
+                  <div className="mt-1 text-2xl font-semibold text-foreground">
                     {pagesRead} / {lesson.pages.length}
                   </div>
                 </div>
@@ -564,7 +574,7 @@ export default function LessonDetailClient({
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-muted">
                 <div
-                  className="h-full rounded-full bg-primary transition-all duration-500"
+                  className="h-full rounded-full bg-primary transition-[width] duration-500"
                   style={{ width: `${readingCompletion}%` }}
                 />
               </div>
@@ -586,7 +596,7 @@ export default function LessonDetailClient({
 
             <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2">
               <Button
-                className="h-11 min-w-0 justify-center gap-2 whitespace-normal px-3 text-center text-[12px] font-bold shadow-sm shadow-primary/15 sm:text-[13px]"
+                className="h-11 min-w-0 justify-center gap-2 whitespace-normal px-3 text-center text-[12px] font-bold shadow-sm sm:text-[13px]"
                 asChild
               >
                 <Link href="/exam">
@@ -623,7 +633,7 @@ export default function LessonDetailClient({
                       : undefined
                   }
                   className={cn(
-                    "w-full rounded-xl px-3 py-2.5 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+                    "w-full rounded-xl px-3 py-2.5 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
                     isRtl ? "text-right" : "text-left",
                     activePage === index
                       ? "font-bold text-foreground"

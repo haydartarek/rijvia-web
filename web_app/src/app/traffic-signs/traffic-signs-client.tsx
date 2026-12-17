@@ -17,7 +17,6 @@ import {
   LEARNING_PAGE_CONTAINER_CLASS,
   LEARNING_SECTION_CLASS,
   PageHeroDescription,
-  PageHeroSurface,
   PageSectionSurface,
   PageHeroTitle,
 } from "@/components/ui/page-surface";
@@ -296,14 +295,11 @@ function TrafficSignsContent({
           </div>
         </header>
 
-        <PageHeroSurface
-          className={`mt-6 mb-6 md:mb-8 ${LEARNING_SECTION_CLASS}`}
-          contentClassName="space-y-3 border-s-0 p-0"
-        >
+        <div className="mt-6 mb-6 space-y-3 md:mb-8">
           {isAuthenticated ? (
             <Link
               href="/traffic-signs/favorites"
-              className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-primary/20 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/5"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-primary/20 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/5"
             >
               <Heart className="h-4 w-4" aria-hidden="true" />
               {favoriteLabels.collection}
@@ -318,20 +314,20 @@ function TrafficSignsContent({
             onSearchChange={handleSearchChange}
             onClearFilters={handleClearFilters}
           />
-        </PageHeroSurface>
+        </div>
 
         {activeGroup && (
           <PageSectionSurface className={LEARNING_SECTION_CLASS}>
             <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
               <div className="flex items-start gap-3">
                 <div
-                  className={`grid h-12 w-12 flex-shrink-0 place-items-center rounded-[1.15rem] bg-gradient-to-br ${activeGroup.style.accent} text-base font-black text-white shadow-sm`}
+                  className={`grid h-12 w-12 flex-shrink-0 place-items-center rounded-2xl ${activeGroup.style.accent} text-base font-semibold text-white`}
                 >
                   {activeGroup.info.displayKey ?? activeGroup.group}
                 </div>
 
                 <div className="space-y-1">
-                  <h2 className="text-xl font-black tracking-tight text-foreground">
+                  <h2 className="text-xl font-semibold tracking-tight text-foreground">
                     {activeGroup.info.title[lang]}
                   </h2>
                   <p className="max-w-4xl text-xs leading-6 text-muted-foreground md:text-sm">
@@ -341,7 +337,7 @@ function TrafficSignsContent({
               </div>
 
               <span
-                className={`inline-flex items-center self-start rounded-full border px-2.5 py-1 text-sm font-semibold ${activeGroup.style.chip}`}
+                className={`inline-flex items-center self-start rounded-md border px-2.5 py-1 text-sm font-semibold ${activeGroup.style.chip}`}
               >
                 {t("traffic_signs.section_count", {
                   count: filteredSigns.length,
@@ -353,12 +349,12 @@ function TrafficSignsContent({
 
         {filteredSigns.length === 0 ? (
           <PageSectionSurface
-            className={`${LEARNING_SECTION_CLASS} rounded-[2rem] border-dashed text-center`}
+            className={`${LEARNING_SECTION_CLASS} rounded-3xl border-dashed text-center`}
           >
             <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <Shapes className="h-8 w-8" />
             </div>
-            <h2 className="text-2xl font-black text-foreground">
+            <h2 className="text-2xl font-semibold text-foreground">
               {t("traffic_signs.no_results_title")}
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-muted-foreground">
@@ -375,15 +371,15 @@ function TrafficSignsContent({
                   <div className="border-b border-border/60 pb-3">
                     <div className="flex items-start gap-3">
                       <div
-                        className={`grid h-10 w-10 flex-shrink-0 place-items-center rounded-[1rem] bg-gradient-to-br ${style.accent} text-sm font-black text-white shadow-sm`}
+                        className={`grid h-10 w-10 flex-shrink-0 place-items-center rounded-2xl ${style.accent} text-sm font-semibold text-white`}
                       >
                         {info.displayKey ?? group}
                       </div>
 
                       <div className="min-w-0 flex-1 space-y-1">
-                        <h2 className="text-lg font-black tracking-tight text-foreground md:text-xl">
+                        <h2 className="text-lg font-semibold tracking-tight text-foreground md:text-xl">
                           {info.title[lang]}
-                          <span className="px-2 font-normal text-muted-foreground/70" aria-hidden="true">|</span>
+                          <span className="px-2 font-normal text-muted-foreground" aria-hidden="true">|</span>
                           <span className="whitespace-nowrap text-sm font-semibold text-muted-foreground md:text-base">
                             {t("traffic_signs.section_count", { count: totalCount })}
                           </span>

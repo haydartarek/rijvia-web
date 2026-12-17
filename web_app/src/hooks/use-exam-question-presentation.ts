@@ -8,6 +8,7 @@ export function useExamQuestionPresentation(
   examId: number,
   questionId: number | undefined,
   enabled: boolean,
+  onRejected?: (error: unknown) => void,
 ) {
   const requestedPresentations = useRef(new Set<string>());
 
@@ -23,6 +24,7 @@ export function useExamQuestionPresentation(
       .catch((error) => {
         requestedPresentations.current.delete(key);
         logApiError("Failed to record exam question presentation", error);
+        onRejected?.(error);
       });
-  }, [enabled, examId, questionId]);
+  }, [enabled, examId, onRejected, questionId]);
 }

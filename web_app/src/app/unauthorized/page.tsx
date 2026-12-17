@@ -25,13 +25,13 @@ import { useAuth } from "@/contexts/auth-context";
 export default function UnauthorizedPage() {
   const router = useLocalizedRouter();
   const { t, isRTL } = useLanguage();
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
 
   const BackArrow = isRTL ? ArrowRight : ArrowLeft;
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-b from-muted to-background flex items-center justify-center p-4"
+      className="min-h-screen bg-background flex items-center justify-center p-4"
       dir={isRTL ? "rtl" : "ltr"}
     >
       <div className="max-w-md w-full space-y-6">
@@ -86,16 +86,18 @@ export default function UnauthorizedPage() {
             </Link>
           </Button>
 
-          <Button
-            variant="ghost"
-            className="w-full rounded-xl gap-2 text-red-600 hover:text-red-700 hover:bg-red-500/10"
-            onClick={() => {
-              void logout();
-            }}
-          >
-            <LogOut className="w-4 h-4" />
-            {t("unauthorized.logout")}
-          </Button>
+          {user ? (
+            <Button
+              variant="ghost"
+              className="w-full rounded-xl gap-2 text-red-600 hover:text-red-700 hover:bg-red-500/10"
+              onClick={() => {
+                void logout();
+              }}
+            >
+              <LogOut className="w-4 h-4" />
+              {t("unauthorized.logout")}
+            </Button>
+          ) : null}
         </div>
 
         {/* Help */}

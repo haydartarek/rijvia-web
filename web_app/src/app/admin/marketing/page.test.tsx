@@ -278,6 +278,30 @@ describe("MarketingAdminPage", () => {
     expect(get).toHaveBeenCalledWith("/admin/marketing/analytics/organic-discovery", { limit: 100 });
   });
 
+  it("moves between the tabs with the arrow, Home and End keys", async () => {
+    render(<MarketingAdminPage />);
+    await screen.findByText("admin.marketing.tasks_today");
+
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs.filter((tab) => tab.getAttribute("tabindex") === "0")).toHaveLength(1);
+
+    fireEvent.keyDown(tabs[0], { key: "ArrowRight" });
+    expect(screen.getAllByRole("tab")[1]).toHaveAttribute("aria-selected", "true");
+    expect(screen.getAllByRole("tab")[1]).toHaveFocus();
+
+    fireEvent.keyDown(screen.getAllByRole("tab")[1], { key: "End" });
+    expect(screen.getAllByRole("tab")[11]).toHaveAttribute("aria-selected", "true");
+
+    fireEvent.keyDown(screen.getAllByRole("tab")[11], { key: "ArrowRight" });
+    expect(screen.getAllByRole("tab")[0]).toHaveAttribute("aria-selected", "true");
+
+    fireEvent.keyDown(screen.getAllByRole("tab")[0], { key: "ArrowLeft" });
+    expect(screen.getAllByRole("tab")[11]).toHaveAttribute("aria-selected", "true");
+
+    fireEvent.keyDown(screen.getAllByRole("tab")[11], { key: "Home" });
+    expect(screen.getAllByRole("tab")[0]).toHaveAttribute("aria-selected", "true");
+  });
+
   it("shows the actual automatic mode when explicitly enabled", async () => {
     get.mockImplementation((path: string) => Promise.resolve({ data: path === "/admin/marketing/overview"
       ? { ...(responses[path] as object), automaticTasksEnabled: true }
@@ -919,7 +943,8 @@ describe("MarketingAdminPage", () => {
     const translationButton = await screen.findByRole("button", {
       name: "admin.marketing.editorial_translation_action",
     });
-    expect(translationButton).toBeEnabled();
+    // The button enables only after the article versions load.
+    await waitFor(() => expect(translationButton).toBeEnabled());
     fireEvent.click(translationButton);
 
     await waitFor(() => {

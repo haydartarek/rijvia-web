@@ -1,5 +1,6 @@
 "use client";
 
+import { buildAuthPageHref } from "@/lib/auth-return-url";
 import { useLocalizedRouter } from "@/hooks/use-localized-router";
 
 import { useAuth } from "@/hooks/useAuth";
@@ -48,7 +49,7 @@ export default function AdminLayout({
   useEffect(() => {
     if (!isLoading) {
       if (!user) {
-        router.push("/login?redirect=/admin");
+        router.push(buildAuthPageHref("/login", window.location));
       } else if (user.role !== "ADMIN") {
         router.push("/unauthorized");
       }
@@ -79,12 +80,12 @@ export default function AdminLayout({
   // Scenario: Allow admin users to access admin routes
   return (
     <div
-      className="flex min-h-screen bg-gradient-to-br from-background via-muted/10 to-background"
+      className="flex min-h-screen bg-background"
       dir={isRTL ? "rtl" : "ltr"}
     >
       <AdminSidebar />
       <div className="min-w-0 flex-1">
-        <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border/60 bg-background/95 px-3 backdrop-blur lg:hidden">
+        <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border/60 bg-background px-3 lg:hidden">
           <button
             type="button"
             onClick={() => setMobileNavOpen(true)}
@@ -93,13 +94,13 @@ export default function AdminLayout({
           >
             <Menu className="h-5 w-5" />
           </button>
-          <span className="min-w-0 break-words text-center text-sm font-black text-foreground">
+          <span className="min-w-0 break-words text-center text-sm font-semibold text-foreground">
             {t("admin.sidebar.panel_title")}
           </span>
           <span className="h-10 w-10" aria-hidden="true" />
         </div>
 
-        <main className="w-full min-w-0 px-3 pb-8 pt-4 transition-all duration-300 sm:px-5 lg:px-8 lg:pt-8">
+        <main className="w-full min-w-0 px-3 pb-8 pt-4 transition duration-300 sm:px-5 lg:px-8 lg:pt-8">
           <div className="mx-auto max-w-7xl min-w-0 space-y-4">
             <AdminBreadcrumb />
             {children}
@@ -117,7 +118,7 @@ export default function AdminLayout({
           />
           <div
             className={cn(
-              "absolute inset-y-0 w-72 max-w-[calc(100vw-2rem)] bg-background shadow-2xl",
+              "absolute inset-y-0 w-72 max-w-[calc(100vw-2rem)] bg-background shadow-lg",
               isRTL ? "right-0" : "left-0",
             )}
           >

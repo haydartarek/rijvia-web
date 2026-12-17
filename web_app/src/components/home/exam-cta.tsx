@@ -8,7 +8,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { ROUTES } from "@/lib/constants";
 
 const PRIMARY_BUTTON_CLASS =
-  "h-12 rounded-xl px-8 text-sm font-semibold shadow-sm ring-1 ring-primary/20 transition-all hover:-translate-y-0.5 hover:shadow-md active:translate-y-0";
+  "h-12 rounded-xl px-8 text-sm font-semibold shadow-sm ring-1 ring-primary/20 transition hover:shadow-md";
 
 function CtaSkeleton() {
   return <div className="mx-auto h-12 w-44 animate-pulse rounded-xl bg-secondary-foreground/10" />;
@@ -48,7 +48,7 @@ function SecondaryAction({
   return (
     <Link
       href={href}
-      className="inline-flex h-12 min-w-0 items-center justify-center gap-2 rounded-xl border border-secondary-foreground/25 bg-secondary-foreground/5 px-8 text-sm font-semibold text-secondary-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:border-secondary-foreground/40 hover:bg-secondary-foreground/10 hover:shadow-md active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-secondary"
+      className="inline-flex h-12 min-w-0 items-center justify-center gap-2 rounded-xl border border-secondary-foreground/25 bg-secondary-foreground/5 px-8 text-sm font-semibold text-secondary-foreground shadow-sm transition hover:border-secondary-foreground/40 hover:bg-secondary-foreground/10 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-secondary"
     >
       {label}
       <ArrowRight
@@ -73,20 +73,17 @@ export function ExamCta() {
       id="exam-cta"
       className="relative overflow-hidden bg-secondary py-14 sm:py-16 lg:py-20"
     >
-      <div className="pointer-events-none absolute -top-44 end-0 h-[34rem] w-[34rem] rounded-full bg-primary/12 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-44 start-0 h-[30rem] w-[30rem] rounded-full bg-primary/8 blur-3xl" />
 
       <div className="rv-container relative">
         <div className="mx-auto max-w-3xl text-center">
           <div className="relative overflow-hidden rounded-2xl border border-secondary-foreground/10 bg-secondary-foreground/5 px-6 py-10 shadow-sm md:px-10 md:py-12">
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-secondary-foreground/10 via-transparent to-transparent" />
 
             <div className="relative">
-              <h2 className="mx-auto max-w-3xl text-balance text-3xl font-black leading-tight tracking-tight text-secondary-foreground sm:text-4xl">
+              <h2 className="mx-auto max-w-3xl text-balance text-3xl font-semibold leading-tight tracking-tight text-secondary-foreground sm:text-4xl">
                 {t("home.quiz_cta.title")}
               </h2>
 
-              <p className="mx-auto mt-4 max-w-2xl text-pretty text-base leading-7 text-secondary-foreground/70 sm:text-lg sm:leading-8">
+              <p className="mx-auto mt-4 max-w-2xl text-pretty text-base leading-7 text-secondary-foreground/90 sm:text-lg sm:leading-8">
                 {t("home.quiz_cta.subtitle")}
               </p>
 
@@ -108,11 +105,11 @@ export function ExamCta() {
                     />
 
                     {!isAuthenticated && (
-                      <p className="text-sm font-normal text-secondary-foreground/60">
+                      <p className="text-sm font-normal text-secondary-foreground/90">
                         {t("home.quiz_cta.login_hint")}{" "}
                         <Link
                           href={ROUTES.LOGIN}
-                          className="font-semibold text-primary transition-colors hover:text-primary/85"
+                          className="font-semibold text-secondary-foreground underline decoration-brand-orange decoration-2 underline-offset-4 transition-colors hover:text-secondary-foreground/85"
                         >
                           {t("home.quiz_cta.login_cta")}
                         </Link>
@@ -123,7 +120,6 @@ export function ExamCta() {
               </div>
             </div>
 
-            <div className="pointer-events-none absolute -bottom-20 start-1/2 h-56 w-56 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
           </div>
         </div>
       </div>

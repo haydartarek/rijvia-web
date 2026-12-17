@@ -28,7 +28,7 @@ export default function AdminSectionCard({
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
             {title ? (
-              <h2 className="text-base font-black text-foreground">{title}</h2>
+              <h2 className="text-base font-semibold text-foreground">{title}</h2>
             ) : null}
             {description ? (
               <p className="text-sm text-muted-foreground">{description}</p>

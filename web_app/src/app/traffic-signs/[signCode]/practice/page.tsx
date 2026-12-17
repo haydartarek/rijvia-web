@@ -5,13 +5,10 @@ import { useLocalizedRouter } from "@/hooks/use-localized-router";
 import axios from "axios";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "@/components/localized-link";
+import { ExamLoadError } from "@/components/exam/exam-load-error";
+import { PageLoading } from "@/components/ui/page-loading";
 import { useParams } from "next/navigation";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Flag,
-  Shapes,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Flag } from "lucide-react";
 import { SignImage } from "@/components/traffic-signs/sign-image";
 import { ExamQuestionImageFrame } from "@/components/exam/exam-question-image-frame";
 import { FocusedExamShell } from "@/components/exam/focused-exam-shell";
@@ -22,6 +19,7 @@ import { SignPracticeResultView } from "@/components/results/sign-practice-resul
 import { ServiceUnavailableBanner } from "@/components/ui/service-unavailable-banner";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/language-context";
+import { prefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { apiClient, isServiceUnavailable, logApiError } from "@/lib/api";
 import { API_ENDPOINTS } from "@/lib/constants";
 import { resolveTrafficSignImage } from "@/lib/sign-image-resolver";
@@ -85,27 +83,6 @@ function getApiErrorStatusAndMessage(error: unknown): {
     status: error.response?.status,
     message: typeof message === "string" ? message : undefined,
   };
-}
-
-function LoadingState() {
-  return (
-    <div className="min-h-screen bg-gradient-to-b from-background via-background to-muted/35">
-      <div className="container mx-auto max-w-7xl px-4 py-5 md:py-6 space-y-4">
-        <div className="h-5 w-56 animate-pulse rounded-full bg-muted" />
-        <div className="rounded-[1.75rem] border border-border/60 bg-card p-5 shadow-sm md:p-6">
-          <div className="grid gap-4 lg:grid-cols-[190px_minmax(0,1fr)] lg:items-center">
-            <div className="mx-auto h-40 w-40 animate-pulse rounded-[1.5rem] bg-muted" />
-            <div className="space-y-4">
-              <div className="h-8 w-40 animate-pulse rounded-full bg-muted" />
-              <div className="h-12 w-2/3 animate-pulse rounded-2xl bg-muted" />
-              <div className="h-6 w-1/2 animate-pulse rounded-xl bg-muted" />
-            </div>
-          </div>
-        </div>
-        <div className="h-80 animate-pulse rounded-[1.75rem] bg-card" />
-      </div>
-    </div>
-  );
 }
 
 export default function TrafficSignPracticePage() {
@@ -248,13 +225,6 @@ export default function TrafficSignPracticePage() {
       if (response.sessionCompleted) {
         setDone(true);
       }
-
-      setTimeout(() => {
-        actionRef.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "nearest",
-        });
-      }, 120);
     } catch (apiError) {
       logApiError("Failed to submit practice answer", apiError);
       const { status, message } = getApiErrorStatusAndMessage(apiError);
@@ -288,6 +258,15 @@ export default function TrafficSignPracticePage() {
     submitting,
     t,
   ]);
+
+  // Once the answer is marked, keep the Next button in view.
+  useEffect(() => {
+    if (!answerState) return;
+    actionRef.current?.scrollIntoView({
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+      block: "nearest",
+    });
+  }, [answerState]);
 
   const handleNext = useCallback(() => {
     if (currentIndex + 1 >= questions.length) {
@@ -360,32 +339,18 @@ export default function TrafficSignPracticePage() {
   }
 
   if (loading) {
-    return <LoadingState />;
+    return <PageLoading />;
   }
 
   if (loadError || !sign || !session) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-6">
-        <div className="max-w-md rounded-[2rem] border border-border/60 bg-card p-8 text-center shadow-sm">
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-            <Shapes className="h-8 w-8" />
-          </div>
-          <p className="text-base text-muted-foreground">
-            {loadError || t("sign_quiz.error_load")}
-          </p>
-          <div className="mt-6 flex justify-center">
-            <Button asChild className="rounded-xl">
-              <Link href={`/traffic-signs/${routeCode}`}>
-                {isRTL ? (
-                  <ArrowRight className="mr-2 h-4 w-4" />
-                ) : (
-                  <ArrowLeft className="mr-2 h-4 w-4" />
-                )}
-                {t("sign_quiz.practice.back_to_sign")}
-              </Link>
-            </Button>
-          </div>
-        </div>
+      <div dir={isRTL ? "rtl" : "ltr"}>
+        <ExamLoadError
+          message={loadError || t("sign_quiz.error_load")}
+          onRetry={() => void handleRestart()}
+          backHref={`/traffic-signs/${routeCode}`}
+          backLabel={t("sign_quiz.practice.back_to_sign")}
+        />
       </div>
     );
   }
@@ -429,7 +394,7 @@ export default function TrafficSignPracticePage() {
           difficultyBadge={
             difficultyLabel ? (
               <span
-                className="inline-flex min-h-8 items-center rounded-full border border-primary/20 bg-primary/10 px-3 text-xs font-black text-primary"
+                className="inline-flex min-h-8 items-center rounded-md border border-primary/20 bg-primary/10 px-3 text-xs font-semibold text-primary"
               >
                 {difficultyLabel}
               </span>
@@ -476,11 +441,11 @@ export default function TrafficSignPracticePage() {
               <Button
                 data-testid="exam-next"
                 size="lg"
-                className="w-full shadow-md shadow-primary/20"
+                className="w-full shadow-md"
                 disabled={submitting || (!answerState && selectedChoice === null)}
                 onClick={answerState ? handleNext : () => void handleSubmit()}
               >
-                {!answerState ? (submitting ? t("practice.submitting") : t("sign_quiz.practice.select_answer")) : currentIndex + 1 < questions.length ? t("practice_exam.next_btn") : t("sign_quiz.practice.session_complete")}
+                {!answerState ? (submitting ? t("practice.submitting") : selectedChoice === null ? t("sign_quiz.practice.select_answer") : t("common.confirm")) : currentIndex + 1 < questions.length ? t("practice_exam.next_btn") : t("sign_quiz.practice.session_complete")}
                 {answerState && (isRTL ? <ArrowLeft className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />)}
               </Button>
             </div>
@@ -488,7 +453,7 @@ export default function TrafficSignPracticePage() {
           feedback={
             <>
               {submissionError && !answerState ? (
-                <div className="rounded-[1rem] border border-red-200 bg-red-50 px-3.5 py-3">
+                <div className="rounded-2xl border border-red-200 bg-red-50 px-3.5 py-3">
                   <p className="text-sm font-medium text-red-700">
                     {submissionError}
                   </p>

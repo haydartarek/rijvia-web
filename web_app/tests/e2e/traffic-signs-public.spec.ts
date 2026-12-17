@@ -190,7 +190,7 @@ test.describe("Public traffic sign detail page", () => {
     ).toBeVisible();
 
     await expect(page).toHaveURL(/\/traffic-signs\/A1b$/);
-    await expect(page).not.toHaveURL(/\/login$/);
+    await expect(page).not.toHaveURL(/\/login(\?|$)/);
     await expect(
       page.getByRole("link", { name: /start practice/i }),
     ).toBeVisible();

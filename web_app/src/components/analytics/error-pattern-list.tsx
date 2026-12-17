@@ -143,7 +143,7 @@ export function ErrorPatternList({
             className={cn(
               compact
                 ? "rounded-none border-0 bg-transparent shadow-none"
-                : "rounded-2xl border-2 transition-all shadow-sm",
+                : "rounded-2xl border-2 transition shadow-sm",
               !compact && cfg.border,
             )}
           >
@@ -183,7 +183,7 @@ export function ErrorPatternList({
                       #{index + 1}
                     </span>
                   </div>
-                  <CardTitle className={compact ? "text-sm font-semibold text-foreground" : "text-lg font-black"}>
+                  <CardTitle className={compact ? "text-sm font-semibold text-foreground" : "text-lg font-semibold"}>
                     {t(pattern.patternKey)}
                   </CardTitle>
                   <p className={compact ? "mt-1 text-sm leading-5 text-muted-foreground" : "text-sm font-medium text-muted-foreground"}>
@@ -192,7 +192,7 @@ export function ErrorPatternList({
                 </div>
 
                 <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                  <span className={cn(compact ? "text-base font-bold" : "text-3xl font-black", cfg.text)}>
+                  <span className={cn(compact ? "text-base font-bold" : "text-3xl font-semibold", cfg.text)}>
                     {pattern.count}
                   </span>
                   <span className="text-xs text-muted-foreground">
@@ -214,7 +214,7 @@ export function ErrorPatternList({
                   <p className="text-xs text-muted-foreground">
                     {t("error_patterns.previous_value")}
                   </p>
-                  <p className={compact ? "mt-1 text-base font-bold" : "mt-1 text-lg font-black"}>
+                  <p className={compact ? "mt-1 text-base font-bold" : "mt-1 text-lg font-semibold"}>
                     {pattern.previousCount ?? "—"}
                   </p>
                 </div>
@@ -222,7 +222,7 @@ export function ErrorPatternList({
                   <p className="text-xs text-muted-foreground">
                     {t("error_patterns.current_value")}
                   </p>
-                  <p className={cn(compact ? "mt-1 text-base font-bold" : "mt-1 text-lg font-black", cfg.text)}>
+                  <p className={cn(compact ? "mt-1 text-base font-bold" : "mt-1 text-lg font-semibold", cfg.text)}>
                     {pattern.currentCount}
                   </p>
                 </div>
@@ -230,7 +230,7 @@ export function ErrorPatternList({
                   <p className="text-xs text-muted-foreground">
                     {t("error_patterns.change")}
                   </p>
-                  <p className={compact ? "mt-1 text-base font-bold" : "mt-1 text-lg font-black"}>
+                  <p className={compact ? "mt-1 text-base font-bold" : "mt-1 text-lg font-semibold"}>
                     {pattern.delta === null
                       ? "—"
                       : `${pattern.delta > 0 ? "+" : ""}${pattern.delta}`}
@@ -302,7 +302,7 @@ export function ErrorPatternList({
                   {/* Affected categories */}
                   {pattern.affectedCategories.length > 0 && (
                     <div>
-                      <h4 className={cn("mb-2 font-bold", compact ? "text-sm text-foreground" : "text-xs uppercase tracking-wide text-muted-foreground")}>
+                      <h4 className={cn("mb-2 font-bold", compact ? "text-sm text-foreground" : "text-xs text-muted-foreground")}>
                         {t("error_patterns.affected_categories")}
                       </h4>
                       <div className="flex flex-wrap gap-2">
@@ -310,7 +310,7 @@ export function ErrorPatternList({
                           <Badge
                             key={cat}
                             variant={compact ? "outline" : "secondary"}
-                            className={compact ? "rounded-lg border-border/70 bg-muted/40 px-2.5 py-1 text-xs font-semibold text-foreground shadow-none" : "rounded-full text-xs"}
+                            className={compact ? "rounded-lg border-border/70 bg-muted/40 px-2.5 py-1 text-xs font-semibold text-foreground shadow-none" : "rounded-md text-xs"}
                           >
                             {cat}
                           </Badge>
@@ -333,7 +333,7 @@ export function ErrorPatternList({
                   {/* Example questions */}
                   {!compact && pattern.exampleQuestions.length > 0 && (
                     <div>
-                      <h4 className={cn("mb-2 font-bold", compact ? "text-sm text-foreground" : "text-xs uppercase tracking-wide text-muted-foreground")}>
+                      <h4 className={cn("mb-2 font-bold", compact ? "text-sm text-foreground" : "text-xs text-muted-foreground")}>
                         {t("error_patterns.example_questions_label")} (
                         {pattern.exampleQuestions.length})
                       </h4>
@@ -370,7 +370,7 @@ export function ErrorPatternList({
                     <Button
                       size="sm"
                       variant="default"
-                      className={compact ? "h-8 w-auto gap-2 rounded-lg px-3" : "w-full gap-2 rounded-xl shadow-sm shadow-primary/20 sm:w-auto"}
+                      className={compact ? "h-8 w-auto gap-2 rounded-lg px-3" : "w-full gap-2 rounded-xl shadow-sm sm:w-auto"}
                       asChild
                     >
                       <Link href={practiceHref}>

@@ -76,12 +76,12 @@ export function WeakAreaSummary({
       {STAT_CARDS.map(({ labelKey, subKey, key, color, format }) => (
         <Card key={labelKey} className={compact ? "rounded-none border-0 bg-card shadow-none" : "rounded-2xl border-border/50 shadow-sm"}>
           <CardHeader className={compact ? "px-4 pb-1 pt-3" : "pb-2"}>
-            <CardTitle className={compact ? "text-sm font-semibold text-muted-foreground" : "text-xs font-bold uppercase tracking-wide text-muted-foreground"}>
+            <CardTitle className={compact ? "text-sm font-semibold text-muted-foreground" : "text-xs font-bold text-muted-foreground"}>
               {t(labelKey)}
             </CardTitle>
           </CardHeader>
           <CardContent className={compact ? "space-y-0.5 px-4 pb-3 pt-0" : "space-y-0.5"}>
-            <p className={cn("text-xl font-black", color)}>
+            <p className={cn("text-xl font-semibold", color)}>
               {stats[key] === null
                 ? t("common.not_available")
                 : format(stats[key] as number)}

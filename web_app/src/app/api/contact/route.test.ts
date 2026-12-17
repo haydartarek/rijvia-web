@@ -57,4 +57,26 @@ describe("contact route mail identity", () => {
       }),
     );
   });
+
+  it("shows visitor markup as text in the HTML email", async () => {
+    mockSendMail.mockResolvedValueOnce({ messageId: "test-message" });
+    const request = new NextRequest("http://localhost:3000/api/contact", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        firstName: "<b>Rij</b>",
+        lastName: "Via",
+        email: "learner@example.com",
+        subject: "Question",
+        message: '<a href="https://bad.example">Reset your password</a>',
+      }),
+    });
+
+    await POST(request);
+
+    const { html } = mockSendMail.mock.calls[0][0] as { html: string };
+    expect(html).not.toContain("<b>Rij</b>");
+    expect(html).not.toContain('<a href="https://bad.example">');
+    expect(html).toContain("&#60;a href=&#34;https://bad.example&#34;&#62;");
+  });
 });

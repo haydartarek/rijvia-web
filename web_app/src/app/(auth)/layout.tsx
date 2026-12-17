@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Account Access",
   description:
     "Sign in, register, or recover your RijVia account to continue preparing for the Belgian driving theory exam.",
   robots: { index: false, follow: false },

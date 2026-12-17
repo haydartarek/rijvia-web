@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { toast } from "sonner";
 import {
   Activity,
@@ -106,7 +106,7 @@ function StatusBadge({ status, t }: { status: string; t: Translate }) {
 }
 
 export default function MarketingAdminPage() {
-  const { t, language } = useLanguage();
+  const { t, language, isRTL } = useLanguage();
   const [view, setView] = useState<View>("overview");
   const [data, setData] = useState<PlatformData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -148,6 +148,24 @@ export default function MarketingAdminPage() {
       clearTimeout(timer);
     };
   }, [view, publicationPending, language]);
+
+  // Roving tabindex: only the active tab is in the tab order, so the arrow keys
+  // must move between the tabs. In RTL the visual order is mirrored.
+  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const keys = VIEWS.map(({ key }) => key);
+    const index = keys.indexOf(view);
+    const forward = isRTL ? "ArrowLeft" : "ArrowRight";
+    const backward = isRTL ? "ArrowRight" : "ArrowLeft";
+    let next: number;
+    if (event.key === forward) next = (index + 1) % keys.length;
+    else if (event.key === backward) next = (index - 1 + keys.length) % keys.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = keys.length - 1;
+    else return;
+    event.preventDefault();
+    setView(keys[next]);
+    document.getElementById("marketing-tab-" + keys[next])?.focus();
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -476,6 +494,7 @@ export default function MarketingAdminPage() {
                 aria-controls="marketing-panel"
                 tabIndex={active ? 0 : -1}
                 onClick={() => setView(key)}
+                onKeyDown={handleTabKeyDown}
                 className={cn(
                   "flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-transparent px-3 text-sm font-semibold outline-none transition-colors",
                   "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40",
@@ -695,7 +714,7 @@ function Overview({ data, t, formatDate }: { data: PlatformData; t: Translate; f
 
       <div className="grid min-w-0 gap-5 xl:grid-cols-2">
         <section className="min-w-0 rounded-2xl border border-border/60 bg-card p-4 shadow-sm sm:p-5">
-          <h2 className="font-black">
+          <h2 className="font-semibold">
             {t("admin.marketing.worker_health")}
           </h2>
 
@@ -733,7 +752,7 @@ function Overview({ data, t, formatDate }: { data: PlatformData; t: Translate; f
         </section>
 
         <section className="min-w-0 rounded-2xl border border-border/60 bg-card p-4 shadow-sm sm:p-5">
-          <h2 className="font-black">
+          <h2 className="font-semibold">
             {t("admin.marketing.recent_activity")}
           </h2>
 
@@ -806,7 +825,7 @@ function Agents({ agents, busy, t, formatDate, onToggle }: { agents: MarketingAg
             <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0 flex-1">
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
-                  <h2 className="min-w-0 break-words font-black">
+                  <h2 className="min-w-0 break-words font-semibold">
                     {machineLabel(t, agent.agentType)}
                   </h2>
 
@@ -880,7 +899,7 @@ function Tasks({ tasks, busy, t, formatDate, onRetry }: { tasks: MarketingTask[]
           >
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-black">
+                <span className="font-semibold">
                   #{task.id}
                 </span>
                 <StatusBadge status={task.status} t={t} />
@@ -959,7 +978,7 @@ function Approvals({ tasks, busy, t, onDecision }: { tasks: MarketingTask[]; bus
           >
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-black">
+                <span className="font-semibold">
                   #{task.id}
                 </span>
                 <StatusBadge status={task.status} t={t} />
@@ -1055,7 +1074,7 @@ function Errors({ items, t, formatDate }: { items: MarketingErrorItem[]; t: Tran
         >
           <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
-              <p className="break-words font-black text-destructive">
+              <p className="break-words font-semibold text-destructive">
                 {machineLabel(t, item.eventCode)}
               </p>
 
@@ -1104,7 +1123,7 @@ function Settings({ data, t, formatDate }: { data: PlatformData; t: Translate; f
   return (
     <div className="grid min-w-0 gap-5 xl:grid-cols-2">
       <section className="min-w-0 rounded-2xl border border-border/60 bg-card p-4 shadow-sm sm:p-5">
-        <h2 className="font-black">
+        <h2 className="font-semibold">
           {t("admin.marketing.runtime_settings")}
         </h2>
 
@@ -1129,7 +1148,7 @@ function Settings({ data, t, formatDate }: { data: PlatformData; t: Translate; f
       </section>
 
       <section className="min-w-0 rounded-2xl border border-border/60 bg-card p-4 shadow-sm sm:p-5">
-        <h2 className="font-black">
+        <h2 className="font-semibold">
           {t("admin.marketing.agent_settings")}
         </h2>
 
@@ -1169,7 +1188,7 @@ function Settings({ data, t, formatDate }: { data: PlatformData; t: Translate; f
       </section>
 
       <section className="min-w-0 rounded-2xl border border-border/60 bg-card p-4 shadow-sm sm:p-5 xl:col-span-2">
-        <h2 className="font-black">
+        <h2 className="font-semibold">
           {t("admin.marketing.schedules")}
         </h2>
 
@@ -1382,7 +1401,7 @@ function AnalyticsPanel({ data, busy, t, formatDate, onSync, onSettings }: { dat
       </div>
 
       <section className="min-w-0 rounded-2xl border border-border/60 bg-card p-4 shadow-sm sm:p-5">
-        <h2 className="font-black">
+        <h2 className="font-semibold">
           {t("admin.marketing.analytics_sources")}
         </h2>
 
@@ -1405,7 +1424,7 @@ function AnalyticsPanel({ data, busy, t, formatDate, onSync, onSettings }: { dat
       </section>
 
       <section className="min-w-0 rounded-2xl border border-border/60 bg-card p-4 shadow-sm sm:p-5">
-        <h2 className="font-black">
+        <h2 className="font-semibold">
           {t("admin.marketing.analytics_thresholds")}
         </h2>
 
@@ -1431,7 +1450,7 @@ function AnalyticsPanel({ data, busy, t, formatDate, onSync, onSettings }: { dat
       </section>
 
       <section className="min-w-0 rounded-2xl border border-border/60 bg-card p-4 shadow-sm sm:p-5">
-        <h2 className="font-black">
+        <h2 className="font-semibold">
           {t("admin.marketing.analytics_reports")}
         </h2>
 
@@ -1486,7 +1505,7 @@ function YouTubePanel({ status, busy, t, onSync }: { status: YouTubeStatus; busy
       <section className="min-w-0 rounded-2xl border border-border/60 bg-card p-4 shadow-sm sm:p-5">
         <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <h2 className="font-black">
+            <h2 className="font-semibold">
               {t("admin.marketing.youtube_monitor")}
             </h2>
 
@@ -1591,7 +1610,7 @@ function YouTubeVideoList({ title, videos, t }: { title: string; videos: Array<R
   return (
     <section className="min-w-0 rounded-2xl border border-border/60 bg-card p-4 shadow-sm sm:p-5">
       <div className="flex min-w-0 items-center justify-between gap-3">
-        <h2 className="min-w-0 break-words font-black">
+        <h2 className="min-w-0 break-words font-semibold">
           {title}
         </h2>
 
@@ -1660,7 +1679,7 @@ function DiscoveryPanel({ data, t, formatDate }: { data: AnalyticsDiscovery; t: 
           className="min-w-0 rounded-2xl border border-border/60 bg-card p-4 shadow-sm sm:p-5"
         >
           <div className="flex min-w-0 items-start justify-between gap-3">
-            <h2 className="min-w-0 break-words font-black">
+            <h2 className="min-w-0 break-words font-semibold">
               {t("admin.marketing." + key)}
             </h2>
 
@@ -1782,7 +1801,7 @@ function SeoMigrationPanel({
       <section className="min-w-0 rounded-2xl border border-border/60 bg-card p-4 shadow-sm sm:p-5">
         <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0 flex-1">
-            <h2 className="font-black">
+            <h2 className="font-semibold">
               {t("admin.marketing.seo_import_title")}
             </h2>
 
@@ -1852,7 +1871,7 @@ function SeoMigrationPanel({
 
       <section className="min-w-0 rounded-2xl border border-border/60 bg-card p-4 shadow-sm sm:p-5">
         <div className="flex min-w-0 items-start justify-between gap-3">
-          <h2 className="min-w-0 break-words font-black">
+          <h2 className="min-w-0 break-words font-semibold">
             {t("admin.marketing.opportunities")}
           </h2>
 
@@ -1906,7 +1925,7 @@ function SeoMigrationPanel({
 
       {workspace.ownerDecisionsRequired.length ? (
         <section className="min-w-0 rounded-2xl border border-amber-200 bg-amber-50/60 p-4 text-amber-900 dark:bg-amber-950/10 sm:p-5">
-          <h2 className="font-black">
+          <h2 className="font-semibold">
             {t("admin.marketing.seo_owner_decisions")}
           </h2>
 

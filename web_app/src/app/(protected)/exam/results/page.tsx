@@ -7,6 +7,7 @@ import { ExamQuestionImageFrame } from "@/components/exam/exam-question-image-fr
 import { SignImage } from "@/components/traffic-signs/sign-image";
 import { ResultAnswerBlock } from "@/components/results/result-review";
 import { SignExamResultView } from "@/components/results/sign-exam-result-view";
+import { RandomExamResultView } from "@/components/results/random-exam-result-view";
 import { useLanguage } from "@/contexts/language-context";
 import { useAuth } from "@/contexts/auth-context";
 import apiClient, { isServiceUnavailable, logApiError } from "@/lib/api";
@@ -369,6 +370,18 @@ export function ExamResultsPageContent() {
   ]);
 
 
+  // A just-finished mixed exam opens on the shared result screen, not in the history list.
+  if (hasSelectedRandomResult && !isLoading && !error && !serviceDown) {
+    const selectedResult = randomDetailsCache[highlightedRandomSessionId];
+    if (selectedResult?.status === "COMPLETED") {
+      return (
+        <div data-testid="mixed-sign-exam-result-card">
+          <RandomExamResultView key={highlightedRandomSessionId} result={selectedResult} />
+        </div>
+      );
+    }
+  }
+
   if (hasSelectedSignResult && !hasSelectedRandomResult && !isLoading && !error && !serviceDown) {
     const selectedResult = signDetailsCache[highlightedSignResultId];
     if (selectedResult && signExamHistory?.results.some((item) => item.resultId === highlightedSignResultId)) {
@@ -464,16 +477,19 @@ export function ExamResultsPageContent() {
         <div className="space-y-6">
           {/* Summary stats */}
           {(() => {
-            const passedCount = data.exams.filter((e) => e.passed).length;
+            // Abandoned, expired and open attempts stay in the list below but are
+            // not completed exams, as on the dashboard and profile.
+            const completed = data.exams.filter((e) => e.status === "COMPLETED");
+            const passedCount = completed.filter((e) => e.passed).length;
             const passRate =
-              data.totalExams > 0
-                ? Math.round((passedCount / data.totalExams) * 100)
-                : 0;
+              completed.length > 0
+                ? `${Math.round((passedCount / completed.length) * 100)}%`
+                : "—";
             return (
               <div className="grid min-w-0 grid-cols-3 overflow-hidden rounded-xl border border-border/70 bg-card divide-x divide-border/60 rtl:divide-x-reverse">
                 <div className="min-w-0 space-y-1 p-4 text-center">
                   <p className="text-xl font-bold text-foreground">
-                    {data.totalExams}
+                    {completed.length}
                   </p>
                   <p className="text-xs font-medium leading-4 text-muted-foreground [overflow-wrap:anywhere]">
                     {t("user_sidebar.exam_total_taken")}
@@ -483,13 +499,13 @@ export function ExamResultsPageContent() {
                   <p className="text-xl font-bold text-green-700">
                     {passedCount}
                   </p>
-                  <p className="text-xs font-medium leading-4 text-green-700/80 [overflow-wrap:anywhere]">
+                  <p className="text-xs font-medium leading-4 text-green-700 [overflow-wrap:anywhere]">
                     {t("dashboard.result_passed")}
                   </p>
                 </div>
                 <div className="min-w-0 space-y-1 p-4 text-center">
                   <p className="text-xl font-bold text-foreground">
-                    {passRate}%
+                    {passRate}
                   </p>
                   <p className="text-xs font-medium leading-4 text-muted-foreground [overflow-wrap:anywhere]">
                     {t("progress.pass_rate")}
@@ -519,7 +535,7 @@ export function ExamResultsPageContent() {
                     "overflow-hidden rounded-xl border bg-card transition-colors duration-200",
                     isPassed ? "border-border/70" : "",
                     isFailed ? "border-border/70" : "",
-                    !isCompleted ? "border-border/70 opacity-75" : "",
+                    !isCompleted ? "border-border/70" : "",
                     isExpanded ? "border-primary/25" : "",
                   )}
                 >
@@ -639,7 +655,7 @@ export function ExamResultsPageContent() {
                           <div className="h-1 rounded-full bg-muted overflow-hidden">
                             <div
                               className={cn(
-                                "h-full rounded-full transition-all duration-500",
+                                "h-full rounded-full transition-[width] duration-500",
                                 isPassed
                                   ? "bg-green-500"
                                   : "bg-red-500",
@@ -716,7 +732,7 @@ export function ExamResultsPageContent() {
                                   <span
                                     key={cat.categoryCode}
                                     className={cn(
-                                      "inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full border",
+                                      "inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-md border",
                                       cat.accuracyPercentage >= 80
                                         ? "bg-green-50 border-green-200 text-green-700"
                                         : cat.accuracyPercentage >= 60
@@ -798,7 +814,7 @@ export function ExamResultsPageContent() {
                                   {/* Header row */}
                                   <div className="flex items-center justify-between gap-3">
                                     <div className="flex items-center gap-2">
-                                      <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-card border border-border/50 text-xs font-black text-foreground">
+                                      <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-card border border-border/50 text-xs font-semibold text-foreground">
                                         {qi + 1}
                                       </span>
                                       <span className="text-xs font-medium text-muted-foreground">
@@ -950,7 +966,7 @@ export function ExamResultsPageContent() {
                           <p className="text-xl font-bold text-green-700">
                             {passedCount}
                           </p>
-                          <p className="text-xs font-medium leading-4 text-green-700/80 [overflow-wrap:anywhere]">
+                          <p className="text-xs font-medium leading-4 text-green-700 [overflow-wrap:anywhere]">
                             {t("dashboard.result_passed")}
                           </p>
                         </div>
@@ -1078,7 +1094,7 @@ export function ExamResultsPageContent() {
                                 <div className="h-1 rounded-full bg-muted overflow-hidden">
                                   <div
                                     className={cn(
-                                      "h-full rounded-full transition-all duration-500",
+                                      "h-full rounded-full transition-[width] duration-500",
                                       isPassed
                                         ? "bg-green-500"
                                         : "bg-red-500",
@@ -1146,7 +1162,7 @@ export function ExamResultsPageContent() {
                                       <p className="text-xs font-medium text-muted-foreground">
                                         {t("practice_exam.score_correct")}
                                       </p>
-                                      <p className="text-lg font-black text-green-600">
+                                      <p className="text-lg font-semibold text-green-600">
                                         {detail.correctAnswers}
                                       </p>
                                     </div>
@@ -1154,7 +1170,7 @@ export function ExamResultsPageContent() {
                                       <p className="text-xs font-medium text-muted-foreground">
                                         {t("practice_exam.score_wrong")}
                                       </p>
-                                      <p className="text-lg font-black text-red-600">
+                                      <p className="text-lg font-semibold text-red-600">
                                         {detail.wrongAnswers}
                                       </p>
                                     </div>
@@ -1162,7 +1178,7 @@ export function ExamResultsPageContent() {
                                       <p className="text-xs font-medium text-muted-foreground">
                                         {t("practice_exam.score_timeout")}
                                       </p>
-                                      <p className="text-lg font-black text-amber-600">
+                                      <p className="text-lg font-semibold text-amber-600">
                                         {detail.unanswered}
                                       </p>
                                     </div>
@@ -1221,7 +1237,7 @@ export function ExamResultsPageContent() {
                                           >
                                             <div className="flex items-center justify-between gap-3">
                                               <div className="flex items-center gap-2">
-                                                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-card border border-border/50 text-xs font-black text-foreground">
+                                                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-card border border-border/50 text-xs font-semibold text-foreground">
                                                   {questionIndex + 1}
                                                 </span>
                                                 {question.signCode ? (
@@ -1358,7 +1374,7 @@ export function ExamResultsPageContent() {
                       <p className="text-xl font-bold text-green-700">
                         {passedCount}
                       </p>
-                      <p className="text-xs font-medium leading-4 text-green-700/80 [overflow-wrap:anywhere]">
+                      <p className="text-xs font-medium leading-4 text-green-700 [overflow-wrap:anywhere]">
                         {t("dashboard.result_passed")}
                       </p>
                     </div>
@@ -1489,7 +1505,7 @@ export function ExamResultsPageContent() {
                                 <div className="h-1 rounded-full bg-muted overflow-hidden">
                                   <div
                                     className={cn(
-                                      "h-full rounded-full transition-all duration-500",
+                                      "h-full rounded-full transition-[width] duration-500",
                                       isPassed
                                         ? "bg-green-500"
                                         : "bg-red-500",
@@ -1557,7 +1573,7 @@ export function ExamResultsPageContent() {
                                       <p className="text-xs font-medium text-muted-foreground">
                                         {t("practice_exam.score_correct")}
                                       </p>
-                                      <p className="text-lg font-black text-green-600">
+                                      <p className="text-lg font-semibold text-green-600">
                                         {detail.correctAnswers}
                                       </p>
                                     </div>
@@ -1565,7 +1581,7 @@ export function ExamResultsPageContent() {
                                       <p className="text-xs font-medium text-muted-foreground">
                                         {t("practice_exam.score_wrong")}
                                       </p>
-                                      <p className="text-lg font-black text-red-600">
+                                      <p className="text-lg font-semibold text-red-600">
                                         {detail.wrongAnswers}
                                       </p>
                                     </div>
@@ -1573,7 +1589,7 @@ export function ExamResultsPageContent() {
                                       <p className="text-xs font-medium text-muted-foreground">
                                         {t("practice_exam.score_timeout")}
                                       </p>
-                                      <p className="text-lg font-black text-amber-600">
+                                      <p className="text-lg font-semibold text-amber-600">
                                         {detail.unansweredCount}
                                       </p>
                                     </div>
@@ -1623,7 +1639,7 @@ export function ExamResultsPageContent() {
                                             >
                                               <div className="flex items-center justify-between gap-3">
                                                 <div className="flex items-center gap-2">
-                                                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-card border border-border/50 text-xs font-black text-foreground">
+                                                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-card border border-border/50 text-xs font-semibold text-foreground">
                                                     {questionIndex + 1}
                                                   </span>
                                                   <span className="text-xs font-medium text-muted-foreground">

@@ -2,6 +2,7 @@
 
 import AdminSectionCard from "@/components/admin/AdminSectionCard";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/language-context";
 import type { AdminLessonVersion } from "@/lib/admin-lessons";
 import {
@@ -12,6 +13,9 @@ import {
 
 type LessonVersionHistoryProps = {
   versions: AdminLessonVersion[];
+  /** Called with an older version number; omitted while a draft is open. */
+  onRestore?: (versionNumber: number) => void;
+  restoring?: boolean;
 };
 
 function formatPublishedAt(
@@ -40,6 +44,8 @@ function formatPublishedAt(
 
 export default function LessonVersionHistory({
   versions,
+  onRestore,
+  restoring = false,
 }: LessonVersionHistoryProps) {
   const {
     t,
@@ -87,7 +93,7 @@ export default function LessonVersionHistory({
 
                     <span
                       dir="ltr"
-                      className="font-black text-foreground"
+                      className="font-semibold text-foreground"
                     >
                       V
                       {
@@ -137,6 +143,27 @@ export default function LessonVersionHistory({
                       "admin.lessons.history.no_change_note",
                     )}
                 </p>
+
+                {onRestore &&
+                version.versionNumber !==
+                  orderedVersions[0].versionNumber ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="mt-3"
+                    disabled={restoring}
+                    onClick={() =>
+                      onRestore(
+                        version.versionNumber,
+                      )
+                    }
+                  >
+                    {t(
+                      "admin.lessons.history.restore",
+                    )}
+                  </Button>
+                ) : null}
               </article>
             ),
           )}

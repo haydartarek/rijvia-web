@@ -64,13 +64,13 @@ const CATEGORY_ICONS: Record<string, React.ElementType> = {
 };
 
 const CATEGORY_COLORS: string[] = [
-  "from-blue-500/20 to-blue-600/10 border-blue-500/30 hover:border-blue-500/60",
-  "from-emerald-500/20 to-emerald-600/10 border-emerald-500/30 hover:border-emerald-500/60",
-  "from-purple-500/20 to-purple-600/10 border-purple-500/30 hover:border-purple-500/60",
-  "from-amber-500/20 to-amber-600/10 border-amber-500/30 hover:border-amber-500/60",
-  "from-rose-500/20 to-rose-600/10 border-rose-500/30 hover:border-rose-500/60",
-  "from-cyan-500/20 to-cyan-600/10 border-cyan-500/30 hover:border-cyan-500/60",
-  "from-indigo-500/20 to-indigo-600/10 border-indigo-500/30 hover:border-indigo-500/60",
+  "border-border/60 hover:border-primary/50",
+  "border-border/60 hover:border-primary/50",
+  "border-border/60 hover:border-primary/50",
+  "border-border/60 hover:border-primary/50",
+  "border-border/60 hover:border-primary/50",
+  "border-border/60 hover:border-primary/50",
+  "border-border/60 hover:border-primary/50",
 ];
 
 function CategoryCard({
@@ -88,16 +88,16 @@ function CategoryCard({
     <Link href={`/assessment/${cat.slug}`} className="block group">
       <div
         className={cn(
-          "relative rounded-2xl border bg-gradient-to-br p-5 transition-all duration-200",
-          "hover:shadow-lg hover:-translate-y-0.5 cursor-pointer",
+          "relative rounded-2xl border bg-card p-5 transition duration-200",
+          "hover:border-primary/40 cursor-pointer",
           color,
         )}
       >
         <div className="flex items-start justify-between mb-3">
-          <div className="p-2 rounded-xl bg-background/60 backdrop-blur-sm">
+          <div className="p-2 rounded-xl bg-muted">
             <Icon className="w-5 h-5 text-foreground" />
           </div>
-          <ChevronRight className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+          <ChevronRight className="w-4 h-4 rtl:rotate-180 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
         </div>
         <h3 className="font-semibold text-sm leading-snug mb-1">{cat.name}</h3>
         {cat.description && (

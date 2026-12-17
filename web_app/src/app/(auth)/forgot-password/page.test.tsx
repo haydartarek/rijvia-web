@@ -92,6 +92,28 @@ describe("forgot password page", () => {
     expect(screen.queryByTestId("frame-subtitle")).not.toBeInTheDocument();
   });
 
+  it.each([undefined, 429, 500])(
+    "does not claim an email was sent when the request fails (%s)",
+    async (status) => {
+      mockedPost.mockRejectedValue({ response: status ? { status } : undefined });
+      render(<ForgotPasswordPage />);
+
+      submit("driver@example.com");
+
+      expect(await screen.findByRole("alert")).toHaveTextContent("common.error_desc");
+      expect(screen.queryByText("auth.forgot_password_success_desc")).not.toBeInTheDocument();
+    },
+  );
+
+  it("answers an unknown account like success", async () => {
+    mockedPost.mockRejectedValue({ response: { status: 404 } });
+    render(<ForgotPasswordPage />);
+
+    submit("driver@example.com");
+
+    expect(await screen.findByText("auth.forgot_password_success_desc")).toBeInTheDocument();
+  });
+
   it("does not call the API for an invalid email and keeps the alert on one column", async () => {
     render(<ForgotPasswordPage />);
 

@@ -15,6 +15,8 @@ import {
 } from "@/components/results/result-review";
 import { useLanguage } from "@/contexts/language-context";
 import { useAuth } from "@/contexts/auth-context";
+import { prefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
+import { useScrollToTop } from "@/hooks/use-scroll-to-top";
 import {
   formatExamDuration,
   localizeExamExplanation,
@@ -174,13 +176,16 @@ interface ReviewAnswer {
 
 type ExamResultViewData = Omit<ExamResults, "examId" | "userId" | "completedAt" | "pointsToPass" | "weakCategories">;
 
-export function ExamResultView({ results, retryHref = "/exam", showAnalytics = true, practiceMode = false, onRetry }: {
+export function ExamResultView({ results, retryHref = "/exam", showAnalytics = true, practiceMode = false, onRetry, defaultShowReview = false }: {
   results: ExamResultViewData;
   retryHref?: string;
   showAnalytics?: boolean;
   practiceMode?: boolean;
   onRetry?: () => void;
+  defaultShowReview?: boolean;
 }) {
+  // The score comes first, whether the result opened a new route or replaced the questions.
+  useScrollToTop();
   const { t, language } = useLanguage();
   const { user } = useAuth();
   const isRTL = language === "ar";
@@ -194,7 +199,7 @@ export function ExamResultView({ results, retryHref = "/exam", showAnalytics = t
     return localizeExamText(language, { en, ar, nl, fr });
   };
 
-  const [showReview, setShowReview] = useState(false);
+  const [showReview, setShowReview] = useState(defaultShowReview);
   const [reviewFilter, setReviewFilter] = useState<"all" | "wrong" | "correct">(
     "wrong",
   );
@@ -207,7 +212,7 @@ export function ExamResultView({ results, retryHref = "/exam", showAnalytics = t
       firstReviewQuestionRef.current ?? reviewSectionRef.current;
     if (!destination) return;
 
-    destination.scrollIntoView({ behavior: "smooth", block: "start" });
+    destination.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
     destination.focus({ preventScroll: true });
   }, []);
 
@@ -325,7 +330,7 @@ export function ExamResultView({ results, retryHref = "/exam", showAnalytics = t
             <div className="text-center lg:text-start">
               <div
                 className={cn(
-                  "mx-auto flex h-24 w-24 items-center justify-center rounded-[1.5rem] border shadow-sm sm:h-28 sm:w-28 lg:aspect-square lg:h-auto lg:w-full lg:max-w-[160px] lg:rounded-[1.7rem]",
+                  "mx-auto flex h-24 w-24 items-center justify-center rounded-3xl border shadow-sm sm:h-28 sm:w-28 lg:aspect-square lg:h-auto lg:w-full lg:max-w-[160px] lg:rounded-3xl",
                   results.passed
                     ? "border-green-200 bg-green-50"
                     : "border-red-200 bg-red-50",
@@ -345,7 +350,7 @@ export function ExamResultView({ results, retryHref = "/exam", showAnalytics = t
                   <PageHeroTitle>{t(practiceMode ? "sign_quiz.practice.result_heading" : "exam.results_score_label")}</PageHeroTitle>
                   <p
                     className={cn(
-                      "text-lg font-black sm:text-xl",
+                      "text-lg font-semibold sm:text-xl",
                       results.passed ? "text-green-700" : "text-red-700",
                     )}
                   >
@@ -367,7 +372,7 @@ export function ExamResultView({ results, retryHref = "/exam", showAnalytics = t
                   <div className="text-center lg:text-end">
                     <div
                       className={cn(
-                        "text-4xl font-black tabular-nums leading-none md:text-5xl",
+                        "text-4xl font-semibold tabular-nums leading-none md:text-5xl",
                         results.passed ? "text-green-600" : "text-foreground",
                       )}
                     >
@@ -386,7 +391,7 @@ export function ExamResultView({ results, retryHref = "/exam", showAnalytics = t
                     {t("practice_exam.score_pass_threshold").replace(
                       "{n}",
                       String(passingScore),
-                    )}
+                    ).replace("{total}", String(safeTotalQuestions))}
                   </span>
                   <span
                     className={cn(
@@ -504,7 +509,7 @@ export function ExamResultView({ results, retryHref = "/exam", showAnalytics = t
                 <BarChart2 className="h-4 w-4 text-primary" />
               </div>
               <div>
-                <h2 className="text-lg font-black text-foreground">
+                <h2 className="text-lg font-semibold text-foreground">
                   {t("exam.results_category_title")}
                 </h2>
                 <p className="text-sm text-muted-foreground">
@@ -577,7 +582,7 @@ export function ExamResultView({ results, retryHref = "/exam", showAnalytics = t
                   <Timer className="h-4 w-4 text-primary" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-black text-foreground">
+                  <h2 className="text-lg font-semibold text-foreground">
                     {t("exam.results_time_title")}
                   </h2>
                   <p className="text-sm text-muted-foreground">
@@ -614,7 +619,7 @@ export function ExamResultView({ results, retryHref = "/exam", showAnalytics = t
                       </div>
                       {item.label}
                     </div>
-                    <span className="text-sm font-black text-foreground">
+                    <span className="text-sm font-semibold text-foreground">
                       {item.value}
                     </span>
                   </div>
@@ -643,12 +648,12 @@ export function ExamResultView({ results, retryHref = "/exam", showAnalytics = t
             type="button"
             aria-expanded={showReview}
             aria-controls="exam-answer-review-content"
-            className="flex w-full items-center justify-between px-5 py-4 text-left transition-colors hover:bg-muted/20"
+            className="flex w-full items-center justify-between px-5 py-4 text-start transition-colors hover:bg-muted/20"
             onClick={() => setShowReview((current) => !current)}
           >
             <span
               id="exam-answer-review-title"
-              className="text-base font-black text-foreground"
+              className="text-base font-semibold text-foreground"
             >
               {t("practice_exam.review_title")}
             </span>
@@ -670,7 +675,7 @@ export function ExamResultView({ results, retryHref = "/exam", showAnalytics = t
                     key={filterValue}
                     onClick={() => setReviewFilter(filterValue)}
                     className={cn(
-                      "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
+                      "rounded-md border px-3.5 py-1.5 text-xs font-medium transition-colors",
                       reviewFilter === filterValue
                         ? "border-primary bg-primary text-primary-foreground shadow-sm"
                         : "border-border/50 text-muted-foreground hover:bg-muted",
@@ -848,7 +853,7 @@ function ExamReviewCard({
           <span
             data-testid="result-review-status"
             className={cn(
-              "inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold sm:justify-self-end",
+              "inline-flex w-fit shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold sm:justify-self-end",
               statusConfig.badge,
             )}
           >

@@ -95,5 +95,42 @@ describe(
         ).toBe(true);
       },
     );
+    it(
+      "labels exam types and does not link to pages that do not exist",
+      () => {
+        const trail =
+          getBreadcrumbTrail(
+            "/admin/users/30/learning/exams/THEORY_EXAM/27",
+            (key) => key,
+          );
+
+        const examType = trail.find(
+          (segment) =>
+            segment.label ===
+            "admin.learning.exam_type.theory_exam",
+        );
+        const exams = trail.find(
+          (segment) =>
+            segment.label ===
+            "admin.learning.section.exams",
+        );
+
+        expect(examType).toBeDefined();
+        expect(examType?.href).toBeUndefined();
+        expect(exams?.href).toBeUndefined();
+        expect(
+          trail.find(
+            (segment) =>
+              segment.label ===
+              "admin.learning.profile_title",
+          )?.href,
+        ).toBe("/admin/users/30/learning");
+        expect(
+          trail.some((segment) =>
+            segment.label.includes("THEORY"),
+          ),
+        ).toBe(false);
+      },
+    );
   },
 );

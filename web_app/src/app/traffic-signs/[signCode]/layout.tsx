@@ -11,7 +11,7 @@ import {
   serializeJsonLd,
   toMetadataDescription,
 } from "@/lib/seo";
-import { getPublicTrafficSign } from "@/lib/server/public-catalog";
+import { getPublicTrafficSign, getPublicTrafficSigns } from "@/lib/server/public-catalog";
 import { buildLocalizedUrl } from "@/lib/i18n-routing";
 import { getLocalizedAlternates } from "@/lib/localized-seo";
 
@@ -29,14 +29,22 @@ export async function generateMetadata({
   const sign = await getPublicTrafficSign(signCode);
 
   if (!sign) {
+    // Lookup failed: a truly missing sign already got its HTTP 404 from the
+    // proxy (lib/server/catalog-route-status.ts), so this is an outage. Do not
+    // mark a real sign noindex, and keep it canonical to itself (not to the
+    // /traffic-signs listing it would inherit from the segment layout).
+    const locale = await getRequestLocale();
     return {
-      title: { absolute: "Traffic Sign Not Found | Rijvia" },
-      robots: { index: false, follow: false },
+      alternates: getLocalizedAlternates(
+        `/traffic-signs/${encodeURIComponent(signCode)}`,
+        locale,
+        APP_URL,
+      ),
     };
   }
 
   const locale = await getRequestLocale();
-  const copy = getLocalizedTrafficSignSeo(sign, locale);
+  const copy = getLocalizedTrafficSignSeo(sign, locale, await getPublicTrafficSigns());
 
   const routeCode = sign.routeCode || sign.signCode;
   const routePath = `/traffic-signs/${encodeURIComponent(routeCode)}`;

@@ -185,7 +185,7 @@ function UserSidebarInner() {
       <div className="border-b border-border/60 px-5 py-5">
         <div className="flex min-w-0 items-start gap-3">
           <div className="relative shrink-0">
-            <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-sm font-black text-primary">
+            <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-sm font-semibold text-primary">
               {avatarInitial}
             </div>
 

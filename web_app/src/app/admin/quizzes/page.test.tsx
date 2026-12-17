@@ -1,9 +1,11 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import AdminQuizzesPage from "./page";
 import { apiClient } from "@/lib/api";
 
+let mockSearchParams = new URLSearchParams();
+
 jest.mock("next/navigation", () => ({
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => mockSearchParams,
   usePathname: () => "/admin/quizzes",
 }));
 
@@ -84,6 +86,7 @@ const question = {
 
 describe("Admin quiz quality controls", () => {
   beforeEach(() => {
+    mockSearchParams = new URLSearchParams();
     mockedGet.mockReset();
     mockedGet.mockImplementation((url: string) => {
       if (url === "/admin/quiz/bank-health")
@@ -158,5 +161,52 @@ describe("Admin quiz quality controls", () => {
     expect(await screen.findAllByText("Priority and intersections")).not.toHaveLength(0);
     expect(screen.queryByText("TH01")).not.toBeInTheDocument();
     expect(screen.queryByTestId("theory-bank-health")).not.toBeInTheDocument();
+  });
+
+  it("gives every icon-only control an accessible name and sortable headers a state", async () => {
+    render(<AdminQuizzesPage />);
+    await screen.findAllByText("Priority and intersections");
+
+    const expand = screen.getByRole("button", { name: "admin.quizzes.expand" });
+    expect(expand).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("link", { name: "admin.quizzes.edit" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "admin.quizzes.delete" })).toBeInTheDocument();
+
+    fireEvent.click(expand);
+    expect(screen.getByRole("button", { name: "admin.quizzes.collapse" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+
+    const header = screen.getByRole("columnheader", { name: /admin\.quizzes\.col_difficulty/ });
+    expect(header).toHaveAttribute("aria-sort", "none");
+    fireEvent.keyDown(header, { key: "Enter" });
+    await waitFor(() => expect(header).toHaveAttribute("aria-sort", "ascending"));
+  });
+
+  it("keeps the rows and shows an alert when a refresh fails", async () => {
+    render(<AdminQuizzesPage />);
+    await screen.findAllByText("Priority and intersections");
+
+    mockedGet.mockImplementation((url: string) =>
+      url.includes("questions") && !url.includes("distribution")
+        ? Promise.reject(new Error("boom"))
+        : Promise.resolve({ data: [] }),
+    );
+    fireEvent.click(screen.getByRole("columnheader", { name: /admin\.quizzes\.col_question/ }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("admin.quizzes.fetch_error");
+    expect(screen.getAllByText("Priority and intersections").length).toBeGreaterThan(0);
+  });
+
+  it("ignores invalid page, size and sort values from the URL", async () => {
+    mockSearchParams = new URLSearchParams(
+      "page=-4&size=100000&sortField=passwordHash&sortDir=sideways",
+    );
+    render(<AdminQuizzesPage />);
+    await screen.findAllByText("Priority and intersections");
+
+    const listCall = mockedGet.mock.calls.find(([url]) => String(url).endsWith("/questions"));
+    expect(listCall?.[1]).toEqual(expect.objectContaining({ page: 0, size: 20, sort: "createdAt,desc" }));
   });
 });

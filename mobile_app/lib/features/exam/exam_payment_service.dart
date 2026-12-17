@@ -8,12 +8,12 @@ import '../../core/storage/secure_storage_service.dart';
 
 /// Uses the same hosted Checkout and webhook-backed entitlement as web_app.
 class ExamPaymentService {
-  static const plans = ['RIJVIA_3_DAYS', 'RIJVIA_1_WEEK', 'RIJVIA_4_WEEKS'];
-  static const defaultPlan = 'RIJVIA_1_WEEK';
+  static const plans = ['RIJVIA_1_WEEK', 'RIJVIA_2_WEEKS', 'RIJVIA_4_WEEKS'];
+  static const defaultPlan = 'RIJVIA_2_WEEKS';
   static const prices = <String, String>{
-    'RIJVIA_3_DAYS': '€2.99',
-    'RIJVIA_1_WEEK': '€6.99',
-    'RIJVIA_4_WEEKS': '€14.99',
+    'RIJVIA_1_WEEK': '€3.99',
+    'RIJVIA_2_WEEKS': '€6.99',
+    'RIJVIA_4_WEEKS': '€11.99',
   };
   final AuthenticatedApiClient api;
   final SecureStorageService storage;

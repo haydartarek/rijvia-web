@@ -546,7 +546,7 @@ export function ExamCaptureGuard() {
               key={index}
               className="flex items-center justify-center overflow-hidden px-2"
             >
-              <span className="-rotate-[24deg] whitespace-nowrap text-[10px] font-black tracking-[0.18em] text-foreground sm:text-xs">
+              <span className="-rotate-[24deg] whitespace-nowrap text-[10px] font-semibold tracking-[0.18em] text-foreground sm:text-xs">
                 RIJVIA.BE • EXAM
               </span>
             </div>
@@ -563,7 +563,7 @@ export function ExamCaptureGuard() {
       >
         <div className="mx-auto max-w-lg text-center">
 
-          <div className="text-2xl font-black text-foreground">
+          <div className="text-2xl font-semibold text-foreground">
             Rijvia
           </div>
 
@@ -572,7 +572,7 @@ export function ExamCaptureGuard() {
             dir="rtl"
             className="rv-exam-guard-copy rv-exam-guard-copy-ar"
           >
-            <h2 className="mt-5 text-xl font-black text-foreground sm:text-2xl">
+            <h2 className="mt-5 text-xl font-semibold text-foreground sm:text-2xl">
               محتوى الامتحان محمي
             </h2>
 
@@ -586,7 +586,7 @@ export function ExamCaptureGuard() {
             dir="ltr"
             className="rv-exam-guard-copy rv-exam-guard-copy-en"
           >
-            <h2 className="mt-5 text-xl font-black text-foreground sm:text-2xl">
+            <h2 className="mt-5 text-xl font-semibold text-foreground sm:text-2xl">
               Exam content protected
             </h2>
 
@@ -600,7 +600,7 @@ export function ExamCaptureGuard() {
             dir="ltr"
             className="rv-exam-guard-copy rv-exam-guard-copy-fr"
           >
-            <h2 className="mt-5 text-xl font-black text-foreground sm:text-2xl">
+            <h2 className="mt-5 text-xl font-semibold text-foreground sm:text-2xl">
               Contenu d’examen protégé
             </h2>
 
@@ -614,7 +614,7 @@ export function ExamCaptureGuard() {
             dir="ltr"
             className="rv-exam-guard-copy rv-exam-guard-copy-nl"
           >
-            <h2 className="mt-5 text-xl font-black text-foreground sm:text-2xl">
+            <h2 className="mt-5 text-xl font-semibold text-foreground sm:text-2xl">
               Exameninhoud beschermd
             </h2>
 

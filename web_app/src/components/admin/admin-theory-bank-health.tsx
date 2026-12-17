@@ -126,7 +126,7 @@ export function AdminTheoryBankHealth() {
             <Activity className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <h2 className="font-black text-foreground">{t("admin.quizzes.health.title")}</h2>
+            <h2 className="font-semibold text-foreground">{t("admin.quizzes.health.title")}</h2>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">{t("admin.quizzes.health.description")}</p>
           </div>
         </div>
@@ -161,14 +161,14 @@ export function AdminTheoryBankHealth() {
             {health.locales.map((locale) => (
               <div key={locale.locale} className="rounded-xl border border-border/40 bg-muted/20 p-3 text-center">
                 <p className="text-xs font-bold text-muted-foreground">{languageName(locale.locale)}</p>
-                <p className="mt-1 text-lg font-black text-foreground">{locale.eligibleQuestions}</p>
+                <p className="mt-1 text-lg font-semibold text-foreground">{locale.eligibleQuestions}</p>
                 <p className="text-xs text-muted-foreground">{t("admin.quizzes.health.gaps")}: {locale.translationGapQuestions}</p>
               </div>
             ))}
           </div>
 
           <div className="rounded-xl border border-border/40 bg-muted/20 p-3">
-            <h3 className="text-sm font-black text-foreground">{t("admin.quizzes.health.quality_title")}</h3>
+            <h3 className="text-sm font-semibold text-foreground">{t("admin.quizzes.health.quality_title")}</h3>
             {health.questionsNeedingReview.length === 0 ? (
               <p className="mt-1 text-xs text-muted-foreground">{t("admin.quizzes.health.no_quality_flags")}</p>
             ) : (
@@ -229,7 +229,7 @@ function HealthMetric({ label, value, tone = "default" }: { label: string; value
   return (
     <div className="min-w-0 rounded-xl border border-border/40 bg-background/60 p-3 text-center">
       <p className="break-words text-xs font-semibold text-muted-foreground">{label}</p>
-      <p className={tone === "danger" ? "mt-1 text-xl font-black text-destructive" : "mt-1 text-xl font-black text-foreground"}>{value}</p>
+      <p className={tone === "danger" ? "mt-1 text-xl font-semibold text-destructive" : "mt-1 text-xl font-semibold text-foreground"}>{value}</p>
     </div>
   );
 }

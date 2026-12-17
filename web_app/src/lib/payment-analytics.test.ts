@@ -28,7 +28,7 @@ afterEach(() => {
 });
 
 test("never sends ecommerce events without explicit analytics consent", () => {
-  trackPlanSelected("RIJVIA_3_DAYS");
+  trackPlanSelected("RIJVIA_1_WEEK");
   trackCheckoutStarted("RIJVIA_1_WEEK");
   trackCheckoutError("create_checkout", 500, "RIJVIA_1_WEEK");
   expect(trackConfirmedPurchase("a3e40ff2-5a0b-4b44-bb67-ff918f26f120", "RIJVIA_1_WEEK", 699, "EUR")).toBe(false);
@@ -37,13 +37,13 @@ test("never sends ecommerce events without explicit analytics consent", () => {
 
 test("emits funnel events only with GA4 enabled", () => {
   analyticsWindow[disableKey] = false;
-  const plans = ["RIJVIA_3_DAYS", "RIJVIA_1_WEEK"] as const;
+  const plans = ["RIJVIA_2_WEEKS", "RIJVIA_1_WEEK"] as const;
   expect(trackPricingViewed(plans)).toBe(true);
-  trackPlanSelected("RIJVIA_3_DAYS");
-  trackCheckoutStarted("RIJVIA_3_DAYS");
+  trackPlanSelected("RIJVIA_1_WEEK");
+  trackCheckoutStarted("RIJVIA_1_WEEK");
   expect(analyticsWindow.gtag).toHaveBeenCalledWith("event", "view_item_list", expect.objectContaining({ currency: "EUR", items: expect.any(Array) }));
   expect(analyticsWindow.gtag).toHaveBeenCalledWith("event", "select_item", expect.objectContaining({ currency: "EUR" }));
-  expect(analyticsWindow.gtag).toHaveBeenCalledWith("event", "begin_checkout", expect.objectContaining({ value: 2.99, currency: "EUR" }));
+  expect(analyticsWindow.gtag).toHaveBeenCalledWith("event", "begin_checkout", expect.objectContaining({ value: 3.99, currency: "EUR" }));
   analyticsWindow[disableKey] = true;
   trackPlanSelected("RIJVIA_1_WEEK");
   expect(analyticsWindow.gtag).toHaveBeenCalledTimes(3);
@@ -65,7 +65,7 @@ test("tracks each confirmed purchase only once after consent", () => {
 test("analytics errors never interrupt checkout", () => {
   analyticsWindow[disableKey] = false;
   analyticsWindow.gtag = jest.fn(() => { throw new Error("offline"); });
-  expect(() => trackCheckoutStarted("RIJVIA_3_DAYS")).not.toThrow();
+  expect(() => trackCheckoutStarted("RIJVIA_1_WEEK")).not.toThrow();
   expect(trackConfirmedPurchase("a3e40ff2-5a0b-4b44-bb67-ff918f26f120", "RIJVIA_1_WEEK", 699, "EUR")).toBe(false);
 });
 

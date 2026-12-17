@@ -122,7 +122,7 @@ export function PlanSelection() {
 
                 <bdi
                   dir="ltr"
-                  className="mt-5 block text-4xl font-black text-primary"
+                  className="mt-5 block text-4xl font-semibold text-primary"
                 >
                   {formatPlanPrice(plan, language)}
                 </bdi>

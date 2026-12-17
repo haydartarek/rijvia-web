@@ -43,6 +43,11 @@ export type SignLessonRule = {
   anchors: Record<InlineLinkLanguage, string>;
 };
 
+function mandatoryDirectionRules(signCodes: string[], family: string, section: number): Record<string, SignLessonRule> {
+  const anchors = { nl: family, fr: family, en: family, ar: family };
+  return Object.fromEntries(signCodes.map((code) => [code, { lesson: "les-24", section, anchors }]));
+}
+
 export const signLessonRules: Readonly<Record<string, SignLessonRule>> = {
   B17: {
     lesson: "les-21",
@@ -79,6 +84,9 @@ export const signLessonRules: Readonly<Record<string, SignLessonRule>> = {
     section: 5,
     anchors: { nl: "niet stoppen", fr: "vous arrêter", en: "may not stop", ar: "لا يجوز التوقف" },
   },
+  // D1 and D3 have one sign page per arrow variant; lesson 24 explains the family.
+  ...mandatoryDirectionRules(["D1a", "D1b-links", "D1b-rechts", "D1c", "D1d", "D1e", "D1f"], "D1", 1),
+  ...mandatoryDirectionRules(["D3a", "D3b"], "D3", 3),
   F19: {
     lesson: "les-24",
     section: 5,
@@ -100,11 +108,3 @@ export const signLessonRules: Readonly<Record<string, SignLessonRule>> = {
     anchors: { nl: "fietszone", fr: "zone cyclable", en: "cycle zone", ar: "منطقة الدراجات" },
   },
 };
-
-export function hasLessonSignRules(lessonCode: string): boolean {
-  return lessonSignRules.some((rule) => rule.lesson === lessonCode);
-}
-
-export function hasSignLessonRules(signCode: string): boolean {
-  return Object.hasOwn(signLessonRules, signCode);
-}

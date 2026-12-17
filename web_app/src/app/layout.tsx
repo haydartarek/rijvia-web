@@ -114,9 +114,15 @@ export async function generateMetadata(): Promise<Metadata> {
       statusBarStyle: "default",
       title: "Rijvia",
     },
-    verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
-      ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
-      : undefined,
+    verification: {
+      ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+        ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+        : {}),
+      other: {
+        "business-profile-verification":
+          "ucYCI0F2YFi6lEcZYM-g1Hdky0CTMe_qAufay46wKGQ",
+      },
+    },
   };
 }
 
@@ -178,7 +184,7 @@ export default async function RootLayout({
                     {children}
                     <ConditionalFooter />
                     <CookieConsentManager />
-                    <Toaster position="bottom-right" richColors />
+                    <Toaster position="bottom-right" />
                   </NotificationProvider>
                 </AuthProvider>
               </ThemeProvider>

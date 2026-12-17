@@ -322,7 +322,7 @@ function EditorialAuthoringForm({ topic, language, strategy, t, onChanged }: Pro
     <section className="min-w-0 space-y-4 rounded-2xl border border-primary/20 bg-primary/[0.035] p-4 sm:p-5" data-testid="editorial-authoring">
       <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h3 className="flex items-center gap-2 font-black">
+          <h3 className="flex items-center gap-2 font-semibold">
             <BookOpenCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             {t("admin.marketing.editorial_authoring_title")}
           </h3>

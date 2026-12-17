@@ -5,8 +5,8 @@ jest.mock("@/lib/server/public-catalog", () => ({ getPublicLesson: jest.fn() }))
 jest.mock("@/lib/server/request-locale", () => ({ getRequestLocale: jest.fn() }));
 const fetchLesson = getPublicLesson as jest.Mock;
 const requestLocale = getRequestLocale as jest.Mock;
-const seoTitle = "مسافة التوقف ومسافة الفرملة | زمن رد الفعل في السياقة | Rijvia";
-const seoDescription = "ما الفرق بين مسافة التوقف ومسافة الفرملة؟ تعرّف على زمن رد الفعل ومسافة رد الفعل ومسافة الأمان، وكيف ترتبط هذه المفاهيم بقواعد السياقة النظرية في بلجيكا.";
+const seoTitle = "مسافة التوقف ومسافة الفرملة: الفرق بينهما | Rijvia";
+const seoDescription = "مسافة التوقف = مسافة رد الفعل + مسافة الفرملة. تعرّف على زمن رد الفعل ومسافة الأمان وكيف ترتبط هذه المسافات ببعضها في امتحان السياقة النظري في بلجيكا.";
 const lesson = { lessonCode: "les-14", titleAr: "زمن رد الفعل ومسافة الفرملة", descriptionAr: "الوصف العربي الأصلي", titleNl: "Reactietijd en remweg", descriptionNl: "Originele beschrijving", titleEn: "Reaction time", descriptionEn: "Original description", titleFr: "Temps de reaction", descriptionFr: "Description originale" };
 describe("Arabic lesson 14 CTR pilot", () => {
   beforeEach(() => { jest.resetAllMocks(); fetchLesson.mockResolvedValue(lesson); requestLocale.mockResolvedValue("ar"); });

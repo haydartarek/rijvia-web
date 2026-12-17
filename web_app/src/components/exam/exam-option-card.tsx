@@ -13,9 +13,9 @@ export type ExamOptionState =
 const OPTION_LABELS = ["A", "B", "C"] as const;
 
 const IDENTITY_CLASSES = [
-  "border-emerald-200/90 bg-emerald-50/45 hover:border-emerald-400 hover:bg-emerald-50/75",
-  "border-amber-200/90 bg-amber-50/45 hover:border-amber-400 hover:bg-amber-50/75",
-  "border-rose-200/90 bg-rose-50/45 hover:border-rose-400 hover:bg-rose-50/75",
+  "border-emerald-200/90 bg-emerald-50/45 hover:border-emerald-400 hover:bg-emerald-50/75 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:hover:border-emerald-400 dark:hover:bg-emerald-500/20",
+  "border-amber-200/90 bg-amber-50/45 hover:border-amber-400 hover:bg-amber-50/75 dark:border-amber-500/40 dark:bg-amber-500/10 dark:hover:border-amber-400 dark:hover:bg-amber-500/20",
+  "border-rose-200/90 bg-rose-50/45 hover:border-rose-400 hover:bg-rose-50/75 dark:border-rose-500/40 dark:bg-rose-500/10 dark:hover:border-rose-400 dark:hover:bg-rose-500/20",
 ] as const;
 
 const IDENTITY_BADGE_CLASSES = [
@@ -56,24 +56,24 @@ export function ExamOptionCard({
       disabled={disabled}
       onClick={onSelect}
       className={cn(
-        "flex min-h-12 w-full min-w-0 items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-start shadow-sm transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:ring-offset-2 sm:px-4",
+        "flex min-h-12 w-full min-w-0 items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-start shadow-sm transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:ring-offset-2 sm:px-4",
         state === "idle" && IDENTITY_CLASSES[identityIndex],
         state === "selected" &&
-          "border-primary bg-primary/10 shadow-md shadow-primary/10",
+          "border-primary bg-primary/10 shadow-md",
         state === "correct" &&
-          "border-emerald-400 bg-emerald-50 text-emerald-950 shadow-emerald-100/80",
+          "border-emerald-400 bg-emerald-50 text-emerald-950 dark:border-emerald-500 dark:bg-emerald-500/15 dark:text-emerald-100",
         state === "incorrect" &&
-          "border-red-400 bg-red-50 text-red-950 shadow-red-100/80",
+          "border-red-400 bg-red-50 text-red-950 dark:border-red-500 dark:bg-red-500/15 dark:text-red-100",
         state === "neutral" &&
           "border-border/60 bg-background/80 text-foreground opacity-75",
         disabled && !isResultState && state !== "selected" && "cursor-default",
-        !disabled && "hover:-translate-y-0.5 hover:shadow-md",
+        !disabled && "hover:shadow-md",
         className,
       )}
     >
       <span
         className={cn(
-          "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-sm font-black",
+          "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-sm font-semibold",
           (state === "idle" || state === "neutral") &&
             IDENTITY_BADGE_CLASSES[identityIndex],
           state === "selected" &&

@@ -60,8 +60,8 @@ export function createArticleMetadata(
 ): Metadata {
   const canonical = buildLocalizedUrl(articlePath(article.slug), locale, APP_URL);
   const isDutchTheoryExamCtrPilot = locale === 'nl' && article.slug === 'hoeveel-vragen-theorie-examen-rijbewijs-b-belgie';
-  const title = toBrandedMetadataTitle(isDutchTheoryExamCtrPilot ? 'Theorie-examen B België: 50 vragen, 41/50 nodig' : article.title);
-  const description = isDutchTheoryExamCtrPilot ? 'Hoeveel vragen en punten heb je nodig voor het theorie-examen rijbewijs B in België? Ontdek de 50 vragen, de slaaggrens van 41/50 en hoe fouten meetellen.' : toMetadataDescription(
+  const title = toBrandedMetadataTitle(isDutchTheoryExamCtrPilot ? 'Theorie-examen: hoeveel punten moet je halen? 41/50' : article.title);
+  const description = isDutchTheoryExamCtrPilot ? 'Hoeveel moet je scoren op het theorie-examen rijbewijs B? 50 vragen, slaaggrens 41/50. Zo tellen fouten mee en weet je wanneer je geslaagd bent.' : toMetadataDescription(
     normalizeSeoBrand(article.summary),
     normalizeSeoBrand(article.title),
   );

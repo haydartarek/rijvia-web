@@ -58,3 +58,11 @@ it("identifies the sign learning resource using the catalog route and sign code"
     "@type": "DefinedTerm", name: "Voorrang verlenen", termCode: "B1",
   });
 });
+
+it("uses the published CMS description, like the meta description does", async () => {
+  const { container } = render(<>{await LessonStructuredData({
+    lesson: { ...lesson, publishedSeo: { nl: { description: "Gepubliceerde beschrijving." } } },
+  })}</>);
+  const resource = JSON.parse(container.querySelectorAll("script")[1].textContent!);
+  expect(resource.description).toBe("Gepubliceerde beschrijving.");
+});

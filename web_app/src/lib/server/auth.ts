@@ -120,6 +120,21 @@ export function getBackendUrl(): string {
 }
 
 /**
+ * The visitor's address as the reverse proxy saw it, so the backend can rate
+ * limit each visitor instead of treating this server as one big client.
+ * Caddy overwrites any X-Forwarded-For sent by the browser; the backend only
+ * trusts the value when the request comes from a private network address.
+ */
+export function getForwardedClientHeaders(request: {
+  headers: Pick<Headers, "get">;
+}): Record<string, string> {
+  const first = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return first && /^[0-9a-fA-F:.]{3,45}$/.test(first)
+    ? { "X-Forwarded-For": first }
+    : {};
+}
+
+/**
  * Get the public frontend base URL used by server-side auth handlers.
  * Prefer explicit env config because request.url may resolve to container-internal
  * hosts like 0.0.0.0 when running behind Docker.

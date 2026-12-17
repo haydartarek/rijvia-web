@@ -2,7 +2,7 @@
 
 import { useLocalizedRouter } from "@/hooks/use-localized-router";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "@/components/localized-link";
 import Image from "next/image";
 import { useSearchParams, usePathname } from "next/navigation";
@@ -10,6 +10,9 @@ import { apiClient, isServiceUnavailable, logApiError } from "@/lib/api";
 import { API_ENDPOINTS } from "@/lib/constants";
 import { useLanguage } from "@/contexts/language-context";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminPagination from "@/components/admin/AdminPagination";
+import AdminSortableHeader from "@/components/admin/AdminSortableHeader";
+import { parseOptionParam, parsePageParam } from "@/lib/admin-list-params";
 import { convertToPublicImageUrl, FALLBACK_IMAGE } from "@/lib/image-utils";
 import { NATIVE_SELECT_COMPACT_CLASS } from "@/lib/native-select-styles";
 import { SIGN_CATEGORY_LABELS as CATEGORY_LABELS } from "@/lib/admin-sign-labels";
@@ -24,10 +27,6 @@ import {
   AlertTriangle,
   TrafficCone,
   ListChecks,
-  ChevronsLeft,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsRight,
   Pencil,
 } from "lucide-react";
 
@@ -100,6 +99,15 @@ type SortField =
   | "categoryCode";
 type SortDir = "asc" | "desc";
 
+const SORT_FIELDS: readonly SortField[] = [
+  "signCode",
+  "nameEn",
+  "nameAr",
+  "nameNl",
+  "nameFr",
+  "categoryCode",
+];
+
 const NAME_SORT_FIELD: Record<string, SortField> = {
   en: "nameEn",
   ar: "nameAr",
@@ -108,14 +116,6 @@ const NAME_SORT_FIELD: Record<string, SortField> = {
 };
 
 // ─── Helpers ────────────────────────────────────────────
-
-function generatePageNumbers(current: number, total: number): number[] {
-  const pages: number[] = [];
-  for (let i = 0; i < total; i++) {
-    if (i === 0 || i === total - 1 || Math.abs(i - current) <= 2) pages.push(i);
-  }
-  return pages;
-}
 
 function DetailLang({
   label,
@@ -133,7 +133,7 @@ function DetailLang({
       className="rounded-xl border border-border/50 bg-muted/30 p-3"
       dir={dir}
     >
-      <p className="text-xs font-black text-muted-foreground uppercase tracking-wide mb-1">
+      <p className="text-xs font-semibold text-muted-foreground  mb-1">
         {label}
       </p>
       <p className="text-sm font-semibold text-foreground">{name || "—"}</p>
@@ -159,13 +159,16 @@ export default function AdminSignsPage() {
   const [error, setError] = useState<string | null>(null);
   const [categories, setCategories] = useState<CategoryOption[]>([]);
 
-  const [page, setPage] = useState(Number(searchParams.get("page")) || 0);
-  const [size, setSize] = useState(Number(searchParams.get("size")) || 20);
+  // The URL is user-editable; never forward an unvalidated value to the API.
+  const [page, setPage] = useState(parsePageParam(searchParams.get("page")));
+  const [size, setSize] = useState(
+    parseOptionParam(searchParams.get("size"), PAGE_SIZE_OPTIONS, 20),
+  );
   const [sortField, setSortField] = useState<SortField>(
-    (searchParams.get("sortField") as SortField) || "signCode",
+    parseOptionParam(searchParams.get("sortField"), SORT_FIELDS, "signCode"),
   );
   const [sortDir, setSortDir] = useState<SortDir>(
-    (searchParams.get("sortDir") as SortDir) || "asc",
+    parseOptionParam(searchParams.get("sortDir"), ["asc", "desc"] as const, "asc"),
   );
   const [categoryFilter, setCategoryFilter] = useState(
     searchParams.get("categoryCode") || "",
@@ -226,7 +229,12 @@ export default function AdminSignsPage() {
     ],
   );
 
+  const fetchIdRef = useRef(0);
+  const questionsRequestRef = useRef(0);
+
   const fetchSigns = useCallback(async () => {
+    // Only the latest request may update the page; older responses are ignored.
+    const requestId = ++fetchIdRef.current;
     try {
       setLoading(true);
       setError(null);
@@ -241,19 +249,23 @@ export default function AdminSignsPage() {
         API_ENDPOINTS.ADMIN.SIGNS.LIST,
         params,
       );
+      if (requestId !== fetchIdRef.current) return;
       setSigns(res.data.items);
       setTotalItems(res.data.totalItems);
       setTotalPages(res.data.totalPages);
+      setServiceUnavailable(false);
     } catch (err) {
+      if (requestId !== fetchIdRef.current) return;
       logApiError("Failed to fetch admin signs", err);
       if (isServiceUnavailable(err)) setServiceUnavailable(true);
       else setError(t("admin.signs.fetch_error"));
     } finally {
-      setLoading(false);
+      if (requestId === fetchIdRef.current) setLoading(false);
     }
   }, [page, size, sortField, sortDir, categoryFilter, searchQuery, t]);
 
   const loadSignQuestions = async (sign: TrafficSign) => {
+    const requestId = ++questionsRequestRef.current;
     setQuestionsLoadingId(sign.id);
     setQuestionsErrorId(null);
     try {
@@ -263,9 +275,9 @@ export default function AdminSignsPage() {
       setQuestionsBySign((current) => ({ ...current, [sign.id]: response.data.questions }));
     } catch (err) {
       logApiError("Failed to fetch sign questions", err);
-      setQuestionsErrorId(sign.id);
+      if (requestId === questionsRequestRef.current) setQuestionsErrorId(sign.id);
     } finally {
-      setQuestionsLoadingId(null);
+      if (requestId === questionsRequestRef.current) setQuestionsLoadingId(null);
     }
   };
 
@@ -332,17 +344,6 @@ export default function AdminSignsPage() {
     );
   };
 
-  const SortIcon = ({ field }: { field: SortField }) => {
-    const active =
-      sortField === field ||
-      (isNameSortField(field) && isNameSortField(sortField));
-    return active ? (
-      <span className="text-primary ml-1">{sortDir === "asc" ? "↑" : "↓"}</span>
-    ) : (
-      <span className="text-muted-foreground/40 ml-1">↕</span>
-    );
-  };
-
   const startIdx = totalItems > 0 ? page * size + 1 : 0;
   const endIdx = Math.min((page + 1) * size, totalItems);
 
@@ -380,6 +381,18 @@ export default function AdminSignsPage() {
     <div className="space-y-5">
       {serviceUnavailable && <ServiceUnavailableBanner onRetry={fetchSigns} />}
 
+      {error && signs.length > 0 && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+        >
+          <span>{error}</span>
+          <Button type="button" variant="outline" size="sm" onClick={fetchSigns}>
+            {t("admin.signs.retry")}
+          </Button>
+        </div>
+      )}
+
       <AdminPageHeader
         icon={<TrafficCone className="h-6 w-6" />}
         title={t("admin.signs.title")}
@@ -392,7 +405,7 @@ export default function AdminSignsPage() {
           },
         ]}
         actions={
-          <Button asChild className="gap-2 shadow-md shadow-primary/20">
+          <Button asChild className="gap-2 shadow-md">
             <Link href="/admin/signs/questions">
               <ListChecks className="h-4 w-4" />
               {t("admin.signs.questions_view_all")}
@@ -404,21 +417,23 @@ export default function AdminSignsPage() {
       {/* Filters */}
       <div className="flex flex-wrap gap-3 items-center">
         <div className="relative flex-1 min-w-[200px] max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
           <input
             id="admin-signs-search"
             name="signsSearch"
             type="text"
             autoComplete="off"
+            aria-label={t("admin.signs.search_placeholder")}
             placeholder={t("admin.signs.search_placeholder")}
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 rounded-xl border border-border/50 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+            className="w-full ps-9 pe-3 py-2 rounded-xl border border-border/50 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 transition"
           />
         </div>
         <select
           id="admin-signs-category-filter"
           name="categoryFilter"
+          aria-label={t("admin.signs.col_category")}
           value={categoryFilter}
           onChange={(e) => handleCategoryChange(e.target.value)}
           className={NATIVE_SELECT_COMPACT_CLASS}
@@ -433,6 +448,7 @@ export default function AdminSignsPage() {
         <select
           id="admin-signs-page-size"
           name="pageSize"
+          aria-label={t("admin.signs.per_page")}
           value={size}
           onChange={(e) => handleSizeChange(Number(e.target.value))}
           className={NATIVE_SELECT_COMPACT_CLASS}
@@ -464,33 +480,28 @@ export default function AdminSignsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-muted/50 border-b border-border/40">
-              <tr className="text-xs uppercase tracking-wide text-muted-foreground">
+              <tr className="text-xs  text-muted-foreground">
                 <th className="px-4 py-3 text-start font-semibold w-16">
                   {t("admin.signs.col_image")}
                 </th>
-                <th
-                  className="px-4 py-3 text-start font-semibold cursor-pointer select-none"
-                  onClick={() => handleSort("signCode")}
-                >
-                  {t("admin.signs.col_code")}
-                  <SortIcon field="signCode" />
-                </th>
-                <th
-                  className="px-4 py-3 text-start font-semibold cursor-pointer select-none"
-                  onClick={() =>
-                    handleSort(NAME_SORT_FIELD[language] || "nameEn")
-                  }
-                >
-                  {t("admin.signs.col_name")}
-                  <SortIcon field={NAME_SORT_FIELD[language] || "nameEn"} />
-                </th>
-                <th
-                  className="px-4 py-3 text-start font-semibold cursor-pointer select-none"
-                  onClick={() => handleSort("categoryCode")}
-                >
-                  {t("admin.signs.col_category")}
-                  <SortIcon field="categoryCode" />
-                </th>
+                <AdminSortableHeader
+                  label={t("admin.signs.col_code")}
+                  active={sortField === "signCode"}
+                  direction={sortDir}
+                  onSort={() => handleSort("signCode")}
+                />
+                <AdminSortableHeader
+                  label={t("admin.signs.col_name")}
+                  active={isNameSortField(sortField)}
+                  direction={sortDir}
+                  onSort={() => handleSort(NAME_SORT_FIELD[language] || "nameEn")}
+                />
+                <AdminSortableHeader
+                  label={t("admin.signs.col_category")}
+                  active={sortField === "categoryCode"}
+                  direction={sortDir}
+                  onSort={() => handleSort("categoryCode")}
+                />
                 <th className="px-4 py-3 text-end font-semibold">
                   {t("admin.signs.col_actions")}
                 </th>
@@ -501,7 +512,7 @@ export default function AdminSignsPage() {
                 <tr>
                   <td colSpan={5} className="px-4 py-16 text-center">
                     <div className="space-y-2">
-                      <div className="text-4xl">🚦</div>
+                      <TrafficCone className="mx-auto h-10 w-10 text-muted-foreground" aria-hidden="true" />
                       <p className="text-muted-foreground">
                         {t("admin.signs.no_results")}
                       </p>
@@ -561,13 +572,15 @@ export default function AdminSignsPage() {
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-1">
                           <button
+                            type="button"
                             onClick={() => {
                               const opening = expandedId !== sign.id;
                               setExpandedId(opening ? sign.id : null);
                               if (opening) void loadSignQuestions(sign);
                             }}
+                            aria-expanded={expandedId === sign.id}
                             aria-label={t("admin.signs.view")}
-                            className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all"
+                            className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition"
                           >
                             {expandedId === sign.id ? (
                               <ChevronUp className="w-4 h-4" />
@@ -620,7 +633,7 @@ export default function AdminSignsPage() {
                               <div className="overflow-x-auto rounded-xl border border-border/50 bg-card">
                                 <table className="w-full text-sm">
                                   <thead className="border-b border-border/40 bg-muted/50">
-                                    <tr className="text-xs uppercase tracking-wide text-muted-foreground">
+                                    <tr className="text-xs  text-muted-foreground">
                                       <th scope="col" className="px-4 py-3 text-start font-semibold">{t("admin.quizzes.col_question")}</th>
                                       <th scope="col" className="px-4 py-3 text-start font-semibold">{t("admin.quizzes.col_difficulty")}</th>
                                       <th scope="col" className="px-4 py-3 text-end font-semibold">{t("admin.quizzes.col_actions")}</th>
@@ -649,7 +662,7 @@ export default function AdminSignsPage() {
                                                 href={`/admin/signs/${encodeURIComponent(sign.signCode)}/questions/${encodeURIComponent(question.questionRef)}/edit?returnTo=${encodeURIComponent(returnTo)}`}
                                                 aria-label={t("admin.signs.edit_question")}
                                                 title={t("admin.signs.edit_question")}
-                                                className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground transition-all hover:bg-primary/10 hover:text-primary"
+                                                className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-primary/10 hover:text-primary"
                                               >
                                                 <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                                               </Link>
@@ -687,13 +700,13 @@ export default function AdminSignsPage() {
                             {sign.createdAt && (
                               <span>
                                 {t("admin.signs.meta_created")}:{" "}
-                                {new Date(sign.createdAt).toLocaleDateString()}
+                                {new Date(sign.createdAt).toLocaleDateString(language)}
                               </span>
                             )}
                             {sign.updatedAt && (
                               <span>
                                 {t("admin.signs.meta_updated")}:{" "}
-                                {new Date(sign.updatedAt).toLocaleDateString()}
+                                {new Date(sign.updatedAt).toLocaleDateString(language)}
                               </span>
                             )}
                           </div>
@@ -707,66 +720,14 @@ export default function AdminSignsPage() {
           </table>
         </div>
 
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between px-4 py-3 border-t border-border/40 bg-muted/30">
-            <p className="text-xs text-muted-foreground font-medium">
-              {t("admin.signs.page_info")
-                .replace("{current}", String(page + 1))
-                .replace("{total}", String(totalPages))}
-            </p>
-            <div className="flex items-center gap-1">
-              <button
-                onClick={() => handlePageChange(0)}
-                disabled={page <= 0}
-                className="w-7 h-7 rounded-lg border border-border/50 flex items-center justify-center text-muted-foreground hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-              >
-                <ChevronsLeft className="w-3.5 h-3.5" />
-              </button>
-              <button
-                onClick={() => handlePageChange(page - 1)}
-                disabled={page <= 0}
-                className="w-7 h-7 rounded-lg border border-border/50 flex items-center justify-center text-muted-foreground hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-              </button>
-              {generatePageNumbers(page, totalPages).map((p, idx, arr) => (
-                <span key={`${p}-${idx}`} className="flex items-center">
-                  {idx > 0 && arr[idx - 1] !== p - 1 && (
-                    <span className="px-1 text-muted-foreground text-xs">
-                      …
-                    </span>
-                  )}
-                  <button
-                    onClick={() => handlePageChange(p)}
-                    className={cn(
-                      "w-7 h-7 rounded-lg text-xs font-semibold transition-all",
-                      p === page
-                        ? "bg-primary text-primary-foreground shadow-sm"
-                        : "border border-border/50 text-foreground hover:bg-muted",
-                    )}
-                  >
-                    {p + 1}
-                  </button>
-                </span>
-              ))}
-              <button
-                onClick={() => handlePageChange(page + 1)}
-                disabled={page >= totalPages - 1}
-                className="w-7 h-7 rounded-lg border border-border/50 flex items-center justify-center text-muted-foreground hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-              >
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-              <button
-                onClick={() => handlePageChange(totalPages - 1)}
-                disabled={page >= totalPages - 1}
-                className="w-7 h-7 rounded-lg border border-border/50 flex items-center justify-center text-muted-foreground hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-              >
-                <ChevronsRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        )}
+        <AdminPagination
+          page={page}
+          totalPages={totalPages}
+          onPageChange={handlePageChange}
+          info={t("admin.signs.page_info")
+            .replace("{current}", String(page + 1))
+            .replace("{total}", String(totalPages))}
+        />
       </div>
     </div>
   );

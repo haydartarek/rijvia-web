@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { useScrollToTopOnSectionChange } from "@/hooks/use-scroll-to-top";
 import { useAuth } from "@/contexts/auth-context";
 import { useLanguage } from "@/contexts/language-context";
 
@@ -139,7 +140,7 @@ export function TheoryTimeoutWidget({
             <TimerOff className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <h2 className="font-black text-foreground">
+            <h2 className="font-semibold text-foreground">
               {t("dashboard.theory_timeouts_title")}
             </h2>
             <p className="mt-1 text-sm leading-6 text-muted-foreground">
@@ -147,7 +148,7 @@ export function TheoryTimeoutWidget({
             </p>
           </div>
         </div>
-        <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-black text-amber-800">
+        <span className="shrink-0 rounded-md border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
           {analysis.totalTimeouts} {t("dashboard.theory_timeouts_count")}
         </span>
       </div>
@@ -511,7 +512,7 @@ function DashboardHome() {
       icon: Target,
     },
     {
-      label: t("student_intelligence.exam.total"),
+      label: t("dashboard.exams_completed"),
       value: progressData.totalExamsTaken,
       icon: Trophy,
     },
@@ -551,7 +552,7 @@ function DashboardHome() {
 
         <div className="min-w-0 space-y-4">
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-2">
-            <span className="text-4xl font-black tracking-tight text-primary sm:text-5xl">
+            <span className="text-4xl font-semibold tracking-tight text-primary sm:text-5xl">
               {readinessLabel}
             </span>
 
@@ -564,7 +565,7 @@ function DashboardHome() {
                 {t("student_intelligence.pass_probability")}
               </span>
 
-              <strong className="text-xl font-black tracking-tight text-secondary">
+              <strong className="text-xl font-semibold tracking-tight text-secondary">
                 {passProbabilityLabel}
               </strong>
             </span>
@@ -692,7 +693,7 @@ function DashboardHome() {
               </span>
 
               <div className="min-w-0">
-                <p className="break-words text-base font-black text-foreground">
+                <p className="break-words text-base font-semibold text-foreground">
                   {focusName}
                 </p>
 
@@ -767,7 +768,7 @@ function DashboardSectionNav({
             asChild
             size="sm"
             variant={activeSection === item.section ? "default" : "outline"}
-            className="rounded-full"
+            className="h-11 rounded-md"
           >
             <Link href={item.href}>{item.label}</Link>
           </Button>
@@ -792,6 +793,8 @@ function DashboardSectionContent() {
       : requestedSection === "exam-results" || requestedSection === "profile"
         ? requestedSection
         : "overview";
+
+  useScrollToTopOnSectionChange(activeSection, searchParams.toString());
 
   return (
     <div className="space-y-6">

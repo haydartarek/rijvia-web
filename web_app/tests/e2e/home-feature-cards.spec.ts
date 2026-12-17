@@ -106,6 +106,11 @@ test.describe("Homepage learning feature cards", () => {
         const links = page.getByTestId("home-feature-link");
         const ctas = page.getByTestId("home-feature-cta");
 
+        // Wait for the rendered main content, then require global DOM uniqueness.
+        await expect(
+          page.getByRole("main").getByTestId("home-features-grid"),
+        ).toBeVisible();
+        await expect(grid).toHaveCount(1);
         await expect(grid).toBeVisible();
         const heading = page.getByTestId("home-features-heading");
         const headingWidth = await heading.evaluate((element) => ({

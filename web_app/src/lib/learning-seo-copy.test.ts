@@ -92,7 +92,18 @@ describe("learning SEO copy", () => {
 
     expect(copy.name).toBe(longName);
     expect(copy.title.length).toBeLessThan(longName.length);
-    expect(copy.title).toMatch(/…\s\|\s.+\s\|\sRijvia$/);
+    // A cut title no longer says which sign it is, so it carries the code.
+    expect(copy.title).toMatch(new RegExp(`… \\(${sign.signCode}\\) \\| .+ \\| Rijvia$`));
+  });
+
+  it("puts the code in the title only when another sign has the same name", () => {
+    const left = { ...sign, signCode: "D1e", nameEn: "Mandatory left turn" } as TrafficSign;
+    const twin = { ...left, signCode: "D1b-links" } as TrafficSign;
+    const other = { ...left, signCode: "D10", nameEn: "Shared path" } as TrafficSign;
+
+    expect(getLocalizedTrafficSignSeo(left, "en", [left, twin, other]).title).toMatch(/^Mandatory left turn \(D1e\) \|/);
+    expect(getLocalizedTrafficSignSeo(other, "en", [left, twin, other]).title).toMatch(/^Shared path \|/);
+    expect(getLocalizedTrafficSignSeo(left, "en", [left, other]).title).toMatch(/^Mandatory left turn \|/);
   });
 
   it("uses canonical localized sign fields without changing their meaning", () => {
@@ -138,7 +149,7 @@ describe("learning SEO copy", () => {
       "Priority at the next junction - left oblique side-road variant",
     );
     expect(variantCopy.title).toBe(
-      "Priority at the next junction - left oblique side-road… | Priority Signs | Rijvia",
+      "Priority at the next junction - left oblique side-road… (B15a) | Priority Signs | Rijvia",
     );
   });
 
@@ -153,10 +164,10 @@ describe("learning SEO copy", () => {
 
 describe("lesson search intent summaries", () => {
   it.each([
-    ["les-5", "nl", "rijstrook"],
-    ["les-9", "fr", "autoroute"],
-    ["les-6", "en", "Traffic Rules"],
-    ["les-12", "nl", "MTM"],
+    ["les-5", "nl", "Fietspad"],
+    ["les-5", "fr", "Piste cyclable"],
+    ["les-5", "en", "Cycle Paths"],
+    ["les-5", "ar", "مسار الدراجات"],
     ["les-17", "ar", "منع التجاوز"],
   ] as const)("uses the selected summary for %s in %s without replacing the catalog name", (lessonCode, locale, query) => {
     const copy = getLocalizedLessonSeo({ ...lesson, lessonCode }, locale);
@@ -192,11 +203,28 @@ describe("lesson search intent summaries", () => {
     expect(getLessonSearchCopy(lessonCode, locale)?.paragraphs.length).toBeGreaterThan(0);
   });
 
+  it("drops the generic context label when the title would not fit a search result", () => {
+    const long = { ...lesson, titleEn: "Built-up areas, traffic zones, residential areas, play streets and cycle zones" };
+    expect(getLocalizedLessonSeo(long, "en").title).toBe(`${long.titleEn} | Rijvia`);
+    const short = { ...lesson, titleEn: "Give way" };
+    expect(getLocalizedLessonSeo(short, "en").title).toBe("Give way | Belgian Driving Theory | Rijvia");
+  });
+
+  it("has no summary for lessons whose old copy described a different topic", () => {
+    // The earlier les-6, les-9 and les-12 summaries covered other lessons (lights, vehicles and mass, motorway).
+    // They are removed, so these lessons fall back to their own published CMS text or the generic copy.
+    for (const code of ["les-6", "les-9", "les-12"]) {
+      for (const locale of ["nl", "fr", "en", "ar"]) {
+        expect(getLessonSearchCopy(code, locale)).toBeUndefined();
+      }
+    }
+  });
+
   it("keeps the existing catalog metadata for other lesson and locale combinations", () => {
-    expect(getLessonSearchCopy("les-5", "ar")).toBeUndefined();
+    expect(getLessonSearchCopy("les-9", "ar")).toBeUndefined();
     expect(getLessonSearchCopy("missing-lesson", "nl")).toBeUndefined();
     const copy = getLocalizedLessonSeo(
-      { ...lesson, lessonCode: "les-5" },
+      { ...lesson, lessonCode: "les-9" },
       "ar",
     );
 

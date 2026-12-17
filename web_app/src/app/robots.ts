@@ -48,8 +48,9 @@ export default function robots(): MetadataRoute.Robots {
       },
       {
         userAgent: [
+          // Training crawlers stay blocked. ChatGPT-User is not listed: it only fetches a page
+          // when a person asks ChatGPT about it, so blocking it only hides Rijvia from answers.
           "GPTBot",
-          "ChatGPT-User",
           "CCBot",
           "anthropic-ai",
           "ClaudeBot",

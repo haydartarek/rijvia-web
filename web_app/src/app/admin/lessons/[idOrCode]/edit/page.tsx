@@ -20,8 +20,11 @@ import { useLanguage } from "@/contexts/language-context";
 import {
   getAdminLesson,
   getAdminLessonVersions,
+  discardAdminLessonDraft,
   getOrCreateAdminLessonDraft,
   publishAdminLesson,
+  reconcileAdminLesson,
+  restoreAdminLessonVersion,
   type AdminLessonDetail,
   type AdminLessonDocumentLanguageMap,
 } from "@/lib/admin-lessons";
@@ -212,6 +215,10 @@ export default function AdminLessonEditorPage() {
     setPublishSuccess,
   ] = useState(false);
 
+  const [adopting, setAdopting] = useState(false);
+  const [versionActionError, setVersionActionError] = useState<string | null>(null);
+  const [versionActionNotice, setVersionActionNotice] = useState<string | null>(null);
+
   const loadLesson =
     useCallback(async () => {
       if (!idOrCode) {
@@ -327,6 +334,109 @@ export default function AdminLessonEditorPage() {
         );
       } finally {
         setStartingDraft(false);
+      }
+    };
+
+  const adoptCurrentContent =
+    async () => {
+      if (adopting) {
+        return;
+      }
+
+      try {
+        setAdopting(true);
+        setVersionActionError(null);
+        setVersionActionNotice(null);
+        await reconcileAdminLesson(idOrCode);
+        setVersionActionNotice(
+          t("admin.lessons.reconcile.success"),
+        );
+        await loadLesson();
+      } catch (err) {
+        logApiError(
+          "Failed to adopt current Admin lesson content",
+          err,
+        );
+        setVersionActionError(
+          t("admin.lessons.reconcile.error"),
+        );
+      } finally {
+        setAdopting(false);
+      }
+    };
+
+  const discardDraft =
+    async () => {
+      if (!lesson?.draft || adopting) {
+        return;
+      }
+
+      if (
+        !window.confirm(
+          t("admin.lessons.draft.discard_confirm"),
+        )
+      ) {
+        return;
+      }
+
+      try {
+        setAdopting(true);
+        setVersionActionError(null);
+        setVersionActionNotice(null);
+        await discardAdminLessonDraft(
+          idOrCode,
+          lesson.draft.revision,
+        );
+        setHasUnsavedChanges(false);
+        setDraftConflict(false);
+        setVersionActionNotice(
+          t("admin.lessons.draft.discard_success"),
+        );
+        await loadLesson();
+      } catch (err) {
+        logApiError(
+          "Failed to discard Admin lesson draft",
+          err,
+        );
+        setVersionActionError(
+          t("admin.lessons.draft.discard_error"),
+        );
+      } finally {
+        setAdopting(false);
+      }
+    };
+
+  const restoreVersion =
+    async (versionNumber: number) => {
+      if (adopting || lesson?.draft) {
+        return;
+      }
+
+      try {
+        setAdopting(true);
+        setVersionActionError(null);
+        setVersionActionNotice(null);
+        const draft =
+          await restoreAdminLessonVersion(
+            idOrCode,
+            versionNumber,
+          );
+        setLesson((current) =>
+          current ? { ...current, draft } : current,
+        );
+        setVersionActionNotice(
+          t("admin.lessons.history.restore_success"),
+        );
+      } catch (err) {
+        logApiError(
+          "Failed to restore Admin lesson version",
+          err,
+        );
+        setVersionActionError(
+          t("admin.lessons.history.restore_error"),
+        );
+      } finally {
+        setAdopting(false);
       }
     };
 
@@ -729,7 +839,7 @@ export default function AdminLessonEditorPage() {
                         <div className="flex min-w-0 items-start gap-3">
                           <span
                             dir="ltr"
-                            className="flex h-8 min-w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 px-2 text-xs font-black text-primary"
+                            className="flex h-8 min-w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 px-2 text-xs font-semibold text-primary"
                           >
                             {
                               page.pageNumber
@@ -739,7 +849,7 @@ export default function AdminLessonEditorPage() {
                           <div className="min-w-0">
                             <h2
                               dir="auto"
-                              className="font-black leading-6 text-foreground"
+                              className="font-semibold leading-6 text-foreground"
                             >
                               {title}
                             </h2>
@@ -864,6 +974,15 @@ export default function AdminLessonEditorPage() {
             versions={
               lesson.versions
             }
+            onRestore={
+              lesson.draft
+                ? undefined
+                : (versionNumber) =>
+                    void restoreVersion(
+                      versionNumber,
+                    )
+            }
+            restoring={adopting}
           />
 
           <AdminSectionCard
@@ -885,6 +1004,29 @@ export default function AdminLessonEditorPage() {
                 >
                   R{lesson.draft.revision}
                 </Badge>
+
+                {versionActionNotice ? (
+                  <p role="status" className="text-sm font-semibold text-foreground">
+                    {versionActionNotice}
+                  </p>
+                ) : null}
+
+                {versionActionError ? (
+                  <p role="alert" className="text-sm font-semibold text-destructive">
+                    {versionActionError}
+                  </p>
+                ) : null}
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                  disabled={adopting || publishing}
+                  onClick={() => void discardDraft()}
+                >
+                  {t("admin.lessons.draft.discard")}
+                </Button>
 
                 {hasUnsavedChanges ? (
                   <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">
@@ -924,6 +1066,51 @@ export default function AdminLessonEditorPage() {
                     "admin.lessons.editor.read_only_notice",
                   )}
                 </p>
+
+                {versionActionNotice ? (
+                  <p
+                    role="status"
+                    className="text-sm font-semibold text-foreground"
+                  >
+                    {versionActionNotice}
+                  </p>
+                ) : null}
+
+                {versionActionError ? (
+                  <p
+                    role="alert"
+                    className="text-sm font-semibold text-destructive"
+                  >
+                    {versionActionError}
+                  </p>
+                ) : null}
+
+                {lesson.versionConsistent === false ? (
+                  <div className="space-y-3 rounded-xl border border-amber-500/40 bg-amber-500/5 p-4">
+                    <p className="text-sm leading-6 text-foreground">
+                      {t(
+                        "admin.lessons.reconcile.notice",
+                      )}
+                    </p>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full"
+                      disabled={adopting}
+                      onClick={() =>
+                        void adoptCurrentContent()
+                      }
+                    >
+                      {adopting ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : null}
+                      {t(
+                        "admin.lessons.reconcile.action",
+                      )}
+                    </Button>
+                  </div>
+                ) : null}
 
                 {draftActionError ? (
                   <p

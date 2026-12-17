@@ -118,7 +118,7 @@ function NavLink({
       prefetch={false}
       aria-label={label}
       className={cn(
-        "relative shrink-0 whitespace-nowrap rounded-lg px-2.5 py-2.5 text-sm font-semibold transition-colors duration-300 after:pointer-events-none after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:origin-center after:rounded-full after:bg-gradient-to-r after:from-primary after:to-secondary after:content-[''] after:transition-[transform,opacity] after:duration-[320ms] after:ease-in-out motion-reduce:after:transition-none sm:px-3 xl:px-2 xl:text-sm min-[1800px]:px-3",
+        "relative shrink-0 whitespace-nowrap rounded-lg px-2.5 py-2.5 text-sm font-semibold transition-colors duration-300 after:pointer-events-none after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:origin-center after:rounded-md after:bg-primary after:content-[''] after:transition-[transform,opacity] after:duration-[320ms] after:ease-in-out motion-reduce:after:transition-none sm:px-3 xl:px-2 xl:text-sm min-[1800px]:px-3",
         isActive
           ? "bg-primary/10 text-foreground after:scale-x-100 after:opacity-100"
           : "text-muted-foreground hover:bg-background/85 hover:text-foreground after:scale-x-0 after:opacity-0",
@@ -246,7 +246,7 @@ export function Navbar() {
   return (
     <nav
       data-testid="site-navbar"
-      className="sticky top-0 z-50 h-[75px] bg-background/85 px-2 py-2 backdrop-blur-xl supports-[backdrop-filter]:bg-background/65"
+      className="sticky top-0 z-50 h-[75px] bg-background px-2 py-2"
     >
       <div className="mx-auto flex h-[58px] w-full max-w-[1560px] items-center justify-between gap-2 rounded-2xl border border-border/60 bg-card/95 px-3 shadow-sm sm:px-4 xl:gap-1 xl:px-2 min-[1536px]:gap-3 min-[1536px]:px-5">
         <Link
@@ -343,7 +343,7 @@ export function Navbar() {
                     onChange={(e) => handleQueryChange(e.target.value)}
                     onKeyDown={handleSearchKeyDown}
                     className={cn(
-                      "h-11 w-full rounded-xl border border-border/60 bg-background py-2 text-sm shadow-lg transition-all duration-200 focus:border-primary/30 focus:outline-none focus:ring-4 focus:ring-primary/12",
+                      "h-11 w-full rounded-xl border border-border/60 bg-background py-2 text-sm shadow-lg transition duration-200 focus:border-primary/30 focus:outline-none focus:ring-4 focus:ring-primary/12",
                       isRTL ? "pl-11 pr-10" : "pl-10 pr-11",
                     )}
                   />
@@ -353,8 +353,8 @@ export function Navbar() {
                       onClick={handleClear}
                       aria-label={t("nav.clear_search")}
                       className={cn(
-                        "absolute top-1/2 z-10 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground",
-                        isRTL ? "left-4" : "right-4",
+                        "absolute top-1/2 z-10 -translate-y-1/2 flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground",
+                        isRTL ? "left-2" : "right-2",
                       )}
                     >
                       <X className="h-4 w-4" />
@@ -390,13 +390,13 @@ export function Navbar() {
                 <button
                   type="button"
                   aria-label={t("nav.account_menu")}
-                  className="relative h-11 w-11 rounded-full border border-border/70 bg-card p-0 shadow-sm transition-all duration-200 hover:border-primary/20 hover:bg-muted/50 focus:outline-none focus:ring-4 focus:ring-primary/12"
+                  className="relative h-11 w-11 rounded-full border border-border/70 bg-card p-0 shadow-sm transition duration-200 hover:border-primary/20 hover:bg-muted/50 focus:outline-none focus:ring-4 focus:ring-primary/12"
                 >
                   <span
                     className={cn(
-                      "flex h-full w-full items-center justify-center rounded-full text-[15px] font-black uppercase text-primary-foreground shadow-sm ring-1",
+                      "flex h-full w-full items-center justify-center rounded-full text-[15px] font-semibold uppercase text-primary-foreground shadow-sm ring-1",
                       isStaff
-                        ? "bg-gradient-to-br from-primary to-primary/80 ring-primary/25"
+                        ? "bg-primary ring-primary/25"
                         : "bg-secondary ring-secondary/20",
                     )}
                   >
@@ -407,24 +407,24 @@ export function Navbar() {
 
               <DropdownMenuContent
                 data-testid="account-menu-content"
-                align={isRTL ? "start" : "end"}
+                align="end"
                 collisionPadding={8}
                 className="w-72 max-w-[calc(100vw-1rem)]"
               >
-                <div className="mb-2 rounded-[1.25rem] border border-border/60 bg-muted/35 px-3.5 py-3.5">
+                <div className="mb-2 rounded-2xl border border-border/60 bg-muted/35 px-3.5 py-3.5">
                   <div className="flex items-center gap-3">
                     <span
                       className={cn(
-                        "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-black uppercase text-primary-foreground shadow-sm ring-1",
+                        "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold uppercase text-primary-foreground shadow-sm ring-1",
                         isStaff
-                          ? "bg-gradient-to-br from-primary to-primary/80 ring-primary/25"
+                          ? "bg-primary ring-primary/25"
                           : "bg-secondary ring-secondary/20",
                       )}
                     >
                       {userInitial}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-black text-foreground">
+                      <p className="truncate text-sm font-semibold text-foreground">
                         {displayName}
                       </p>
                       {user.email ? (
@@ -437,7 +437,7 @@ export function Navbar() {
                         </p>
                       ) : null}
                       {isStaff ? (
-                        <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">
+                        <p className="mt-1 text-[10px] font-semibold text-primary">
                           {roleLabel}
                         </p>
                       ) : null}
@@ -525,7 +525,7 @@ export function Navbar() {
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  aria-label={t("nav.language_menu")}
+                  aria-label={`${currentLanguage?.flag ?? ""} ${t("nav.language_menu")}`.trim()}
                   className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-border/60 bg-card px-2.5 text-sm font-semibold shadow-sm transition-colors hover:border-primary/20 hover:bg-muted/50 xl:w-11 xl:justify-center xl:px-0 min-[1536px]:w-auto min-[1536px]:gap-2 min-[1536px]:px-3"
                 >
                   <span className="text-xs font-bold text-muted-foreground">
@@ -535,7 +535,7 @@ export function Navbar() {
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent
-                align={isRTL ? "start" : "end"}
+                align="end"
                 className="w-52"
               >
                 {LANGUAGES.map((lang) => (
@@ -578,7 +578,7 @@ export function Navbar() {
               <Button
                 size="sm"
                 asChild
-                className="h-11 rounded-xl px-3 font-semibold shadow-sm shadow-primary/20 xl:w-11 xl:px-0 min-[1536px]:w-auto min-[1536px]:px-5"
+                className="h-11 rounded-xl px-3 font-semibold shadow-sm xl:w-11 xl:px-0 min-[1536px]:w-auto min-[1536px]:px-5"
               >
                 <Link
                   href={ROUTES.REGISTER}
@@ -601,7 +601,7 @@ export function Navbar() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-10 w-10 rounded-xl border-border/60 bg-card p-0 shadow-sm transition-all duration-200 hover:border-primary/20 hover:bg-muted/50"
+                  className="h-11 w-11 rounded-xl border-border/60 bg-card p-0 shadow-sm transition duration-200 hover:border-primary/20 hover:bg-muted/50"
                 >
                   <span className="sr-only">{t("nav.open_menu")}</span>
                   <Menu className="h-5 w-5" />
@@ -611,8 +611,8 @@ export function Navbar() {
               <DialogContent
                 data-testid="mobile-navigation-dialog"
                 showCloseButton={false}
-                overlayClassName="bg-secondary/35 backdrop-blur-sm supports-[backdrop-filter]:bg-secondary/20"
-                className="left-0 top-[75px] h-[calc(100dvh-75px)] max-h-[calc(100dvh-75px)] w-screen max-w-none translate-x-0 translate-y-0 rounded-none border-x-0 border-b border-border/60 bg-background/90 p-0 shadow-2xl backdrop-blur-2xl supports-[backdrop-filter]:bg-background/78"
+                overlayClassName="bg-secondary/35"
+                className="left-0 top-[75px] h-[calc(100dvh-75px)] max-h-[calc(100dvh-75px)] w-screen max-w-none translate-x-0 translate-y-0 rounded-none border-x-0 border-b border-border/60 bg-background/90 p-0 shadow-lg backdrop-blur-2xl supports-[backdrop-filter]:bg-background/78"
               >
                 <DialogTitle className="sr-only">
                   {t("nav.open_menu")}
@@ -622,14 +622,14 @@ export function Navbar() {
                 </DialogDescription>
 
                 <div className="flex h-full flex-col overflow-hidden">
-                  <div className="border-b border-border/60 bg-background/80 px-4 py-4 backdrop-blur-xl">
+                  <div className="border-b border-border/60 bg-background px-4 py-4">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-3">
                         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15">
                           <Menu className="h-5 w-5" />
                         </div>
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-black text-foreground">
+                          <p className="truncate text-sm font-semibold text-foreground">
                             {t("nav.open_menu")}
                           </p>
                           <p className="truncate text-xs font-medium text-muted-foreground">
@@ -649,7 +649,7 @@ export function Navbar() {
                       </DialogClose>
                     </div>
 
-                    <div className="mt-4 flex items-center gap-2 rounded-[1.6rem] border border-border/60 bg-muted/35 p-2">
+                    <div className="mt-4 flex items-center gap-2 rounded-3xl border border-border/60 bg-muted/35 p-2">
                       <button
                         type="button"
                         aria-label={
@@ -679,12 +679,12 @@ export function Navbar() {
                     </div>
 
                     {isAuthenticated && user ? (
-                      <div className="mt-4 flex items-center gap-3 rounded-[1.6rem] border border-border/60 bg-card/85 px-3.5 py-3.5 shadow-sm">
+                      <div className="mt-4 flex items-center gap-3 rounded-3xl border border-border/60 bg-card/85 px-3.5 py-3.5 shadow-sm">
                         <span
                           className={cn(
-                            "flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-base font-black uppercase text-primary-foreground shadow-sm ring-1",
+                            "flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-base font-semibold uppercase text-primary-foreground shadow-sm ring-1",
                             isStaff
-                              ? "bg-gradient-to-br from-primary to-primary/80 ring-primary/25"
+                              ? "bg-primary ring-primary/25"
                               : "bg-secondary ring-secondary/20",
                           )}
                         >
@@ -722,7 +722,7 @@ export function Navbar() {
                               href={item.href}
                               prefetch={false}
                               className={cn(
-                                "flex min-h-12 items-center justify-between whitespace-nowrap rounded-[1.6rem] border px-4 py-4 text-sm font-semibold transition-all duration-200",
+                                "flex min-h-12 items-center justify-between whitespace-nowrap rounded-3xl border px-4 py-4 text-sm font-semibold transition duration-200",
                                 isActive
                                   ? "border-primary/20 bg-primary/[0.07] text-foreground shadow-sm"
                                   : "border-border/60 bg-card/80 text-foreground hover:border-primary/20 hover:bg-muted/40",
@@ -743,7 +743,7 @@ export function Navbar() {
                       })}
                     </div>
 
-                    <div className="mt-4 rounded-[1.8rem] border border-border/60 bg-card/70 p-3 shadow-sm">
+                    <div className="mt-4 rounded-3xl border border-border/60 bg-card/70 p-3 shadow-sm">
                       <div className="grid gap-2">
                         {!isAuthenticated ? (
                           <>
@@ -751,7 +751,7 @@ export function Navbar() {
                               <Link
                                 href={ROUTES.LOGIN}
                                 prefetch={false}
-                                className="flex items-center justify-between rounded-[1.3rem] border border-border/60 bg-background/80 px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary/20 hover:bg-muted/40"
+                                className="flex items-center justify-between rounded-2xl border border-border/60 bg-background/80 px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary/20 hover:bg-muted/40"
                               >
                                 <span>{t("auth.login")}</span>
                                 <span className="h-2.5 w-2.5 rounded-full bg-primary" />
@@ -761,7 +761,7 @@ export function Navbar() {
                               <Link
                                 href={ROUTES.REGISTER}
                                 prefetch={false}
-                                className="flex items-center justify-between rounded-[1.3rem] border border-primary/15 bg-primary/[0.07] px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary/25 hover:bg-primary/[0.11]"
+                                className="flex items-center justify-between rounded-2xl border border-primary/15 bg-primary/[0.07] px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary/25 hover:bg-primary/[0.11]"
                               >
                                 <span>{t("auth.register")}</span>
                                 <span className="h-2.5 w-2.5 rounded-full bg-primary" />
@@ -775,7 +775,7 @@ export function Navbar() {
                                 <Link
                                   href="/admin/dashboard"
                                   prefetch={false}
-                                  className="flex min-h-12 items-center gap-3 whitespace-nowrap rounded-[1.3rem] border border-border/60 bg-background/80 px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary/20 hover:bg-muted/40"
+                                  className="flex min-h-12 items-center gap-3 whitespace-nowrap rounded-2xl border border-border/60 bg-background/80 px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary/20 hover:bg-muted/40"
                                 >
                                   <LayoutDashboard className="h-4 w-4 shrink-0 text-primary" />
                                   <span className="min-w-0 truncate">
@@ -788,7 +788,7 @@ export function Navbar() {
                               <Link
                                 href={ROUTES.PROFILE}
                                 prefetch={false}
-                                className="flex min-h-12 items-center gap-3 whitespace-nowrap rounded-[1.3rem] border border-border/60 bg-background/80 px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary/20 hover:bg-muted/40"
+                                className="flex min-h-12 items-center gap-3 whitespace-nowrap rounded-2xl border border-border/60 bg-background/80 px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary/20 hover:bg-muted/40"
                               >
                                 <Settings className="h-4 w-4 shrink-0 text-muted-foreground" />
                                 <span className="min-w-0 truncate">
@@ -799,7 +799,7 @@ export function Navbar() {
                             <button
                               type="button"
                               onClick={handleLogout}
-                              className="flex min-h-12 items-center gap-3 whitespace-nowrap rounded-[1.3rem] border border-destructive/15 bg-destructive/[0.05] px-4 py-3 text-sm font-semibold text-destructive transition-colors hover:border-destructive/25 hover:bg-destructive/[0.08]"
+                              className="flex min-h-12 items-center gap-3 whitespace-nowrap rounded-2xl border border-destructive/15 bg-destructive/[0.05] px-4 py-3 text-sm font-semibold text-destructive transition-colors hover:border-destructive/25 hover:bg-destructive/[0.08]"
                             >
                               <LogOut className="h-4 w-4 shrink-0" />
                               <span className="min-w-0 truncate">

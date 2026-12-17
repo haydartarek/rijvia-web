@@ -42,7 +42,7 @@ export default function AdminMetricCard({
       <div className="min-w-0 flex-1">
         <p
           className={cn(
-            "break-words text-xs font-semibold uppercase text-muted-foreground",
+            "break-words text-xs font-semibold text-muted-foreground",
             labelClassName,
           )}
         >
@@ -54,7 +54,7 @@ export default function AdminMetricCard({
         ) : (
           <p
             className={cn(
-              "mt-1 max-w-full break-words text-2xl font-black text-foreground",
+              "mt-1 max-w-full break-words text-2xl font-semibold text-foreground",
               valueClassName,
             )}
           >

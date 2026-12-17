@@ -66,7 +66,7 @@ export function FocusedQuestionCard({
         <h2
           data-testid="exam-question-title"
           className={cn(
-            "mx-auto max-w-3xl break-words text-center text-lg font-black leading-8 text-foreground sm:text-xl md:text-[1.35rem] lg:mx-0 lg:text-start",
+            "mx-auto max-w-3xl break-words text-center text-lg font-semibold leading-8 text-foreground sm:text-xl md:text-[1.35rem] lg:mx-0 lg:text-start",
             compactMobile && "max-lg:text-base max-lg:leading-6",
             titleClassName,
           )}

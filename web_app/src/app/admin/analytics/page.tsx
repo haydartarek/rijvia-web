@@ -17,6 +17,8 @@ import {
   GraduationCap,
   TrendingUp,
   X,
+  AlertTriangle,
+  ClipboardList,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SIGN_CATEGORY_LABELS } from "@/lib/admin-sign-labels";
@@ -88,7 +90,7 @@ function RoleBar({
       </div>
       <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
         <div
-          className={`h-2 rounded-full transition-all duration-500 ${colorClass}`}
+          className={`h-2 rounded-full transition-[width] duration-500 ${colorClass}`}
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -108,7 +110,7 @@ function MiniStat({
   return (
     <div className="rounded-xl border border-border/50 bg-muted/30 px-4 py-3 space-y-0.5">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className={cn("text-xl font-black", accent ?? "text-foreground")}>
+      <p className={cn("text-xl font-semibold", accent ?? "text-foreground")}>
         {value}
       </p>
     </div>
@@ -202,7 +204,7 @@ export default function AdminAnalyticsPage() {
             variant="outline"
             onClick={fetchAll}
             disabled={loading}
-            className="gap-2 hover:bg-primary/5 hover:border-primary/30 transition-all"
+            className="gap-2 hover:bg-primary/5 hover:border-primary/30 transition"
           >
             <RefreshCw className={cn("w-4 h-4", loading && "animate-spin")} />
             {loading ? t("common.loading") : t("admin.analytics.refresh")}
@@ -213,10 +215,13 @@ export default function AdminAnalyticsPage() {
       {/* Error Banner */}
       {error && (
         <div className="flex items-center justify-between rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-          <span>⚠️ {error}</span>
+          <span className="inline-flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {error}
+          </span>
           <button
             onClick={() => setError(null)}
-            className="ml-3 hover:opacity-70 transition-opacity"
+            className="ms-3 hover:opacity-70 transition-opacity"
           >
             <X className="w-4 h-4" />
           </button>
@@ -256,7 +261,7 @@ export default function AdminAnalyticsPage() {
           loading={loading}
           iconClassName={
             quizStats && quizStats.passRate >= 50
-              ? "bg-green-500/10 text-green-500"
+              ? "bg-green-500/10 text-green-600"
               : "bg-amber-500/10 text-amber-600"
           }
         />
@@ -340,7 +345,7 @@ export default function AdminAnalyticsPage() {
               <MiniStat
                 label={t("admin.analytics.pass_rate")}
                 value={`${quizStats.passRate}%`}
-                accent="text-green-500"
+                accent="text-green-600"
               />
               <MiniStat
                 label={t("admin.analytics.total_completed")}
@@ -362,7 +367,7 @@ export default function AdminAnalyticsPage() {
           {loading ? (
             <LoadingPlaceholder />
           ) : categoryStats.length > 0 ? (
-            <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+            <div className="space-y-2 max-h-72 overflow-y-auto pe-1" tabIndex={0} role="region" aria-label={t("admin.analytics.category_performance")}>
               {[...categoryStats]
                 .sort((a, b) => b.avgAccuracy - a.avgAccuracy)
                 .map((cat) => (
@@ -385,7 +390,7 @@ export default function AdminAnalyticsPage() {
                     </div>
                     <Badge
                       className={cn(
-                        "ml-3 flex-shrink-0 border-0 text-xs font-bold",
+                        "ms-3 flex-shrink-0 border-0 text-xs font-bold",
                         cat.avgAccuracy >= 70
                           ? "bg-green-500/10 text-green-600"
                           : cat.avgAccuracy >= 50
@@ -444,7 +449,7 @@ export default function AdminAnalyticsPage() {
           <div className="overflow-x-auto rounded-xl border border-border/40">
             <table className="min-w-full text-sm">
               <thead className="bg-muted/50 border-b border-border/40">
-                <tr className="text-xs uppercase tracking-wide text-muted-foreground">
+                <tr className="text-xs  text-muted-foreground">
                   <th className="px-4 py-3 text-left font-semibold">
                     {t("admin.analytics.exam_user")}
                   </th>
@@ -476,7 +481,7 @@ export default function AdminAnalyticsPage() {
                         {exam.username || "-"}
                       </Link>
                       {exam.displayName && (
-                        <span className="text-xs text-muted-foreground ml-1.5">
+                        <span className="text-xs text-muted-foreground ms-1.5">
                           ({exam.displayName})
                         </span>
                       )}
@@ -489,7 +494,7 @@ export default function AdminAnalyticsPage() {
                     <td className="px-4 py-3 font-semibold text-foreground">
                       {exam.correctAnswers}/{exam.totalQuestions}
                       {exam.scorePercentage != null && (
-                        <span className="text-xs text-muted-foreground ml-1">
+                        <span className="text-xs text-muted-foreground ms-1">
                           ({Math.round(exam.scorePercentage)}%)
                         </span>
                       )}
@@ -504,8 +509,8 @@ export default function AdminAnalyticsPage() {
                         )}
                       >
                         {exam.passed
-                          ? `✅ ${t("exam.passed")}`
-                          : `❌ ${t("exam.failed")}`}
+                          ? t("exam.passed")
+                          : t("exam.failed")}
                       </Badge>
                     </td>
                     <td className="px-4 py-3 text-xs text-muted-foreground font-mono">
@@ -538,7 +543,7 @@ export default function AdminAnalyticsPage() {
           </div>
         ) : (
           <div className="text-center py-12 space-y-2">
-            <div className="text-4xl">📋</div>
+            <ClipboardList className="mx-auto h-10 w-10 text-muted-foreground" aria-hidden="true" />
             <p className="text-sm text-muted-foreground">
               {t("admin.analytics.no_exams")}
             </p>

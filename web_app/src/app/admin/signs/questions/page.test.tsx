@@ -60,23 +60,24 @@ const details: Record<string, unknown> = {
 describe("admin sign questions page", () => {
   beforeEach(() => {
     mockedGet.mockReset();
-    mockedGet.mockImplementation((url: string) => {
-      if (url === "/admin/sign-quiz/signs") return Promise.resolve({ data: signs });
-
-      const code = decodeURIComponent(url.replace("/admin/sign-quiz/signs/", ""));
-      return Promise.resolve({ data: details[code] });
-    });
+    mockedGet.mockImplementation((url: string) =>
+      url === "/admin/sign-quiz/signs/questions"
+        ? Promise.resolve({ data: Object.values(details) })
+        : Promise.reject(new Error("unexpected request " + url)),
+    );
   });
 
   it("lists the questions of every traffic sign in one table", async () => {
     render(<AdminSignQuestionsPage />);
 
+    await screen.findByText("What does this bend sign mean?");
+    // One request for the whole bank, not one per sign.
+    expect(mockedGet).toHaveBeenCalledTimes(1);
+
     expect(await screen.findByText("What does this bend sign mean?")).toBeInTheDocument();
     expect(screen.getByText("How should you approach the bend?")).toBeInTheDocument();
     expect(screen.getByText("Who has priority here?")).toBeInTheDocument();
-    expect(mockedGet).toHaveBeenCalledWith("/admin/sign-quiz/signs");
-    expect(mockedGet).toHaveBeenCalledWith("/admin/sign-quiz/signs/A1a");
-    expect(mockedGet).toHaveBeenCalledWith("/admin/sign-quiz/signs/B1");
+    expect(mockedGet).toHaveBeenCalledWith("/admin/sign-quiz/signs/questions");
   });
 
   it("shows the category label, not the backend enum name, and offers it in the filter", async () => {
@@ -155,5 +156,6 @@ describe("admin sign questions page", () => {
 
     expect(await screen.findByText("admin.signs.questions_load_error")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "admin.signs.retry" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
   });
 });

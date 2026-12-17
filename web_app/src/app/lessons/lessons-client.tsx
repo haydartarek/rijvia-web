@@ -12,7 +12,6 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import {
   LEARNING_PAGE_BACKGROUND_CLASS,
   LEARNING_PAGE_CONTAINER_CLASS,
-  LEARNING_SECTION_CLASS,
   PageHeroDescription,
   PageHeroTitle,
   PageSectionSurface,
@@ -126,18 +125,16 @@ export default function LessonsClient({
         </header>
 
         <PageSectionSurface
-          className={`mt-8 ${LEARNING_SECTION_CLASS}`}
-          title={t("lessons.collection_title")}
-          description={t("lessons.results_label", { count: lessons.length })}
+          className="mt-8 border-0 bg-transparent p-0 shadow-none sm:p-0"
         >
           {lessons.length > 0 ? (
             <LessonsGrid lessons={lessons} theoryOverview={overview} />
           ) : (
-            <div className="rounded-[24px] border border-dashed border-border bg-muted/20 px-6 py-12 text-center">
+            <div className="rounded-3xl border border-dashed border-border bg-muted/20 px-6 py-12 text-center">
               <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                 <Search className="h-6 w-6" />
               </div>
-              <h3 className="text-lg font-black text-foreground">
+              <h3 className="text-lg font-semibold text-foreground">
                 {t("lessons.empty_title")}
               </h3>
               <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-muted-foreground">

@@ -235,23 +235,15 @@ export function PricingSection({ resumeCheckout = false }: { resumeCheckout?: bo
     <section
       id="pricing"
       aria-labelledby="pricing-heading"
-      className="relative scroll-mt-24 overflow-hidden bg-gradient-to-b from-background via-muted/20 to-background py-14 sm:py-16 lg:py-20"
+      className="relative scroll-mt-24 overflow-hidden bg-background py-14 sm:py-16 lg:py-20"
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-48 start-1/4 h-96 w-96 rounded-full bg-primary/10 blur-3xl"
-      />
 
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-48 end-1/4 h-96 w-96 rounded-full bg-secondary/10 blur-3xl"
-      />
 
       <div className="rv-container relative">
         <div className="mx-auto mb-10 max-w-3xl text-center sm:mb-12">
           <h2
             id="pricing-heading"
-            className="text-balance text-3xl font-black leading-tight tracking-tight text-secondary sm:text-4xl"
+            className="text-balance text-3xl font-semibold leading-tight tracking-tight text-secondary sm:text-4xl"
           >
             {t("home.pricing.title")}
           </h2>
@@ -306,11 +298,11 @@ export function PricingSection({ resumeCheckout = false }: { resumeCheckout?: bo
               <article
                 key={plan}
                 className={[
-                  "group relative flex h-full min-w-0 flex-col overflow-visible rounded-2xl border px-4 pb-4 pt-8 transition-all duration-300 sm:px-5 md:rounded-[20px] xl:rounded-[24px] xl:px-5 xl:pb-5 xl:pt-8",
-                  "hover:-translate-y-0.5 hover:shadow-lg xl:hover:-translate-y-1 xl:hover:shadow-xl",
+                  "group relative flex h-full min-w-0 flex-col overflow-visible rounded-2xl border px-4 pb-4 pt-8 transition duration-300 sm:px-5 md:rounded-2xl xl:rounded-3xl xl:px-5 xl:pb-5 xl:pt-8",
+                  "hover:shadow-lg",
                   featured
-                    ? "z-10 border-secondary bg-secondary text-secondary-foreground shadow-xl shadow-secondary/20"
-                    : "border-border bg-card text-card-foreground shadow-sm hover:border-primary/25 hover:shadow-primary/10",
+                    ? "z-10 border-secondary bg-secondary text-secondary-foreground shadow-md"
+                    : "border-border bg-card text-card-foreground shadow-sm hover:border-primary/25",
                 ].join(" ")}
               >
                 {featured && (
@@ -335,7 +327,7 @@ export function PricingSection({ resumeCheckout = false }: { resumeCheckout?: bo
                   <bdi
                     dir="ltr"
                     className={[
-                      "block text-3xl font-black tracking-tight sm:text-4xl",
+                      "block text-3xl font-semibold tracking-tight sm:text-4xl",
                       featured
                         ? "text-secondary-foreground"
                         : "text-secondary",
@@ -399,7 +391,7 @@ export function PricingSection({ resumeCheckout = false }: { resumeCheckout?: bo
                     `payment.plan.${plan}`,
                   )}`}
                   className={[
-                    "mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-extrabold transition-all xl:mt-auto",
+                    "mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition xl:mt-auto",
                     "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/25",
                     "disabled:cursor-not-allowed disabled:opacity-60",
                     featured

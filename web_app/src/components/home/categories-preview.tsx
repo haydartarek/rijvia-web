@@ -26,7 +26,7 @@ type Lang = "en" | "ar" | "nl" | "fr";
 const SKELETON_COUNT = 6;
 
 const SECTION_OUTLINE_CTA_CLASS =
-  "h-12 rounded-full border-primary/15 bg-background/85 px-8 text-sm font-semibold text-secondary shadow-sm ring-1 ring-primary/10 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:bg-primary/5 hover:text-primary hover:shadow-md active:translate-y-0";
+  "h-12 rounded-md border-primary/15 bg-background/85 px-8 text-sm font-semibold text-secondary shadow-sm ring-1 ring-primary/10 transition hover:border-primary/30 hover:bg-primary/5 hover:text-primary hover:shadow-md";
 
 function getCategoryName(category: Category, language: Lang): string {
   const names: Record<Lang, string> = {
@@ -139,19 +139,14 @@ export function CategoriesPreview() {
   }, []);
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-primary/5 via-background to-background py-14 sm:py-16 lg:py-20">
-      <div className="pointer-events-none absolute -top-44 start-1/2 h-[32rem] w-[32rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
+    <section className="relative overflow-hidden bg-muted/20 py-14 sm:py-16 lg:py-20">
 
       <div className="container relative mx-auto px-4">
         <div className="mb-10 text-center sm:mb-12">
           <div className="mx-auto max-w-2xl">
-            <h2 className="text-balance text-3xl font-black leading-tight tracking-tight text-secondary sm:text-4xl">
+            <h2 className="text-balance text-3xl font-semibold leading-tight tracking-tight text-secondary sm:text-4xl">
               {t("home.categories.title")}
             </h2>
-
-            <p className="mt-4 text-pretty text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-              {t("home.categories.subtitle")}
-            </p>
           </div>
 
         </div>
@@ -168,7 +163,7 @@ export function CategoriesPreview() {
         ) : error ? (
           <div className="mx-auto max-w-2xl rounded-2xl border border-primary/10 bg-card p-8 text-center shadow-sm">
             <div className="space-y-4">
-              <h3 className="text-xl font-extrabold tracking-tight text-secondary">
+              <h3 className="text-xl font-semibold tracking-tight text-secondary">
                 {t("home.categories.error_title")}
               </h3>
 
@@ -201,10 +196,9 @@ export function CategoriesPreview() {
                   href={ROUTES.PRACTICE_CATEGORY(category.code)}
                   prefetch={false}
                   className="group rounded-2xl outline-none focus-visible:ring-4 focus-visible:ring-primary/20"
-                  aria-label={`${t("home.categories.start_practice")}: ${categoryName}`}
                 >
-                  <article className="relative flex min-h-36 items-center gap-5 overflow-hidden rounded-2xl border border-primary/10 bg-card/95 p-5 shadow-sm ring-1 ring-primary/[0.03] transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md sm:p-6">
-                    <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border border-primary/10 bg-background p-2 shadow-sm ring-1 ring-primary/5 transition-transform duration-200 group-hover:scale-[1.03] sm:h-[5.5rem] sm:w-[5.5rem]">
+                  <article className="relative flex min-h-36 items-center gap-5 overflow-hidden rounded-2xl border border-primary/10 bg-card/95 p-5 shadow-sm ring-1 ring-primary/[0.03] transition-colors hover:border-primary/40 sm:p-6">
+                    <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border border-primary/10 bg-background p-2 shadow-sm ring-1 ring-primary/5 sm:h-[5.5rem] sm:w-[5.5rem]">
                       {representativeImage ? (
                         <Image
                           src={representativeImage}
@@ -217,7 +211,7 @@ export function CategoriesPreview() {
                       ) : (
                         <span
                           aria-hidden
-                          className="text-xl font-extrabold tracking-tight text-primary"
+                          className="text-xl font-semibold tracking-tight text-primary"
                         >
                           {category.code}
                         </span>
@@ -229,7 +223,7 @@ export function CategoriesPreview() {
                         {categoryName}
                       </span>
 
-                      <span className="mt-2.5 inline-flex rounded-full border border-primary/15 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary">
+                      <span className="mt-2.5 inline-flex rounded-md border border-primary/15 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary">
                         {t("home.categories.signs_count").replace(
                           "{count}",
                           String(category.signCount),
@@ -237,7 +231,7 @@ export function CategoriesPreview() {
                       </span>
                     </span>
 
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-primary/15 bg-background text-primary shadow-sm transition-all group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-primary/15 bg-background text-primary shadow-sm transition group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
                       <ArrowRight
                         className={[
                           "h-4 w-4 transition-transform",
@@ -249,7 +243,6 @@ export function CategoriesPreview() {
                       />
                     </span>
 
-                    <span className="pointer-events-none absolute -bottom-16 -end-16 h-36 w-36 rounded-full bg-primary/10 opacity-0 blur-3xl transition-opacity group-hover:opacity-100" />
                   </article>
                 </Link>
               );

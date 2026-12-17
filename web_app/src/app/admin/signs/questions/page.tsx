@@ -32,7 +32,7 @@ import {
 
 // ─── Types ─────────────────────────────────────────────
 
-interface SignSummary {
+interface SignWithQuestions {
   id: number;
   signCode: string;
   category: string;
@@ -41,6 +41,7 @@ interface SignSummary {
   nameEn: string | null;
   nameNl: string | null;
   nameFr: string | null;
+  questions: SignQuestion[] | null;
 }
 
 interface SignQuestion {
@@ -51,10 +52,6 @@ interface SignQuestion {
   questionEn: string | null;
   questionNl: string | null;
   questionFr: string | null;
-}
-
-interface SignDetail extends SignSummary {
-  questions: SignQuestion[];
 }
 
 interface QuestionRow {
@@ -73,7 +70,6 @@ interface QuestionRow {
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50];
 const DIFFICULTIES = ["EASY", "MEDIUM", "HARD"] as const;
-const FETCH_CONCURRENCY = 8;
 const LANGUAGES = ["en", "ar", "nl", "fr"] as const;
 
 function pick(
@@ -84,7 +80,7 @@ function pick(
   return values[language] || values.en || fallback;
 }
 
-function toRows(detail: SignDetail): QuestionRow[] {
+function toRows(detail: SignWithQuestions): QuestionRow[] {
   const signName: Record<string, string> = {
     en: detail.nameEn ?? "",
     ar: detail.nameAr ?? "",
@@ -138,8 +134,6 @@ export default function AdminSignQuestionsPage() {
   const { t, language, isRTL } = useLanguage();
 
   const [rows, setRows] = useState<QuestionRow[]>([]);
-  const [loadedSigns, setLoadedSigns] = useState(0);
-  const [totalSigns, setTotalSigns] = useState(0);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [serviceUnavailable, setServiceUnavailable] = useState(false);
@@ -159,52 +153,16 @@ export default function AdminSignQuestionsPage() {
     setFailed(false);
     setServiceUnavailable(false);
     setRows([]);
-    setLoadedSigns(0);
 
     try {
-      const { data: signs } = await apiClient.get<SignSummary[]>(
-        "/admin/sign-quiz/signs",
+      // One request returns every sign with its questions.
+      const { data: signs } = await apiClient.get<SignWithQuestions[]>(
+        "/admin/sign-quiz/signs/questions",
       );
 
       if (currentRun !== runId.current) return;
 
-      setTotalSigns(signs.length);
-
-      const collected: QuestionRow[] = [];
-      let nextIndex = 0;
-      let completed = 0;
-
-      const worker = async () => {
-        while (nextIndex < signs.length) {
-          const sign = signs[nextIndex++];
-
-          const { data } = await apiClient.get<SignDetail>(
-            `/admin/sign-quiz/signs/${encodeURIComponent(sign.signCode)}`,
-          );
-
-          if (currentRun !== runId.current) return;
-
-          collected.push(...toRows(data));
-          completed += 1;
-
-          if (completed % 16 === 0 || completed === signs.length) {
-            setRows([...collected].sort(compareRows));
-            setLoadedSigns(completed);
-          }
-        }
-      };
-
-      await Promise.all(
-        Array.from(
-          { length: Math.min(FETCH_CONCURRENCY, signs.length) },
-          worker,
-        ),
-      );
-
-      if (currentRun !== runId.current) return;
-
-      setRows([...collected].sort(compareRows));
-      setLoadedSigns(completed);
+      setRows(signs.flatMap(toRows).sort(compareRows));
     } catch (err) {
       if (currentRun !== runId.current) return;
 
@@ -263,14 +221,24 @@ export default function AdminSignQuestionsPage() {
 
   if (failed && rows.length === 0) {
     return (
-      <div className="space-y-4 rounded-2xl border border-destructive/30 bg-destructive/5 p-8 text-center">
-        <AlertTriangle className="mx-auto h-10 w-10 text-destructive" />
-        <p className="font-semibold text-destructive">
-          {t("admin.signs.questions_load_error")}
-        </p>
-        <Button variant="outline" onClick={() => void loadQuestions()}>
-          {t("admin.signs.retry")}
-        </Button>
+      <div className="space-y-5">
+        <AdminPageHeader
+          icon={<ListChecks className="h-6 w-6" />}
+          title={t("admin.signs.questions_page_title")}
+          description={t("admin.signs.questions_page_description")}
+        />
+        <div
+          role="alert"
+          className="space-y-4 rounded-2xl border border-destructive/30 bg-destructive/5 p-8 text-center"
+        >
+          <AlertTriangle className="mx-auto h-10 w-10 text-destructive" aria-hidden="true" />
+          <p className="font-semibold text-destructive">
+            {t("admin.signs.questions_load_error")}
+          </p>
+          <Button variant="outline" onClick={() => void loadQuestions()}>
+            {t("admin.signs.retry")}
+          </Button>
+        </div>
       </div>
     );
   }
@@ -310,19 +278,21 @@ export default function AdminSignQuestionsPage() {
             name="signQuestionsSearch"
             type="text"
             autoComplete="off"
+            aria-label={t("admin.signs.questions_search_placeholder")}
             placeholder={t("admin.signs.questions_search_placeholder")}
             value={searchInput}
             onChange={(event) => {
               setSearchInput(event.target.value);
               setPage(0);
             }}
-            className="w-full rounded-xl border border-border/50 bg-background py-2 pe-3 ps-9 text-sm transition-all focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="w-full rounded-xl border border-border/50 bg-background py-2 pe-3 ps-9 text-sm transition focus:outline-none focus:ring-2 focus:ring-primary/30"
           />
         </div>
 
         <select
           id="admin-sign-questions-category-filter"
           name="categoryFilter"
+          aria-label={t("admin.signs.col_category")}
           value={categoryFilter}
           onChange={(event) => {
             setCategoryFilter(event.target.value);
@@ -341,6 +311,7 @@ export default function AdminSignQuestionsPage() {
         <select
           id="admin-sign-questions-difficulty-filter"
           name="difficultyFilter"
+          aria-label={t("admin.signs.questions_col_difficulty")}
           value={difficultyFilter}
           onChange={(event) => {
             setDifficultyFilter(event.target.value);
@@ -359,6 +330,7 @@ export default function AdminSignQuestionsPage() {
         <select
           id="admin-sign-questions-page-size"
           name="pageSize"
+          aria-label={t("admin.signs.per_page")}
           value={size}
           onChange={(event) => {
             setSize(Number(event.target.value));
@@ -378,18 +350,6 @@ export default function AdminSignQuestionsPage() {
         )}
       </div>
 
-      {loading && totalSigns > 0 && (
-        <p
-          className="text-sm text-muted-foreground"
-          role="status"
-          data-testid="sign-questions-progress"
-        >
-          {t("admin.signs.questions_loading_progress")
-            .replace("{loaded}", String(loadedSigns))
-            .replace("{total}", String(totalSigns))}
-        </p>
-      )}
-
       {totalItems > 0 && (
         <p className="text-sm text-muted-foreground">
           {t("admin.signs.showing")}{" "}
@@ -405,7 +365,7 @@ export default function AdminSignQuestionsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="border-b border-border/40 bg-muted/50">
-              <tr className="text-xs uppercase tracking-wide text-muted-foreground">
+              <tr className="text-xs  text-muted-foreground">
                 <th className="w-14 px-4 py-3 text-start font-semibold">
                   {t("admin.signs.questions_col_no")}
                 </th>
@@ -538,7 +498,10 @@ export default function AdminSignQuestionsPage() {
             variant="outline"
             size="icon-sm"
             disabled={currentPage === 0}
-            onClick={() => setPage(currentPage - 1)}
+            onClick={() => {
+              setPage(currentPage - 1);
+              window.scrollTo({ top: 0, behavior: "instant" });
+            }}
             aria-label={t("admin.signs.questions_prev")}
           >
             <PrevIcon className="h-4 w-4" />
@@ -552,7 +515,10 @@ export default function AdminSignQuestionsPage() {
             variant="outline"
             size="icon-sm"
             disabled={currentPage >= totalPages - 1}
-            onClick={() => setPage(currentPage + 1)}
+            onClick={() => {
+              setPage(currentPage + 1);
+              window.scrollTo({ top: 0, behavior: "instant" });
+            }}
             aria-label={t("admin.signs.questions_next")}
           >
             <NextIcon className="h-4 w-4" />

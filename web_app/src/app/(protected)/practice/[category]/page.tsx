@@ -204,21 +204,21 @@ export default function PracticeSignsPage() {
     return (
       <div
         dir={isRtl ? "rtl" : "ltr"}
-        className="min-h-[55vh] bg-gradient-to-b from-background via-background to-muted/35"
+        className="min-h-[55vh] bg-background"
       >
         <div className="container mx-auto max-w-4xl px-4 py-6 md:py-8">
-          <div className="rounded-[2rem] border border-dashed border-border bg-card px-6 py-14 text-center shadow-sm">
+          <div className="rounded-3xl border border-dashed border-border bg-card px-6 py-14 text-center shadow-sm">
             <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <Target className="h-8 w-8" />
             </div>
-            <h1 className="text-2xl font-black text-foreground">
+            <h1 className="text-2xl font-semibold text-foreground">
               {t("practice.category_not_found_title")}
             </h1>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-muted-foreground">
               {t("practice.category_not_found_hint", { code: categoryCode })}
             </p>
             <Button
-              className="mt-6 rounded-full px-6 font-semibold"
+              className="mt-6 rounded-md px-6 font-semibold"
               onClick={() => router.push("/practice")}
             >
               {isRtl ? (
@@ -237,9 +237,10 @@ export default function PracticeSignsPage() {
   return (
     <div
       dir={isRtl ? "rtl" : "ltr"}
-      className="min-h-[55vh] bg-gradient-to-b from-background via-background to-muted/35"
+      className="min-h-[55vh] bg-background"
     >
       <div className="container mx-auto max-w-7xl px-4 pb-8 md:pb-10">
+        <h1 className="sr-only">{groupInfo.info.title[lang]}</h1>
         {error && (
           <Alert variant="destructive" className="mb-6">
             <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
@@ -257,17 +258,17 @@ export default function PracticeSignsPage() {
           </Alert>
         )}
 
-        {signs.length === 0 ? (
-          <PageSectionSurface className="mt-8 rounded-[2rem] border-dashed text-center">
+        {signs.length === 0 && error ? null : signs.length === 0 ? (
+          <PageSectionSurface className="mt-8 rounded-3xl border-dashed text-center">
             <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <BookOpen className="h-8 w-8" />
             </div>
-            <h2 className="text-2xl font-black text-foreground">
+            <h2 className="text-2xl font-semibold text-foreground">
               {t("practice.signs.none")}
             </h2>
             <Button
               variant="outline"
-              className="mt-6 rounded-full px-6 font-semibold"
+              className="mt-6 rounded-md px-6 font-semibold"
               onClick={() => router.push("/practice")}
             >
               {isRtl ? (
@@ -284,7 +285,7 @@ export default function PracticeSignsPage() {
             title={t("practice.signs.collection_title")}
             description={t("practice.signs.collection_desc")}
             actions={
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/8 px-4 py-2 text-sm font-semibold text-primary">
+              <div className="inline-flex items-center gap-2 rounded-md border border-primary/15 bg-primary/8 px-4 py-2 text-sm font-semibold text-primary">
                 <ClipboardList className="h-4 w-4" />
                 {t("practice.signs.count", { count: signs.length })}
               </div>
@@ -303,22 +304,14 @@ export default function PracticeSignsPage() {
                   <article
                     key={routeCode}
                     className={cn(
-                      "group overflow-hidden rounded-[1.75rem] border border-border/60 bg-card shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg",
+                      "group overflow-hidden rounded-3xl border border-border/60 bg-card shadow-sm",
                       groupInfo.style.cardBorder,
-                      groupInfo.style.cardGlow,
                     )}
                   >
-                    <div
-                      className={cn(
-                        "h-1.5 w-full bg-gradient-to-r",
-                        groupInfo.style.accent,
-                      )}
-                    />
-
                     <div className="space-y-4 p-4 md:p-5">
                       <div
                         className={cn(
-                          "rounded-[1.5rem] border border-border/50 p-4 shadow-sm ring-1",
+                          "rounded-3xl border border-border/50 p-4 shadow-sm ring-1",
                           groupInfo.style.soft,
                           groupInfo.style.ring,
                         )}
@@ -353,14 +346,14 @@ export default function PracticeSignsPage() {
                             <SignImage
                               src={resolveTrafficSignImage(sign)}
                               alt={getSignName(sign)}
-                              className="object-contain drop-shadow-[0_14px_20px_rgba(15,23,42,0.08)]"
+                              className="object-contain drop-shadow-lg"
                             />
                           </div>
                         </div>
                       </div>
 
                       <div className="space-y-2">
-                        <h3 className="min-h-[3.2rem] text-base font-black leading-6 text-foreground">
+                        <h3 className="min-h-[3.2rem] text-base font-semibold leading-6 text-foreground">
                           {getSignName(sign)}
                         </h3>
                         <p className="line-clamp-2 min-h-[3rem] text-sm leading-6 text-muted-foreground">
@@ -372,14 +365,14 @@ export default function PracticeSignsPage() {
                       <div className="flex flex-wrap gap-2">
                         <Badge
                           variant="secondary"
-                          className="rounded-full border-0 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary"
+                          className="rounded-md border-0 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary"
                         >
                           {t("practice.signs.card_meta")}
                         </Badge>
-                        {signProgress?.practiceBestScorePct !== undefined ? (
+                        {signProgress?.practiceBestScorePct != null ? (
                           <Badge
                             variant="secondary"
-                            className="rounded-full border-0 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700"
+                            className="rounded-md border-0 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700"
                           >
                             {t("practice.signs.best_score", {
                               score: Math.round(
@@ -393,7 +386,7 @@ export default function PracticeSignsPage() {
                       <div className="grid gap-2.5 sm:grid-cols-2">
                         <Button
                           asChild
-                          className="h-10 w-full rounded-2xl font-semibold shadow-sm shadow-primary/15 transition-all hover:-translate-y-0.5 hover:shadow-md"
+                          className="h-10 w-full rounded-2xl font-semibold shadow-sm transition hover:shadow-md"
                         >
                           <Link href={`/traffic-signs/${routeCode}/practice`}>
                             <BookOpen className="me-2 h-4 w-4" />
@@ -444,7 +437,7 @@ function StatusChip({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold shadow-sm",
+        "inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold shadow-sm",
         tone === "neutral"
           ? "bg-muted text-muted-foreground"
           : getSignExamStatusClasses(tone),

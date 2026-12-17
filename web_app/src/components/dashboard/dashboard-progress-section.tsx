@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/components/localized-link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 
 
@@ -200,6 +200,15 @@ export function DashboardProgressSection({
   useEffect(() => {
     setAnalysisSection(legacySection);
   }, [legacySection]);
+
+  // A link that asks for one analysis opens at that analysis, which sits below
+  // the rest of the progress page and only exists once the data has arrived.
+  const analysisRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!isLoading && legacySection) {
+      analysisRef.current?.scrollIntoView({ block: "start" });
+    }
+  }, [isLoading, legacySection]);
 
   useEffect(() => {
     let active = true;
@@ -624,7 +633,7 @@ export function DashboardProgressSection({
       ) : null}
 
 
-      <div className="min-w-0 space-y-4">
+      <div ref={analysisRef} className="min-w-0 scroll-mt-24 space-y-4">
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"

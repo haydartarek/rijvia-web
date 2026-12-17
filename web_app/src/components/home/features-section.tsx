@@ -66,18 +66,13 @@ export function FeaturesSection() {
   const features = primaryFeatures;
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-background via-background to-muted/20 py-14 sm:py-16 lg:py-20">
-      <div className="pointer-events-none absolute -top-44 start-1/2 h-[32rem] w-[32rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
+    <section className="relative overflow-hidden bg-background py-14 sm:py-16 lg:py-20">
 
       <div className="container relative mx-auto px-4">
         <div className="mb-10 text-center sm:mb-12">
-          <h2 data-testid="home-features-heading" className="mx-auto max-w-3xl text-balance text-3xl font-black leading-tight tracking-tight text-secondary sm:text-4xl lg:max-w-[66.666667%]">
+          <h2 data-testid="home-features-heading" className="mx-auto max-w-3xl text-balance text-3xl font-semibold leading-tight tracking-tight text-secondary sm:text-4xl lg:max-w-[66.666667%]">
             {t("home.features.title")}
           </h2>
-
-          <p className="mx-auto mt-4 max-w-2xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-            {t("home.features.subtitle")}
-          </p>
         </div>
 
         <div
@@ -93,14 +88,13 @@ export function FeaturesSection() {
                 href={feature.href}
                 prefetch={false}
                 data-testid="home-feature-link"
-                aria-label={`${feature.cta}: ${feature.title}`}
                 className="group block min-w-0 rounded-2xl outline-none focus-visible:ring-4 focus-visible:ring-primary/20"
               >
                 <Card
                   data-testid="home-feature-card"
                   className={[
-                    "relative h-full overflow-hidden rounded-2xl border bg-card shadow-sm transition-all duration-200",
-                    "hover:-translate-y-1 hover:shadow-lg",
+                    "relative h-full overflow-hidden rounded-2xl border bg-card shadow-sm transition duration-200",
+                    "hover:border-primary/40",
                     "border-border hover:border-primary/25",
                   ].join(" ")}
                 >
@@ -132,7 +126,7 @@ export function FeaturesSection() {
                     <span
                       data-testid="home-feature-cta"
                       className={[
-                        "mt-auto inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition-all",
+                        "mt-auto inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition",
                         feature.ctaStyle === "primary"
                           ? "bg-primary text-primary-foreground shadow-sm group-hover:bg-primary/90 group-hover:shadow-md"
                           : "border border-border bg-background text-secondary group-hover:border-primary/25 group-hover:bg-primary/5",

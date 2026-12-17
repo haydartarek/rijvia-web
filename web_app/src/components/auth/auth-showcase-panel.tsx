@@ -34,10 +34,7 @@ export function AuthShowcasePanel({
 
   return (
     <aside className="relative hidden overflow-hidden lg:flex lg:w-[42%] xl:w-[40%]">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.14),transparent_32%),linear-gradient(150deg,hsl(var(--secondary))_0%,hsl(var(--secondary)/0.98)_42%,hsl(var(--primary)/0.94)_100%)]" />
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:30px_30px] opacity-20" />
-      <div className="absolute -left-20 top-10 h-60 w-60 rounded-full bg-white/6 blur-3xl" />
-      <div className="absolute -bottom-16 right-[-3rem] h-72 w-72 rounded-full bg-white/6 blur-3xl" />
+      <div className="absolute inset-0 bg-secondary" />
 
       <div
         className={[
@@ -47,14 +44,14 @@ export function AuthShowcasePanel({
             : "justify-center",
         ].join(" ")}
       >
-        <div className={homeLogo ? "px-3.5 py-3.5" : "rounded-[1.55rem] border border-white/12 bg-white/8 px-3.5 py-3.5 backdrop-blur-sm"}>
+        <div className={homeLogo ? "px-3.5 py-3.5" : "rounded-3xl border border-white/12 bg-white/8 px-3.5 py-3.5"}>
           <div className="flex items-center gap-3">
             <div className="flex h-12 w-[124px] shrink-0 items-center justify-center">
               <Image src="/images/logo-dark.png" alt={t("app.name")} width={124} height={48} className="h-12 w-full object-contain" priority />
             </div>
             <div className="min-w-0 space-y-1">
               {!homeLogo && !hideBrandName && (
-              <p className="text-[1.45rem] font-black tracking-tight text-white">
+              <p className="text-[1.45rem] font-semibold tracking-tight text-white">
                 {t("app.name")}
               </p>
               )}
@@ -67,13 +64,13 @@ export function AuthShowcasePanel({
 
         <div className="space-y-5">
           {badge && (
-          <span className="inline-flex w-fit items-center rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white/85">
+          <span className="inline-flex w-fit items-center rounded-md border border-white/15 bg-white/10 px-2.5 py-1 text-[10px] font-bold text-white/85">
             {badge}
           </span>
           )}
 
           <div className="space-y-2.5">
-            <p className="max-w-xl text-[2.7rem] font-black leading-[1.02] tracking-tight text-white xl:text-[3rem]">
+            <p className="max-w-xl text-[2.7rem] font-semibold leading-[1.02] tracking-tight text-white xl:text-[3rem] rtl:leading-[1.3]">
               {title}
               {titleAccent ? (
                 <span className="block text-white/72">{titleAccent}</span>
@@ -88,9 +85,9 @@ export function AuthShowcasePanel({
             {features.map(({ icon: Icon, label }) => (
               <div
                 key={label}
-                className="flex items-start gap-2.5 rounded-[1.2rem] border border-white/12 bg-white/8 px-3.5 py-3 backdrop-blur-sm"
+                className="flex items-start gap-2.5 rounded-2xl border border-white/12 bg-white/8 px-3.5 py-3"
               >
-                <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-[1rem] border border-white/10 bg-white/12 text-white">
+                <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/12 text-white">
                   <Icon className="h-4 w-4" />
                 </div>
                 <p className="text-[13px] font-medium leading-[1.35rem] text-white/85">
@@ -101,7 +98,7 @@ export function AuthShowcasePanel({
           </div>
 
           {supportingText ? (
-            <div className="rounded-[1.2rem] border border-white/12 bg-black/15 px-3.5 py-3 backdrop-blur-sm">
+            <div className="rounded-2xl border border-white/12 bg-black/15 px-3.5 py-3">
               <p className="text-[13px] font-medium leading-[1.35rem] text-white/78">
                 {supportingText}
               </p>

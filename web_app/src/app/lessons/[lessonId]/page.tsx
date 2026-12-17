@@ -5,7 +5,6 @@ import {
   getPublicLessons,
   getPublicTrafficSignCatalog,
 } from "@/lib/server/public-catalog";
-import { hasLessonSignRules } from "@/components/seo/inline-link-rules";
 import LessonStructuredData from "@/app/lessons/[lessonId]/lesson-structured-data";
 import LessonKeywordSupport from "@/components/lessons/lesson-keyword-support";
 import { getRequestLocale } from "@/lib/server/request-locale";
@@ -20,9 +19,10 @@ export default async function LessonDetailPage({
   const { lessonId } = await params;
   const locale = await getRequestLocale();
 
-  const [lesson, lessons] = await Promise.all([
+  const [lesson, lessons, publicSigns] = await Promise.all([
     getPublicLesson(lessonId),
     getPublicLessons(),
+    getPublicTrafficSignCatalog(),
   ]);
 
   // Only declare a missing lesson when the active catalog loaded successfully.
@@ -36,10 +36,6 @@ export default async function LessonDetailPage({
   ) {
     return <MissingLesson />;
   }
-
-  const publicSigns = hasLessonSignRules(lesson?.lessonCode ?? lessonId)
-    ? await getPublicTrafficSignCatalog()
-    : [];
 
   return (
     <>

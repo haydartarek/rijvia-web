@@ -22,6 +22,11 @@ export async function createPublicPageMetadata(
 ): Promise<Metadata> {
   const locale = (await getRequestLocale()) as Language;
   const copy = getPublicMetadata(locale, page);
+  // "About Rijvia" already names the brand; the suffix helper would cut it to "About".
+  const title =
+    page === "about"
+      ? normalizeSeoBrand(copy.title)
+      : toBrandedMetadataTitle(copy.title);
   const canonical = buildLocalizedUrl(path, locale, APP_URL);
   const ogImage = {
     ...getSharedOgImage(locale),
@@ -29,11 +34,11 @@ export async function createPublicPageMetadata(
   };
 
   return {
-    title: { absolute: toBrandedMetadataTitle(copy.title) },
+    title: { absolute: title },
     description: normalizeSeoBrand(copy.description),
     alternates: getLocalizedAlternates(path, locale, APP_URL),
     openGraph: {
-      title: toBrandedMetadataTitle(copy.title),
+      title,
       description: normalizeSeoBrand(copy.description),
       url: canonical,
       siteName: "Rijvia",
@@ -44,7 +49,7 @@ export async function createPublicPageMetadata(
     },
     twitter: {
       card: "summary_large_image",
-      title: toBrandedMetadataTitle(copy.title),
+      title,
       description: normalizeSeoBrand(copy.description),
       images: [ogImage.url],
     },

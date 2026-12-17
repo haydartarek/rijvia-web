@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { getRequestLocale } from "@/lib/server/request-locale";
 import {
   getLocalizedTrafficSignSeo,
-  shortenSignNameForTitle,
+  getSignTitleName,
 } from "@/lib/learning-seo-copy";
 import {
   DEFAULT_APP_URL,
@@ -15,7 +15,7 @@ import {
   buildAbsoluteUrl,
   toMetadataDescription,
 } from "@/lib/seo";
-import { getPublicTrafficSign } from "@/lib/server/public-catalog";
+import { getPublicTrafficSign, getPublicTrafficSigns } from "@/lib/server/public-catalog";
 import { buildLocalizedUrl } from "@/lib/i18n-routing";
 import { getLocalizedAlternates } from "@/lib/localized-seo";
 import type { TrafficSign } from "@/lib/types";
@@ -150,7 +150,7 @@ async function getSignExamPageData(
     copy,
     pathname,
     canonical,
-    title: copy.title(shortenSignNameForTitle(signSeo.name, 45)),
+    title: copy.title(getSignTitleName(sign, locale, await getPublicTrafficSigns(), 45)),
     intro,
     description,
     questionCount,
@@ -222,13 +222,13 @@ export default async function SignExamLayout({
         aria-labelledby="sign-exam-seo-heading"
         className="container mx-auto max-w-6xl px-4 pt-5 [body:has([data-testid=exam-main-card])_&]:hidden"
       >
-        <div className="rounded-[1.5rem] border border-border/60 bg-card/85 p-4 shadow-sm sm:p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+        <div className="rounded-3xl border border-border/60 bg-card/85 p-4 shadow-sm sm:p-5">
+          <p className="text-xs font-semibold text-muted-foreground">
             {data.copy.eyebrow}
           </p>
           <h1
             id="sign-exam-seo-heading"
-            className="mt-2 text-xl font-black leading-tight text-foreground sm:text-2xl"
+            className="mt-2 text-xl font-semibold leading-tight text-foreground sm:text-2xl"
           >
             {data.copy.heading(data.signSeo.name)}
           </h1>
@@ -245,7 +245,7 @@ export default async function SignExamLayout({
               <dt className="text-xs font-semibold text-muted-foreground">
                 {data.copy.questionsLabel}
               </dt>
-              <dd className="mt-1 text-base font-black tabular-nums text-foreground">
+              <dd className="mt-1 text-base font-semibold tabular-nums text-foreground">
                 {data.questionCount}
               </dd>
             </div>
@@ -254,7 +254,7 @@ export default async function SignExamLayout({
                 <dt className="text-xs font-semibold text-muted-foreground">
                   {data.copy.passLabel}
                 </dt>
-                <dd className="mt-1 text-base font-black tabular-nums text-foreground">
+                <dd className="mt-1 text-base font-semibold tabular-nums text-foreground">
                   {passScore} / {data.questionCount}
                 </dd>
               </div>

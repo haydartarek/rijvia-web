@@ -60,7 +60,7 @@ export function TrafficSignsFilters({
   const hasActiveFilters = selectedCategory !== "all" || search.length > 0;
 
   return (
-    <div className="rounded-[1.2rem] border border-border/60 bg-background/80 p-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/70 md:p-2.5">
+    <div className="rounded-2xl border border-border/60 bg-background/80 p-2 shadow-sm md:p-2.5">
       <div className="flex flex-col gap-2">
         <div className="flex flex-col gap-1.5 lg:flex-row lg:items-center">
           <div className="relative flex-1">
@@ -76,7 +76,7 @@ export function TrafficSignsFilters({
               placeholder={t("traffic_signs.search_placeholder")}
               value={search}
               onChange={(e) => handleSearchInput(e.target.value)}
-              className={`h-8 rounded-full border-border/60 bg-card/80 text-sm shadow-none md:h-9 md:text-xs ${isRTL ? "pr-10 pl-3.5" : "pl-10 pr-3.5"}`}
+              className={`h-11 rounded-md border-border/60 bg-card/80 text-sm shadow-none ${isRTL ? "pr-10 pl-3.5" : "pl-10 pr-3.5"}`}
             />
           </div>
 
@@ -84,7 +84,7 @@ export function TrafficSignsFilters({
             <Button
               variant="outline"
               onClick={onClearFilters}
-              className="h-8 gap-1 rounded-full border-border/60 px-3 text-sm md:h-9 md:text-xs"
+              className="h-11 gap-1 rounded-md border-border/60 px-3 text-sm"
             >
               <X className="h-3.5 w-3.5" aria-hidden />
               {t("traffic_signs.clear_filters")}
@@ -93,7 +93,7 @@ export function TrafficSignsFilters({
         </div>
 
         <div
-          className="flex flex-nowrap gap-1 overflow-x-auto"
+          className="flex flex-nowrap gap-1 overflow-x-auto lg:flex-wrap"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
           {categories.map((cat) => {
@@ -104,12 +104,12 @@ export function TrafficSignsFilters({
                 key={cat.value}
                 variant={isSelected ? "default" : "outline"}
                 onClick={() => onCategoryChange(cat.value)}
-                className="h-6 flex-shrink-0 rounded-full px-2 text-[9px] font-semibold whitespace-nowrap md:h-7 md:px-2.5 md:text-[11px]"
+                className="h-11 flex-shrink-0 rounded-md px-3 text-xs font-semibold whitespace-nowrap"
                 size="sm"
               >
                 <span>{cat.label}</span>
                 <span
-                  className={`ml-1 rounded-full px-1 py-0.5 text-[7px] font-black leading-none md:text-[8px] ${isSelected ? "bg-black/20 text-white" : "bg-muted text-foreground"}`}
+                  className={`ms-1 rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-none ${isSelected ? "bg-black/20 text-white" : "bg-muted text-foreground"}`}
                 >
                   {cat.count}
                 </span>

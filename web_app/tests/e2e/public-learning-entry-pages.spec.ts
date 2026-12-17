@@ -4,29 +4,23 @@ import { seedCookieConsent } from "./helpers/consent";
 const entryPages: EntryPage[] = [
   {
     path: "/practice",
-    title: "Practice Belgian driving theory questions by topic | Rijvia",
-    heading: "Practice Belgian driving theory questions by topic",
-    headingLevel: 2,
+    title: "Belgian traffic sign practice by category | Rijvia",
+    heading: "Belgian traffic sign practice",
   },
   {
     path: "/nl/practice",
     title: "Theorie rijbewijs B oefenen met verkeersborden | Rijvia",
-    heading: "Theorie rijbewijs B oefenen met verkeersborden",
-    primaryHeading: "Verkeersborden oefenen voor rijbewijs B",
-    headingLevel: 2,
+    heading: "Verkeersborden oefenen voor rijbewijs B",
   },
   {
     path: "/fr/practice",
     title: "Exercices permis théorique B : panneaux de signalisation | Rijvia",
-    heading: "Exercices permis théorique B : panneaux de signalisation",
-    primaryHeading: "Exercices de panneaux pour le permis théorique B",
-    headingLevel: 2,
+    heading: "Exercices de panneaux pour le permis théorique B",
   },
   {
     path: "/ar/practice",
-    title: "أسئلة تدريبية لامتحان السياقة النظري في بلجيكا حسب الموضوع | Rijvia",
-    heading: "أسئلة تدريبية لامتحان السياقة النظري في بلجيكا حسب الموضوع",
-    headingLevel: 2,
+    title: "تدريب العلامات المرورية البلجيكية حسب الفئة | Rijvia",
+    heading: "تدريب العلامات المرورية البلجيكية",
   },
   {
     path: "/practice/random",
@@ -92,8 +86,6 @@ type EntryPage = {
   path: string;
   title: string;
   heading: string;
-  primaryHeading?: string;
-  headingLevel?: 1 | 2;
 };
 
 test.describe("Public learning entry pages", () => {
@@ -111,15 +103,10 @@ test.describe("Public learning entry pages", () => {
       await expect(page).toHaveTitle(entryPage.title);
       await expect(
         page.getByRole("heading", {
-          level: entryPage.headingLevel ?? 1,
+          level: 1,
           name: entryPage.heading,
         }),
       ).toBeVisible();
-      if (entryPage.primaryHeading) {
-        await expect(
-          page.getByRole("heading", { level: 1, name: entryPage.primaryHeading }),
-        ).toBeVisible();
-      }
       await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute(
         "content",
         /noindex/i,
@@ -190,7 +177,7 @@ test.describe("Public learning entry pages", () => {
       const html = await response.text();
 
       expect(response.status()).toBe(200);
-      expect(html).toContain(`<h${entryPage.headingLevel ?? 1}`);
+      expect(html).toContain("<h1");
       expect(html).toContain(entryPage.heading);
     }
   });
@@ -213,7 +200,7 @@ test.describe("Public learning entry pages", () => {
         const entryPage = entryPages.find((entry) => entry.path === path)!;
         await expect(
           page.getByRole("heading", {
-            level: entryPage.headingLevel ?? 1,
+            level: 1,
             name: entryPage.heading,
           }),
         ).toBeVisible();

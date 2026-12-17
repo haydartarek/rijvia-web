@@ -1,5 +1,7 @@
 import {
   canSubmitTheoryExam,
+  isExamExpiredError,
+  isExamNotActiveError,
   isPreviewBoundary,
   resolveVisibleResumeIndex,
   resolvePreviewOptionState,
@@ -86,5 +88,41 @@ describe("theory exam preview client contract", () => {
         hasFeedback: false,
       }),
     ).toBe("selected");
+  });
+});
+
+describe("isExamExpiredError", () => {
+  const conflict = (data?: unknown) => ({ response: { status: 409, data } });
+
+  test("recognises only the canonical ExamExpiredException conflict", () => {
+    expect(isExamExpiredError(conflict({ error: "ExamExpiredException", examId: 42 }))).toBe(true);
+  });
+
+  test("does not treat other conflicts as expiry", () => {
+    expect(isExamExpiredError(conflict({ error: "ExamNotActiveException" }))).toBe(false);
+    expect(isExamExpiredError(conflict({ message: "exam expired" }))).toBe(false);
+    expect(isExamExpiredError(conflict())).toBe(false);
+    expect(isExamExpiredError(conflict("ExamExpiredException"))).toBe(false);
+  });
+
+  test("does not treat other statuses, paywall or network failures as expiry", () => {
+    const body = { error: "ExamExpiredException" };
+    expect(isExamExpiredError({ response: { status: 403, data: { code: "FREE_LIMIT_REACHED" } } })).toBe(false);
+    expect(isExamExpiredError({ response: { status: 400, data: body } })).toBe(false);
+    expect(isExamExpiredError({ response: { status: 401, data: body } })).toBe(false);
+    expect(isExamExpiredError(new Error("Network Error"))).toBe(false);
+    expect(isExamExpiredError(null)).toBe(false);
+    expect(isExamExpiredError(undefined)).toBe(false);
+  });
+});
+
+describe("isExamNotActiveError", () => {
+  test("recognises only the canonical ExamNotActiveException conflict", () => {
+    expect(isExamNotActiveError({ response: { status: 409, data: { error: "ExamNotActiveException" } } })).toBe(true);
+    expect(isExamNotActiveError({ response: { status: 409, data: { error: "ExamExpiredException" } } })).toBe(false);
+    expect(isExamNotActiveError({ response: { status: 400, data: { error: "ExamNotActiveException" } } })).toBe(false);
+    expect(isExamNotActiveError({ response: { status: 409 } })).toBe(false);
+    expect(isExamNotActiveError(new Error("Network Error"))).toBe(false);
+    expect(isExamNotActiveError(null)).toBe(false);
   });
 });

@@ -90,7 +90,7 @@ export function CookieConsentManager() {
           role="region"
           aria-label={t("consent.banner.label")}
           dir={isRTL ? "rtl" : "ltr"}
-          className="rijvia-cookie-consent-banner fixed inset-x-3 bottom-3 z-40 mx-auto max-w-5xl rounded-2xl border border-primary/15 bg-card/95 p-4 shadow-2xl sm:inset-x-6 sm:p-5"
+          className="rijvia-cookie-consent-banner fixed inset-x-3 bottom-3 z-40 mx-auto max-w-5xl rounded-2xl border border-primary/15 bg-card/95 p-4 shadow-lg sm:inset-x-6 sm:p-5"
         >
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl">
@@ -103,23 +103,23 @@ export function CookieConsentManager() {
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 {t("consent.banner.description")}
               </p>
-              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                <Link className="font-semibold text-primary underline-offset-4 hover:underline" href="/cookie-policy">
+              <div className="flex flex-wrap gap-x-4 text-sm">
+                <Link className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline" href="/cookie-policy">
                   {t("consent.cookie_policy")}
                 </Link>
-                <Link className="font-semibold text-primary underline-offset-4 hover:underline" href="/privacy-policy">
+                <Link className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline" href="/privacy-policy">
                   {t("consent.privacy_policy")}
                 </Link>
               </div>
             </div>
-            <div className="grid shrink-0 grid-cols-1 gap-2 sm:grid-cols-3 lg:min-w-[430px]">
+            <div className="grid shrink-0 grid-cols-2 gap-2 sm:grid-cols-3 lg:min-w-[430px]">
               <Button className="min-h-11 h-auto min-w-0 whitespace-normal px-3 py-2 text-center leading-5" variant="outline" onClick={rejectOptional}>
                 {t("consent.reject_optional")}
               </Button>
               <Button className="min-h-11 h-auto min-w-0 whitespace-normal px-3 py-2 text-center leading-5" variant="outline" onClick={openSettings}>
                 {t("consent.customize")}
               </Button>
-              <Button className="min-h-11 h-auto min-w-0 whitespace-normal px-3 py-2 text-center leading-5" onClick={acceptAll}>
+              <Button className="col-span-2 min-h-11 h-auto min-w-0 whitespace-normal px-3 py-2 text-center leading-5 sm:col-span-1" onClick={acceptAll}>
                 {t("consent.accept_all")}
               </Button>
             </div>
@@ -133,7 +133,7 @@ export function CookieConsentManager() {
       >
         <DialogContent
           dir={isRTL ? "rtl" : "ltr"}
-          className="max-h-[min(90vh,760px)] overflow-y-auto rounded-2xl border border-primary/15 bg-card shadow-2xl sm:max-w-xl"
+          className="max-h-[min(90vh,760px)] overflow-y-auto rounded-2xl border border-primary/15 bg-card shadow-lg sm:max-w-xl"
         >
           <DialogHeader className="text-start">
             <div className="flex items-center gap-2 text-primary">
@@ -176,7 +176,7 @@ export function CookieConsentManager() {
                   {t("consent.category.marketing_description")}
                 </p>
               </div>
-              <span className="shrink-0 rounded-full border border-border px-2.5 py-1 text-xs font-semibold text-muted-foreground">
+              <span className="shrink-0 rounded-md border border-border px-2.5 py-1 text-xs font-semibold text-muted-foreground">
                 {t("consent.not_used")}
               </span>
             </div>

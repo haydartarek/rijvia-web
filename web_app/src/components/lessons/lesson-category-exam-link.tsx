@@ -12,7 +12,7 @@ export function LessonCategoryExamLink({ category }: { category: HomeLessonCateg
   return (
     <Link href={`/exam?category=${category.categoryCode}`}
       aria-label={t("category_exam.start_named", { category: name })}
-      className="inline-flex min-h-9 items-center justify-center rounded-full border border-primary/25 bg-primary/5 px-4 py-2 text-center text-sm font-bold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary/25 bg-primary/5 px-4 py-2 text-center text-sm font-bold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
       {t("category_exam.start")}
     </Link>
   );

@@ -19,7 +19,7 @@ export default function RelatedLearningArticles({
   return (
     <section className="bg-muted/25 py-8" data-testid="related-learning-articles">
       <div className="container mx-auto px-4 sm:px-6">
-        <h2 className="flex items-center justify-center gap-2 text-center text-xl font-black">
+        <h2 className="flex items-center justify-center gap-2 text-center text-xl font-semibold">
           <BookOpenText className="h-5 w-5 text-primary" aria-hidden="true" />
           {translateMessage(locale, "blog.related_learning")}
         </h2>

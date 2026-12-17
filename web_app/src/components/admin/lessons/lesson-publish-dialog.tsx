@@ -59,7 +59,7 @@ export default function LessonPublishDialog({
       <DialogContent
         showCloseButton={!busy}
         dir={direction}
-        className="w-[calc(100vw-2rem)] max-w-lg rounded-3xl border border-border/60 bg-card p-0 shadow-2xl"
+        className="w-[calc(100vw-2rem)] max-w-lg rounded-3xl border border-border/60 bg-card p-0 shadow-lg"
       >
         <div className="p-6">
           <DialogHeader className="text-start">
@@ -69,7 +69,7 @@ export default function LessonPublishDialog({
               </span>
 
               <div className="min-w-0">
-                <DialogTitle className="text-start text-lg font-black">
+                <DialogTitle className="text-start text-lg font-semibold">
                   {t(
                     "admin.lessons.publish.title",
                   )}

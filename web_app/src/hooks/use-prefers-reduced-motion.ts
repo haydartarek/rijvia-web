@@ -14,6 +14,11 @@ function getSnapshot() {
   return window.matchMedia(REDUCED_MOTION_QUERY).matches;
 }
 
+/** For event handlers that need the answer once, without subscribing. */
+export function prefersReducedMotion() {
+  return window.matchMedia?.(REDUCED_MOTION_QUERY).matches ?? false;
+}
+
 export function usePrefersReducedMotion() {
   return useSyncExternalStore(subscribe, getSnapshot, () => false);
 }

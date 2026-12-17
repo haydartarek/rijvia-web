@@ -10,18 +10,14 @@ import {
   Card,
   CardContent,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  LEARNING_CARD_ACCENT_CLASS,
   LEARNING_CARD_CLASS,
-  LEARNING_CARD_TITLE_CLASS,
   LEARNING_PAGE_BACKGROUND_CLASS,
   LEARNING_PAGE_CONTAINER_CLASS,
-  LEARNING_SECTION_CLASS,
   PageHeroDescription,
   PageHeroTitle,
   PageSectionSurface,
@@ -48,6 +44,9 @@ import {
   RefreshCw,
   Shuffle,
   Trophy,
+  AlertTriangle,
+  Search,
+  TrafficCone,
 } from "lucide-react";
 
 type Lang = "en" | "ar" | "nl" | "fr";
@@ -87,8 +86,8 @@ function LoadingSpinner({ message }: { message?: string }) {
         <div className="relative mx-auto w-16 h-16">
           <div className="absolute inset-0 rounded-full border-4 border-primary/20" />
           <div className="absolute inset-0 rounded-full border-4 border-primary border-t-transparent animate-spin" />
-          <div className="absolute inset-0 flex items-center justify-center text-2xl">
-            🚦
+          <div className="absolute inset-0 flex items-center justify-center text-primary">
+            <TrafficCone className="h-6 w-6" aria-hidden="true" />
           </div>
         </div>
         <p className="text-base text-muted-foreground font-medium">
@@ -252,20 +251,20 @@ export default function PracticePage() {
               {!isLoading ? (
                 <Badge
                   variant="secondary"
-                  className="rounded-full border border-primary/10 bg-background/80 px-3 py-1 font-semibold text-secondary"
+                  className="rounded-md border border-primary/10 bg-background/80 px-3 py-1 font-semibold text-secondary"
                 >
                   {t("practice.signs.count", { count: totalSigns })}
                 </Badge>
               ) : null}
               <Badge
                 variant="secondary"
-                className="rounded-full border border-primary/10 bg-background/80 px-3 py-1 font-semibold text-secondary"
+                className="rounded-md border border-primary/10 bg-background/80 px-3 py-1 font-semibold text-secondary"
               >
                 {t("practice.hub.per_sign_questions")}
               </Badge>
               <Badge
                 variant="secondary"
-                className="rounded-full border border-primary/10 bg-background/80 px-3 py-1 font-semibold text-secondary"
+                className="rounded-md border border-primary/10 bg-background/80 px-3 py-1 font-semibold text-secondary"
               >
                 {t("practice.hub.three_levels")}
               </Badge>
@@ -274,7 +273,7 @@ export default function PracticePage() {
             <div className="flex w-full min-w-0 flex-col gap-3 sm:flex-row lg:me-6 lg:w-[260px] lg:flex-col">
               <Button
                 onClick={() => router.push("/traffic-signs")}
-                className="w-full min-w-0 flex-shrink-0 gap-2 whitespace-normal rounded-full bg-primary text-center font-bold text-primary-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-md active:translate-y-0"
+                className="w-full min-w-0 gap-2 sm:flex-1 lg:flex-none whitespace-normal rounded-md bg-primary text-center font-bold text-primary-foreground shadow-sm transition hover:bg-primary/90 hover:shadow-md"
                 size="lg"
               >
                 <BookOpen className="w-4 h-4" />
@@ -283,7 +282,7 @@ export default function PracticePage() {
               <Button
                 onClick={() => router.push("/practice/random")}
                 variant="outline"
-                className="w-full min-w-0 flex-shrink-0 gap-2 whitespace-normal rounded-full border-primary/15 bg-background/85 text-center font-semibold text-secondary shadow-sm ring-1 ring-primary/10 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:bg-primary/5 hover:text-primary hover:shadow-md active:translate-y-0"
+                className="w-full min-w-0 gap-2 sm:flex-1 lg:flex-none whitespace-normal rounded-md border-primary/15 bg-background/85 text-center font-semibold text-secondary shadow-sm ring-1 ring-primary/10 transition hover:border-primary/30 hover:bg-primary/5 hover:text-primary hover:shadow-md"
                 size="lg"
               >
                 <Shuffle className="w-4 h-4" />
@@ -308,7 +307,10 @@ export default function PracticePage() {
             className="mt-8 animate-in fade-in-50 duration-300"
           >
             <AlertDescription className="flex items-center justify-between">
-              <span>⚠️ {error || t("practice.load_error")}</span>
+              <span className="flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {error || t("practice.load_error")}
+              </span>
               <Button
                 size="sm"
                 variant="outline"
@@ -326,23 +328,21 @@ export default function PracticePage() {
 
 
         <PageSectionSurface
-          title={t("practice.title")}
-          description={t("practice.subtitle")}
-          className={`mt-8 ${LEARNING_SECTION_CLASS}`}
+          className="mt-8 border-0 bg-transparent p-0 shadow-none sm:p-0"
         >
           {isLoading ? (
             <LoadingSpinner message={t("practice.loading")} />
           ) : categories.length === 0 ? (
             <Card className="rounded-2xl border border-primary/10 bg-background/80 shadow-sm ring-1 ring-primary/[0.03]">
               <CardContent className="py-14 text-center space-y-3">
-                <div className="text-5xl">🔍</div>
+                <Search className="mx-auto h-10 w-10 text-muted-foreground" aria-hidden="true" />
                 <p className="text-muted-foreground font-medium">
                   {t("practice.signs.none")}
                 </p>
               </CardContent>
             </Card>
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {categories.map((cat) => {
                 const practicePct =
                   cat.signCount > 0
@@ -358,15 +358,14 @@ export default function PracticePage() {
                       openProtectedPractice(`/practice/${cat.code}`)
                     }
                   >
-                    <div className={LEARNING_CARD_ACCENT_CLASS} />
-                    <CardHeader className="min-w-0 p-4 pb-2 sm:p-5 sm:pb-2">
+                    <CardHeader className="min-w-0 p-3 pb-1">
                       <div
                         data-testid="practice-category-header"
                         className="flex min-w-0 items-center gap-3"
                       >
                         <div
                           data-testid="practice-category-icon"
-                          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-primary/10 bg-background p-2 shadow-sm sm:h-[72px] sm:w-[72px]"
+                          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-primary/10 bg-background p-2"
                         >
                           {cat.representativeImage ? (
                             <Image
@@ -375,10 +374,10 @@ export default function PracticePage() {
                               width={88}
                               height={88}
                               unoptimized
-                              className="h-9 w-9 object-contain sm:h-11 sm:w-11"
+                              className="h-9 w-9 object-contain"
                             />
                           ) : (
-                            <span className="text-xl font-extrabold tracking-tight text-primary">
+                            <span className="text-xl font-semibold tracking-tight text-primary">
                               {cat.code}
                             </span>
                           )}
@@ -387,21 +386,21 @@ export default function PracticePage() {
                         <div className="min-w-0 flex-1 text-start">
                           <span
                             data-testid="practice-category-code"
-                            className="block text-sm font-extrabold tracking-[0.2em] text-primary"
+                            className="block text-sm font-semibold tracking-[0.2em] text-primary"
                           >
                             {cat.code}
                           </span>
-                          <CardTitle
+                          <h2
                             data-testid="practice-category-title"
-                            className={LEARNING_CARD_TITLE_CLASS}
+                            className="max-w-full break-words text-base font-bold leading-snug text-foreground"
                           >
                             {cat.title}
-                          </CardTitle>
+                          </h2>
 
                           <Badge
                             data-testid="practice-category-count"
                             variant="secondary"
-                            className="mt-2.5 inline-flex max-w-full whitespace-normal break-words rounded-full border border-primary/15 bg-primary/5 px-3 py-1 text-center text-xs font-semibold text-primary"
+                            className="mt-1 inline-flex max-w-full whitespace-normal break-words rounded-md border-0 bg-transparent p-0 text-xs font-semibold text-muted-foreground"
                           >
                             {t("practice.signs.count", { count: cat.signCount })}
                           </Badge>
@@ -411,7 +410,7 @@ export default function PracticePage() {
                       </div>
                     </CardHeader>
 
-                    <CardContent className="flex min-w-0 flex-1 flex-col gap-4 px-4 pb-4 pt-0 sm:px-5 sm:pb-5">
+                    <CardContent className="flex min-w-0 flex-1 flex-col gap-3 px-3 pb-2 pt-0">
                       {isAuthenticated && (
                         <div className="grid grid-cols-2 gap-2">
                           <div
@@ -468,40 +467,45 @@ export default function PracticePage() {
                         data-testid="practice-category-progress"
                         className="mt-auto space-y-2"
                       >
-                        <div className="flex items-center justify-between gap-3 text-xs font-semibold">
-                          <span className="text-muted-foreground">
-                            {t("practice.progress")}
-                          </span>
-                          <span
-                            data-testid="practice-category-progress-value"
-                            className="shrink-0 text-primary"
-                          >
-                            {progressUnavailable ? "…" : `${practicePct}%`}
-                          </span>
-                        </div>
+                        {isAuthenticated && (
+                          <>
+                            <div className="flex items-center justify-between gap-3 text-xs font-semibold">
+                              <span className="text-muted-foreground">
+                                {t("practice.progress")}
+                              </span>
+                              <span
+                                data-testid="practice-category-progress-value"
+                                className="shrink-0 text-primary"
+                              >
+                                {progressUnavailable ? "…" : `${practicePct}%`}
+                              </span>
+                            </div>
 
-                        <div
-                          data-testid="practice-category-progress-bar"
-                          role="progressbar"
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                          aria-valuenow={
-                            progressUnavailable ? undefined : practicePct
-                          }
-                          aria-busy={progressUnavailable}
-                          className="h-1.5 w-full overflow-hidden rounded-full bg-primary/10"
-                        >
-                          <div
-                            className="h-full rounded-full bg-primary transition-all duration-500"
-                            style={{ width: `${practicePct}%` }}
-                          />
-                        </div>
+                            <div
+                              data-testid="practice-category-progress-bar"
+                              role="progressbar"
+                              aria-label={t("practice.progress")}
+                              aria-valuemin={0}
+                              aria-valuemax={100}
+                              aria-valuenow={
+                                progressUnavailable ? undefined : practicePct
+                              }
+                              aria-busy={progressUnavailable}
+                              className="h-1.5 w-full overflow-hidden rounded-full bg-primary/10"
+                            >
+                              <div
+                                className="h-full rounded-full bg-primary transition-[width] duration-500"
+                                style={{ width: `${practicePct}%` }}
+                              />
+                            </div>
+                          </>
+                        )}
 
                         <Button
                           data-testid="practice-category-action"
                           type="button"
-                          size="lg"
-                          className="h-11 min-h-11 w-full gap-2 rounded-full bg-primary font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 hover:shadow-md"
+                          variant="ghost"
+                          className="h-11 min-h-11 w-full gap-2 rounded-md font-bold text-primary hover:bg-primary/5 hover:text-primary"
                           disabled={isAuthLoading}
                           onClick={(event) => {
                             event.stopPropagation();
@@ -514,7 +518,6 @@ export default function PracticePage() {
                       </div>
                     </CardContent>
 
-                    <span className="pointer-events-none absolute -bottom-16 end-0 h-36 w-36 rounded-full bg-primary/10 opacity-0 blur-3xl transition-opacity group-hover:opacity-100" />
                   </Card>
                 );
               })}

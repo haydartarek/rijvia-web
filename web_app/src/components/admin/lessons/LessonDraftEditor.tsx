@@ -714,6 +714,28 @@ export default function LessonDraftEditor({
       );
     };
 
+  const updateSeoField =
+    (field: "title" | "description", value: string) => {
+      clearTransientStatus();
+      setDocument((current) => {
+        const localized = {
+          ...current.seo[contentLanguage],
+        };
+        if (value.trim()) {
+          localized[field] = value;
+        } else {
+          delete localized[field];
+        }
+        return {
+          ...current,
+          seo: {
+            ...current.seo,
+            [contentLanguage]: localized,
+          },
+        };
+      });
+    };
+
   const updatePageTitle =
     (
       pageNumber: number,
@@ -844,6 +866,21 @@ export default function LessonDraftEditor({
         );
       }
 
+      const invalidSeo = CONTENT_LANGUAGES.some(({ code }) =>
+        (["title", "description"] as const).some((field) => {
+          const value = document.seo[code]?.[field];
+          if (value == null) return false;
+          const limit = field === "title" ? 200 : 600;
+          return typeof value !== "string" || !value.trim() ||
+            value !== value.trim() || [...value].length > limit ||
+            /[<>\u0000-\u001F\u007F-\u009F]/u.test(value);
+        }),
+      );
+
+      if (invalidSeo) {
+        return t("admin.lessons.editor.validation_seo");
+      }
+
       return null;
     };
 
@@ -956,6 +993,8 @@ export default function LessonDraftEditor({
     document.lesson.description[
       contentLanguage
     ] ?? "";
+  const seoTitleValue = document.seo[contentLanguage]?.title ?? "";
+  const seoDescriptionValue = document.seo[contentLanguage]?.description ?? "";
 
   return (
     <AdminSectionCard
@@ -1082,7 +1121,7 @@ export default function LessonDraftEditor({
       </div>
 
       <div className="space-y-4 rounded-2xl border border-border/50 bg-background p-4">
-        <h3 className="font-black text-foreground">
+        <h3 className="font-semibold text-foreground">
           {t(
             "admin.lessons.editor.metadata_title",
           )}
@@ -1332,6 +1371,45 @@ export default function LessonDraftEditor({
         />
       </div>
 
+      <div className="space-y-4 rounded-2xl border border-border/50 bg-background p-4">
+        <div className="space-y-1">
+          <h3 className="font-semibold text-foreground">
+            {t("admin.lessons.editor.seo_heading")}
+          </h3>
+          <p className="text-xs leading-5 text-muted-foreground">
+            {t("admin.lessons.editor.seo_help")}
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <label htmlFor="lesson-seo-title" className="text-sm font-bold text-foreground">
+            {t("admin.lessons.editor.seo_title")}
+          </label>
+          <input
+            id="lesson-seo-title"
+            aria-label={t("admin.lessons.editor.seo_title")}
+            dir={fieldDirection}
+            value={seoTitleValue}
+            onChange={(event) => updateSeoField("title", event.target.value)}
+            className="h-10 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <label htmlFor="lesson-seo-description" className="text-sm font-bold text-foreground">
+            {t("admin.lessons.editor.seo_description")}
+          </label>
+          <textarea
+            id="lesson-seo-description"
+            aria-label={t("admin.lessons.editor.seo_description")}
+            dir={fieldDirection}
+            value={seoDescriptionValue}
+            onChange={(event) => updateSeoField("description", event.target.value)}
+            className="min-h-24 w-full resize-y rounded-md border border-input bg-transparent px-3 py-2 text-sm leading-6 shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          />
+        </div>
+      </div>
+
       <div className="space-y-4">
         {document.pages.map(
           (page) => {
@@ -1369,7 +1447,7 @@ export default function LessonDraftEditor({
                 className="space-y-4 rounded-2xl border border-border/50 bg-background p-4"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <h3 className="font-black text-foreground">
+                  <h3 className="font-semibold text-foreground">
                     {t(
                       "admin.lessons.editor.page_label",
                     )}{" "}
@@ -1505,6 +1583,9 @@ export default function LessonDraftEditor({
                     id={imageInputId}
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
+                    aria-label={`${t(
+                      "admin.lessons.editor.upload_image",
+                    )} ${page.pageNumber}`}
                     className="sr-only"
                     disabled={
                       uploadingPageNumber !==
@@ -1541,7 +1622,7 @@ export default function LessonDraftEditor({
                     />
                   ) : (
                     <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-muted/20 text-center">
-                      <ImageIcon className="h-8 w-8 text-muted-foreground/60" />
+                      <ImageIcon className="h-8 w-8 text-muted-foreground" />
 
                       <p className="text-sm font-semibold text-muted-foreground">
                         {t(

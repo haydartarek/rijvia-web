@@ -45,7 +45,7 @@ export function ExitConfirmDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="rounded-2xl">
         <DialogHeader>
-          <DialogTitle className="font-black">
+          <DialogTitle className="font-semibold">
             {t(
               context === "practice"
                 ? "practice.exit_title"

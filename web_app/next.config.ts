@@ -34,11 +34,14 @@ const nextConfig: NextConfig = {
 
   images: {
     formats: ["image/webp"],
+    // The image optimizer fetches any host listed here, so keep the list to the
+    // hosts the site really shows: YouTube thumbnails and our own domains.
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "**",
-      },
+      { protocol: "https", hostname: "i.ytimg.com" },
+      { protocol: "https", hostname: "img.youtube.com" },
+      { protocol: "https", hostname: "rijvia.be" },
+      { protocol: "https", hostname: "www.rijvia.be" },
+      { protocol: "https", hostname: "api.rijvia.be" },
     ],
   },
 

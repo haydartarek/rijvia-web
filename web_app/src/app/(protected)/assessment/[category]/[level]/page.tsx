@@ -119,12 +119,12 @@ function ResultsScreen({
               )}
             >
               <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-background text-xs font-black">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-background text-xs font-semibold">
                   {i + 1}
                 </span>
                 <span
                   className={cn(
-                    "ms-auto inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold",
+                    "ms-auto inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold",
                     a.answerState === "correct"
                       ? "border-emerald-200 bg-emerald-100 text-emerald-800"
                       : "border-red-200 bg-red-100 text-red-800",
@@ -191,7 +191,7 @@ function ResultsScreen({
         </Button>
         <Button variant="outline" asChild>
           <Link href={`/assessment/${slug}`} className="gap-2">
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
             {t("assessment.back_to_levels")}
           </Link>
         </Button>
@@ -372,7 +372,7 @@ function AssessmentQuizSession({
             href={`/assessment/${slug}`}
             className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
           </Link>
           <span className="text-sm text-muted-foreground">
             {current + 1} / {questions.length}
@@ -384,7 +384,7 @@ function AssessmentQuizSession({
       {/* Question */}
       {q && (
         <div className="space-y-4">
-          <p className="mx-auto max-w-3xl break-words text-center text-lg font-black leading-8 text-foreground sm:text-xl">
+          <p className="mx-auto max-w-3xl break-words text-center text-lg font-semibold leading-8 text-foreground sm:text-xl">
             {q.question}
           </p>
 

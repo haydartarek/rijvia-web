@@ -265,7 +265,7 @@ class _PlansScreenState extends State<PlansScreen> {
   }
 
   String _planLabel(String plan) => switch (plan) {
-    'RIJVIA_3_DAYS' => AppLocalizations.of(context).t('plans.three_days'),
+    'RIJVIA_2_WEEKS' => AppLocalizations.of(context).t('plans.two_weeks'),
     'RIJVIA_4_WEEKS' => AppLocalizations.of(context).t('plans.four_weeks'),
     _ => AppLocalizations.of(context).t('plans.one_week'),
   };

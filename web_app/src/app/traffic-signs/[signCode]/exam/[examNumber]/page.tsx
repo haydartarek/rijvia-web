@@ -22,11 +22,12 @@ import { resolveTrafficSignImage } from "@/lib/sign-image-resolver";
 import { apiClient, logApiError } from "@/lib/api";
 import { API_ENDPOINTS } from "@/lib/constants";
 import { useLanguage } from "@/contexts/language-context";
-import { cn } from "@/lib/utils";
+import { ExamLoadError } from "@/components/exam/exam-load-error";
+import { ExamTimer } from "@/components/exam/exam-timer";
+import { PageLoading } from "@/components/ui/page-loading";
 import {
   ArrowLeft,
   ArrowRight,
-  Clock,
   Lock,
   Flag,
 } from "lucide-react";
@@ -87,6 +88,8 @@ export default function ExamPage() {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [showExitDialog, setShowExitDialog] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [submitFailed, setSubmitFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [result, setResult] = useState<SignExamResult | null>(null);
   const [timeLeft, setTimeLeft] = useState(QUESTION_TIME);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -101,6 +104,7 @@ export default function ExamPage() {
     let cancelled = false;
     setLoading(true);
     setLocked(false);
+    setError(null);
 
     Promise.all([
       apiClient.get<TrafficSign>(
@@ -128,7 +132,7 @@ export default function ExamPage() {
     return () => {
       cancelled = true;
     };
-  }, [requestedCode, examNum, t]);
+  }, [requestedCode, examNum, reloadKey, t]);
 
   const questions = useMemo(() => examData?.questions ?? [], [examData]);
   const total = questions.length;
@@ -160,6 +164,7 @@ export default function ExamPage() {
     if (!examData || submitting || submissionInFlightRef.current) return;
     submissionInFlightRef.current = true;
     setSubmitting(true);
+    setSubmitFailed(false);
     const payload = questions
       .map((q) => ({
         questionId: q.id,
@@ -180,6 +185,7 @@ export default function ExamPage() {
       }
     } catch (err) {
       logApiError("Submit exam error", err);
+      setSubmitFailed(true);
     } finally {
       submissionInFlightRef.current = false;
       setSubmitting(false);
@@ -223,38 +229,11 @@ export default function ExamPage() {
   const questionCounter = `${currentIdx + 1} / ${total}`;
   const questionProgressPercent =
     total > 0 ? ((currentIdx + 1) / total) * 100 : 0;
-  const timerPillClass =
-    timeLeft >= 10
-      ? "text-green-700"
-      : timeLeft >= 5
-        ? "text-orange-600"
-        : "text-red-600 animate-pulse";
+  const timerTone = timeLeft >= 10 ? "normal" : timeLeft >= 5 ? "warning" : "urgent";
 
   // ── Loading ──
   if (loading) {
-    return (
-      <div
-        dir={isRTL ? "rtl" : "ltr"}
-        className="min-h-screen bg-gradient-to-b from-background via-background to-muted/35"
-      >
-        <div className="container mx-auto max-w-6xl px-4 py-6">
-          <PageHeroSurface>
-            <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-center">
-              <div className="mx-auto h-44 w-44 animate-pulse rounded-[1.75rem] bg-muted" />
-              <div className="space-y-4">
-                <div className="h-8 w-40 animate-pulse rounded-full bg-muted" />
-                <div className="h-14 w-2/3 animate-pulse rounded-2xl bg-muted" />
-                <div className="grid gap-3 md:grid-cols-3">
-                  <div className="h-28 animate-pulse rounded-[1.5rem] bg-muted" />
-                  <div className="h-28 animate-pulse rounded-[1.5rem] bg-muted" />
-                  <div className="h-28 animate-pulse rounded-[1.5rem] bg-muted" />
-                </div>
-              </div>
-            </div>
-          </PageHeroSurface>
-        </div>
-      </div>
-    );
+    return <PageLoading />;
   }
 
   // ── Locked ──
@@ -262,13 +241,13 @@ export default function ExamPage() {
     return (
       <div
         dir={isRTL ? "rtl" : "ltr"}
-        className="min-h-screen bg-gradient-to-b from-background via-background to-muted/35"
+        className="min-h-screen bg-background"
       >
         <div className="container mx-auto max-w-5xl px-4 py-6">
           <PageHeroSurface>
             <div className="mx-auto max-w-3xl space-y-6 text-center">
               <div className="flex justify-center">
-                <div className="flex h-20 w-20 items-center justify-center rounded-[1.75rem] bg-primary/10 text-primary ring-1 ring-primary/15">
+                <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-primary/10 text-primary ring-1 ring-primary/15">
                   <Lock className="h-10 w-10" />
                 </div>
               </div>
@@ -279,7 +258,7 @@ export default function ExamPage() {
                 </PageHeroDescription>
               </div>
               {sign && (
-                <div className="mx-auto w-fit rounded-[1.5rem] border border-border/60 bg-background/85 p-4 shadow-sm">
+                <div className="mx-auto w-fit rounded-3xl border border-border/60 bg-background/85 p-4 shadow-sm">
                   <div className="relative h-24 w-24">
                     <SignImage
                       src={resolveTrafficSignImage(sign)}
@@ -292,9 +271,9 @@ export default function ExamPage() {
                 <Button variant="outline" className="rounded-xl" asChild>
                   <Link href={`/traffic-signs/${signCode}`}>
                     {isRTL ? (
-                      <ArrowRight className="w-4 h-4 mr-2" />
+                      <ArrowRight className="w-4 h-4 me-2" />
                     ) : (
-                      <ArrowLeft className="w-4 h-4 mr-2" />
+                      <ArrowLeft className="w-4 h-4 me-2" />
                     )}
                     {t("sign_quiz.exam.back_to_sign")}
                   </Link>
@@ -315,34 +294,13 @@ export default function ExamPage() {
   // ── Error ──
   if (error || !sign || !examData) {
     return (
-      <div
-        dir={isRTL ? "rtl" : "ltr"}
-        className="min-h-screen bg-gradient-to-b from-background via-background to-muted/35"
-      >
-        <div className="container mx-auto max-w-4xl px-4 py-6">
-          <PageHeroSurface>
-            <div className="mx-auto max-w-2xl space-y-5 text-center">
-              <div className="space-y-2">
-                <PageHeroTitle>{t("common.error_title")}</PageHeroTitle>
-                <PageHeroDescription>
-                  {error || t("sign_quiz.error_load")}
-                </PageHeroDescription>
-              </div>
-              <div className="flex justify-center">
-                <Button variant="outline" className="rounded-xl" asChild>
-                  <Link href={`/traffic-signs/${signCode}`}>
-                    {isRTL ? (
-                      <ArrowRight className="w-4 h-4 mr-2" />
-                    ) : (
-                      <ArrowLeft className="w-4 h-4 mr-2" />
-                    )}
-                    {t("sign_quiz.exam.back_to_sign")}
-                  </Link>
-                </Button>
-              </div>
-            </div>
-          </PageHeroSurface>
-        </div>
+      <div dir={isRTL ? "rtl" : "ltr"}>
+        <ExamLoadError
+          message={error || t("sign_quiz.error_load")}
+          onRetry={() => setReloadKey((key) => key + 1)}
+          backHref={`/traffic-signs/${signCode}`}
+          backLabel={t("sign_quiz.exam.back_to_sign")}
+        />
       </div>
     );
   }
@@ -359,17 +317,7 @@ export default function ExamPage() {
       counter={questionCounter}
       difficultyLabel={t(`sign_quiz.${current.difficulty.toLowerCase()}`)}
       difficultyClassName="bg-primary/10 text-primary"
-      timerPill={
-        <div
-          className={cn(
-            "inline-flex items-center gap-1.5 text-[13px] font-black tabular-nums sm:text-sm",
-            timerPillClass,
-          )}
-        >
-          <Clock className="h-4 w-4" />
-          {timeLeft}s
-        </div>
-      }
+      timerPill={<ExamTimer seconds={timeLeft} tone={timerTone} />}
       progressPercent={questionProgressPercent}
       compactInformationBar
       afterCard={
@@ -392,7 +340,8 @@ export default function ExamPage() {
             className="w-full whitespace-normal px-3"
             asChild
           >
-            <Link href="/contact">
+            {/* A new tab keeps the answers of the running exam. */}
+            <Link href="/contact" target="_blank" rel="noopener noreferrer">
               <Flag className="h-4 w-4" />
               {t("practice_exam.report_question")}
             </Link>
@@ -410,13 +359,18 @@ export default function ExamPage() {
       <FocusedQuestionCard
         compactOptionGap
         compactMobile
+        feedback={submitFailed && !submitting ? (
+          <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm font-semibold text-destructive">
+            {t("exam.submit_failed")}
+          </p>
+        ) : null}
         footer={
           <Button
             data-testid="exam-next"
             size="lg"
             onClick={currentIdx < total - 1 ? () => setCurrentIdx((i) => i + 1) : handleForceSubmit}
-            disabled={submitting || !answers.has(current.id)}
-            className="w-full shadow-md shadow-primary/20"
+            disabled={submitting || (!answers.has(current.id) && !submitFailed)}
+            className="w-full shadow-md"
           >
             {currentIdx + 1 === total
               ? submitting ? t("sign_quiz.exam.submitting") : t("practice_exam.submit_btn")
@@ -426,7 +380,7 @@ export default function ExamPage() {
         }
         difficultyBadge={
           <span
-            className="inline-flex min-h-8 items-center rounded-full border border-primary/20 bg-primary/10 px-3 text-xs font-black text-primary"
+            className="inline-flex min-h-8 items-center rounded-md border border-primary/20 bg-primary/10 px-3 text-xs font-semibold text-primary"
           >
             {t(`sign_quiz.${current.difficulty.toLowerCase()}`)}
           </span>

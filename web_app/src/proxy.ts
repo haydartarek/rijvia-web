@@ -6,6 +6,7 @@ import {
   resolveRouteLocale,
 } from "@/lib/i18n-routing";
 import { isMissingPublishedArticle } from "@/lib/server/article-route-status";
+import { isMissingCatalogEntry } from "@/lib/server/catalog-route-status";
 import { STORAGE_KEYS } from "@/lib/constants";
 
 const PROTECTED_ROUTES = [
@@ -27,6 +28,7 @@ const AUTH_ROUTES = [
   "/forgot-password",
   "/reset-password",
 ];
+const SIGNED_IN_ALLOWED_AUTH_ROUTES = ["/reset-password"];
 function isValidTokenFormat(token: string | undefined): token is string {
   if (!token || token.length < 10) return false;
   const parts = token.split(".");
@@ -221,7 +223,8 @@ export default async function proxy(request: NextRequest) {
 
   if (
     (request.method === "GET" || request.method === "HEAD") &&
-    await isMissingPublishedArticle(pathname, locale)
+    ((await isMissingPublishedArticle(pathname, locale)) ||
+      (await isMissingCatalogEntry(pathname)))
   ) {
     return withRouteLocale(request, locale, pathname, true, 404);
   }
@@ -257,7 +260,12 @@ export default async function proxy(request: NextRequest) {
     return redirectToLogin(browserPathname, request, locale);
   }
 
-  if (matchesAny(pathname, AUTH_ROUTES) && hasValidToken) {
+  // A reset link from the email must work even when the visitor is already signed in.
+  if (
+    matchesAny(pathname, AUTH_ROUTES) &&
+    !matchesAny(pathname, SIGNED_IN_ALLOWED_AUTH_ROUTES) &&
+    hasValidToken
+  ) {
     return redirectTo("/dashboard", request, locale);
   }
 

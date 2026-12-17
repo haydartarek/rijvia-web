@@ -205,7 +205,7 @@ export function RecentActivityList({ activities }: { activities: Activity[] }) {
                       <p
                         data-testid="recent-activity-score"
                         dir="ltr"
-                        className="text-base font-black leading-none text-foreground"
+                        className="text-base font-semibold leading-none text-foreground"
                       >
                         {activity.score}%
                       </p>

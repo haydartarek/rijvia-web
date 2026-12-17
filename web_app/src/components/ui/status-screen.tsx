@@ -43,7 +43,7 @@ export function StatusScreen({
   return (
     <div
       className={cn(
-        "bg-[radial-gradient(circle_at_top_right,hsl(var(--brand-orange)/0.12),transparent_24%),radial-gradient(circle_at_bottom_left,hsl(var(--brand-navy)/0.12),transparent_28%),linear-gradient(180deg,hsl(var(--background))_0%,hsl(var(--muted)/0.35)_100%)]",
+        "rijvia-page-background",
         fullscreen ? "min-h-screen" : "min-h-[calc(100vh-74px)]",
       )}
       dir={dir}
@@ -55,7 +55,7 @@ export function StatusScreen({
         )}
       >
         <div className="grid w-full max-w-5xl grid-cols-1 gap-6 lg:grid-cols-[1.08fr_0.92fr]">
-          <section className="hidden min-w-0 rounded-[2.5rem] border border-border/60 bg-card/60 p-8 shadow-[0_30px_100px_rgba(15,23,42,0.12)] backdrop-blur xl:flex xl:flex-col xl:justify-between">
+          <section className="hidden min-w-0 rounded-3xl border border-border/60 bg-card/60 p-8 shadow-sm xl:flex xl:flex-col xl:justify-between">
             <div className="space-y-6">
               <div className="flex items-center gap-3">
                 <Image
@@ -68,7 +68,7 @@ export function StatusScreen({
                   priority
                 />
                 <div>
-                  <p className="text-[1.7rem] font-black tracking-tight">
+                  <p className="text-[1.7rem] font-semibold tracking-tight">
                     <span className="text-primary">Rij</span>
                     <span className="text-foreground">Via</span>
                   </p>
@@ -80,11 +80,11 @@ export function StatusScreen({
                 </div>
               </div>
 
-              <div className="rounded-[2rem] border border-border/60 bg-background/80 p-6 shadow-sm">
+              <div className="rounded-3xl border border-border/60 bg-background/80 p-6 shadow-sm">
                 <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                   {icon}
                 </div>
-                <h2 className="text-3xl font-black tracking-tight text-foreground">
+                <h2 className="text-3xl font-semibold tracking-tight text-foreground">
                   {title}
                 </h2>
                 <p className="mt-3 text-base leading-7 text-muted-foreground">
@@ -94,14 +94,14 @@ export function StatusScreen({
             </div>
 
             {asideNote ? (
-              <div className="rounded-[1.75rem] border border-primary/15 bg-primary/5 px-5 py-4 text-sm font-medium leading-6 text-muted-foreground">
+              <div className="rounded-3xl border border-primary/15 bg-primary/5 px-5 py-4 text-sm font-medium leading-6 text-muted-foreground">
                 {asideNote}
               </div>
             ) : null}
           </section>
 
           <section className="flex min-w-0 items-center">
-            <div className="min-w-0 w-full rounded-[2.25rem] border border-border/60 bg-card/95 p-6 shadow-[0_24px_80px_rgba(15,23,42,0.12)] backdrop-blur-sm sm:p-8">
+            <div className="min-w-0 w-full rounded-3xl border border-border/60 bg-card/95 p-6 shadow-sm sm:p-8">
               <div className="mb-8 flex items-center justify-center gap-3 xl:hidden">
                 <Image
                   src="/icons/icon-192.png"
@@ -112,18 +112,18 @@ export function StatusScreen({
                   className="rounded-2xl ring-1 ring-border/60"
                   priority
                 />
-                <p className="text-2xl font-black tracking-tight text-foreground">
+                <p className="text-2xl font-semibold tracking-tight text-foreground">
                   <span className="text-primary">Rij</span>
                   <span>Via</span>
                 </p>
               </div>
 
               <div className="mx-auto max-w-xl text-center">
-                <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-[1.75rem] bg-primary/10 text-primary shadow-sm ring-1 ring-primary/10">
+                <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-3xl bg-primary/10 text-primary shadow-sm ring-1 ring-primary/10">
                   {icon}
                 </div>
 
-                <h1 className="break-words text-3xl font-black tracking-tight text-foreground sm:text-4xl">
+                <h1 className="break-words text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
                   {title}
                 </h1>
                 <p className="mt-3 break-words text-base leading-7 text-muted-foreground sm:text-lg">
@@ -140,13 +140,13 @@ export function StatusScreen({
                 <StatusActionButton
                   action={primaryAction}
                   variant="default"
-                  className="min-h-12 h-auto flex-1 whitespace-normal rounded-[1.1rem] px-5 py-3 text-center text-sm font-bold"
+                  className="min-h-12 h-auto flex-1 whitespace-normal rounded-2xl px-5 py-3 text-center text-sm font-bold"
                 />
                 {secondaryAction ? (
                   <StatusActionButton
                     action={secondaryAction}
                     variant="outline"
-                    className="min-h-12 h-auto flex-1 whitespace-normal rounded-[1.1rem] px-5 py-3 text-center text-sm font-semibold"
+                    className="min-h-12 h-auto flex-1 whitespace-normal rounded-2xl px-5 py-3 text-center text-sm font-semibold"
                   />
                 ) : null}
               </div>

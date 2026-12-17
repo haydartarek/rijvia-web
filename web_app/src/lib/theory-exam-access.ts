@@ -96,3 +96,45 @@ export function resolvePreviewOptionState({
 
   return "neutral";
 }
+
+/**
+ * True only for the backend's canonical "exam time ran out" answer: HTTP 409
+ * with error "ExamExpiredException". Other 409s (for example ExamNotActive) and
+ * network failures are not expiry.
+ */
+/**
+ * HTTP 409 ExamNotActiveException: the attempt is already closed (submitted,
+ * abandoned, expired or finished in another tab), so it accepts no more answers.
+ */
+export function isExamNotActiveError(error: unknown): boolean {
+  const response = (
+    error as { response?: { status?: number; data?: unknown } } | null | undefined
+  )?.response;
+
+  return (
+    response?.status === 409 &&
+    Boolean(
+      response.data &&
+        typeof response.data === "object" &&
+        (response.data as { error?: unknown }).error === "ExamNotActiveException",
+    )
+  );
+}
+
+export function isExamExpiredError(error: unknown): boolean {
+  const response = (
+    error as { response?: { status?: number; data?: unknown } } | null | undefined
+  )?.response;
+
+  if (response?.status !== 409) {
+    return false;
+  }
+
+  const data = response.data;
+
+  return Boolean(
+    data &&
+      typeof data === "object" &&
+      (data as { error?: unknown }).error === "ExamExpiredException",
+  );
+}

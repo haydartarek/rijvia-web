@@ -8,8 +8,11 @@ import AdminLessonEditorPage from "./page";
 import {
   getAdminLesson,
   getAdminLessonVersions,
+  discardAdminLessonDraft,
   getOrCreateAdminLessonDraft,
   publishAdminLesson,
+  reconcileAdminLesson,
+  restoreAdminLessonVersion,
 } from "@/lib/admin-lessons";
 import {
   isServiceUnavailable,
@@ -35,6 +38,12 @@ jest.mock(
     saveAdminLessonDraft:
       jest.fn(),
     publishAdminLesson:
+      jest.fn(),
+    reconcileAdminLesson:
+      jest.fn(),
+    discardAdminLessonDraft:
+      jest.fn(),
+    restoreAdminLessonVersion:
       jest.fn(),
   }),
 );
@@ -94,6 +103,19 @@ const mockedGetOrCreateAdminLessonDraft =
 const mockedPublishAdminLesson =
   publishAdminLesson as jest.MockedFunction<
     typeof publishAdminLesson
+  >;
+
+const mockedDiscard =
+  discardAdminLessonDraft as jest.MockedFunction<
+    typeof discardAdminLessonDraft
+  >;
+const mockedReconcile =
+  reconcileAdminLesson as jest.MockedFunction<
+    typeof reconcileAdminLesson
+  >;
+const mockedRestore =
+  restoreAdminLessonVersion as jest.MockedFunction<
+    typeof restoreAdminLessonVersion
   >;
 
 const mockedIsServiceUnavailable =
@@ -214,6 +236,102 @@ describe(
       mockedPublishAdminLesson.mockReset();
       mockedIsServiceUnavailable.mockReset();
       mockedIsServiceUnavailable.mockReturnValue(false);
+    });
+
+    it("offers to adopt public content only when the version history drifted, then reloads", async () => {
+      mockedGetAdminLesson
+        .mockResolvedValueOnce({ ...lesson, versionConsistent: false })
+        .mockResolvedValueOnce({ ...lesson, versionConsistent: true });
+      mockedReconcile.mockResolvedValue({
+        id: 3,
+        versionNumber: 3,
+        source: "CONTENT_RELEASE",
+        changeNote: null,
+        publishedByUserId: null,
+        publishedAt: "2026-12-10T10:00:00Z",
+      });
+
+      render(<AdminLessonEditorPage />);
+
+      fireEvent.click(
+        await screen.findByRole("button", {
+          name: "admin.lessons.reconcile.action",
+        }),
+      );
+
+      await waitFor(() =>
+        expect(mockedReconcile).toHaveBeenCalledWith("TH01"),
+      );
+      expect(
+        await screen.findByText("admin.lessons.reconcile.success"),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", {
+          name: "admin.lessons.reconcile.action",
+        }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("discards an open draft with its revision after confirmation", async () => {
+      jest.spyOn(window, "confirm").mockReturnValue(true);
+      mockedGetAdminLesson
+        .mockResolvedValueOnce({ ...lesson, draft })
+        .mockResolvedValueOnce({ ...lesson, draft: null });
+      mockedDiscard.mockResolvedValue(undefined);
+
+      render(<AdminLessonEditorPage />);
+
+      fireEvent.click(
+        await screen.findByRole("button", {
+          name: "admin.lessons.draft.discard",
+        }),
+      );
+
+      await waitFor(() =>
+        expect(mockedDiscard).toHaveBeenCalledWith("TH01", 0),
+      );
+      expect(
+        await screen.findByText("admin.lessons.draft.discard_success"),
+      ).toBeInTheDocument();
+    });
+
+    it("shows no adopt button for a consistent lesson", async () => {
+      mockedGetAdminLesson.mockResolvedValue({ ...lesson, versionConsistent: true });
+
+      render(<AdminLessonEditorPage />);
+
+      await screen.findByRole("heading", { name: "Priority and intersections", level: 1 });
+      expect(
+        screen.queryByRole("button", {
+          name: "admin.lessons.reconcile.action",
+        }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("restores an older version as a draft but not the current one", async () => {
+      const versions = [2, 1].map((versionNumber) => ({
+        id: versionNumber,
+        versionNumber,
+        source: "CMS",
+        changeNote: null,
+        publishedByUserId: 1,
+        publishedAt: "2026-12-10T10:00:00Z",
+      }));
+      mockedGetAdminLesson.mockResolvedValue({ ...lesson, versionConsistent: true });
+      mockedGetAdminLessonVersions.mockResolvedValue(versions as never);
+      mockedRestore.mockResolvedValue({ ...draft, baseVersionNumber: 2 });
+
+      render(<AdminLessonEditorPage />);
+
+      const restoreButtons = await screen.findAllByRole("button", {
+        name: "admin.lessons.history.restore",
+      });
+      expect(restoreButtons).toHaveLength(1);
+      fireEvent.click(restoreButtons[0]);
+
+      await waitFor(() =>
+        expect(mockedRestore).toHaveBeenCalledWith("TH01", 1),
+      );
     });
 
     it(

@@ -1,6 +1,6 @@
 import { getRequestLocale } from "@/lib/server/request-locale";
 import { buildLocalizedUrl } from "@/lib/i18n-routing";
-import { getLocalizedLessonSeo } from "@/lib/learning-seo-copy";
+import { getLocalizedLessonSeo, getPublishedLessonSeo } from "@/lib/learning-seo-copy";
 import { serializeJsonLd, toMetadataDescription } from "@/lib/seo";
 import {
   DEFAULT_APP_URL,
@@ -18,7 +18,9 @@ export default async function LessonStructuredData({
   const copy = getLocalizedLessonSeo(lesson, locale);
   const lessonPath = `/lessons/${encodeURIComponent(lesson.lessonCode)}`;
   const canonical = buildLocalizedUrl(lessonPath, locale, APP_URL);
-  const description = toMetadataDescription(copy.description, copy.fallbackDescription);
+  // Same precedence as the meta description: published CMS SEO first.
+  const description = getPublishedLessonSeo(lesson, locale).description
+    ?? toMetadataDescription(copy.description, copy.fallbackDescription);
   const breadcrumbItems = [
     {
       "@type": "ListItem",

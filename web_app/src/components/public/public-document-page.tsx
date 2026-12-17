@@ -80,7 +80,7 @@ export function PublicDocumentPage({
               <p className="break-words text-sm font-bold text-primary [overflow-wrap:anywhere]">
                 {document.eyebrow}
               </p>
-              <h1 className="mt-1 max-w-full break-words text-2xl font-black tracking-normal [overflow-wrap:anywhere] sm:text-4xl">
+              <h1 className="mt-1 max-w-full break-words text-2xl font-semibold tracking-normal [overflow-wrap:anywhere] sm:text-4xl">
                 {document.title}
               </h1>
               <p className="mt-2 break-words text-sm text-muted-foreground [overflow-wrap:anywhere]">
@@ -104,7 +104,7 @@ export function PublicDocumentPage({
               >
                 <h2
                   id={headingId}
-                  className="break-words text-xl font-black tracking-normal [overflow-wrap:anywhere]"
+                  className="break-words text-xl font-semibold tracking-normal [overflow-wrap:anywhere]"
                 >
                   {section.title}
                 </h2>

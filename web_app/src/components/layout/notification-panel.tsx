@@ -43,70 +43,70 @@ interface TypeConfig {
 const TYPE_CONFIG: Record<string, TypeConfig> = {
   EXAM_PASSED: {
     icon: Trophy,
-    iconClass: "text-green-600",
+    iconClass: "text-green-700 dark:text-green-400",
     dotClass: "bg-green-500",
   },
   EXAM_FAILED: {
     icon: BookX,
-    iconClass: "text-red-500",
+    iconClass: "text-red-600 dark:text-red-400",
     dotClass: "bg-red-500",
   },
   EXAM_RESULT: {
     icon: Trophy,
-    iconClass: "text-blue-600",
+    iconClass: "text-blue-700 dark:text-blue-400",
     dotClass: "bg-blue-500",
   },
   WEAK_AREA: {
     icon: AlertTriangle,
-    iconClass: "text-amber-500",
+    iconClass: "text-amber-700 dark:text-amber-400",
     dotClass: "bg-amber-400",
   },
   STREAK_ACHIEVED: {
     icon: Flame,
-    iconClass: "text-orange-500",
+    iconClass: "text-orange-700 dark:text-orange-400",
     dotClass: "bg-orange-400",
   },
   ACHIEVEMENT: {
     icon: Star,
-    iconClass: "text-yellow-500",
+    iconClass: "text-yellow-700 dark:text-yellow-400",
     dotClass: "bg-yellow-400",
   },
   STUDY_REMINDER: {
     icon: Bell,
-    iconClass: "text-blue-500",
+    iconClass: "text-blue-700 dark:text-blue-400",
     dotClass: "bg-blue-400",
   },
-  SYSTEM: { icon: Info, iconClass: "text-slate-500", dotClass: "bg-slate-400" },
+  SYSTEM: { icon: Info, iconClass: "text-slate-600 dark:text-slate-400", dotClass: "bg-slate-400" },
   ADMIN_NEW_USER: {
     icon: UserPlus,
-    iconClass: "text-emerald-600",
+    iconClass: "text-emerald-700 dark:text-emerald-400",
     dotClass: "bg-emerald-500",
   },
   ADMIN_EXAM_STATS: {
     icon: BarChart2,
-    iconClass: "text-violet-600",
+    iconClass: "text-violet-700 dark:text-violet-400",
     dotClass: "bg-violet-500",
   },
   ADMIN_PLATFORM_ALERT: {
     icon: Megaphone,
-    iconClass: "text-rose-600",
+    iconClass: "text-rose-700 dark:text-rose-400",
     dotClass: "bg-rose-500",
   },
   LESSON_PROGRESS: {
     icon: BookOpen,
-    iconClass: "text-teal-600",
+    iconClass: "text-teal-700 dark:text-teal-400",
     dotClass: "bg-teal-500",
   },
   NEXT_STEP: {
     icon: ArrowRight,
-    iconClass: "text-cyan-600",
+    iconClass: "text-cyan-700 dark:text-cyan-400",
     dotClass: "bg-cyan-500",
   },
 };
 
 const DEFAULT_CFG: TypeConfig = {
   icon: Info,
-  iconClass: "text-slate-500",
+  iconClass: "text-slate-600 dark:text-slate-400",
   dotClass: "bg-slate-400",
 };
 
@@ -169,19 +169,10 @@ export function NotificationPanel() {
       const diff = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
       if (diff < 60) return t("notif.time_just_now");
       if (diff < 3600)
-        return t("notif.time_minutes").replace(
-          "{n}",
-          String(Math.floor(diff / 60)),
-        );
+        return t("notif.time_minutes", { n: Math.floor(diff / 60) });
       if (diff < 86400)
-        return t("notif.time_hours").replace(
-          "{n}",
-          String(Math.floor(diff / 3600)),
-        );
-      return t("notif.time_days").replace(
-        "{n}",
-        String(Math.floor(diff / 86400)),
-      );
+        return t("notif.time_hours", { n: Math.floor(diff / 3600) });
+      return t("notif.time_days", { n: Math.floor(diff / 86400) });
     },
     [t],
   );
@@ -197,6 +188,16 @@ export function NotificationPanel() {
     };
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
+  }, [isOpen]);
+
+  // ── Escape closes the panel ───────────────────────────
+  useEffect(() => {
+    if (!isOpen) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
   }, [isOpen]);
 
   // ── Load + auto-mark-all-read when panel opens ────────
@@ -299,9 +300,9 @@ export function NotificationPanel() {
         variant="ghost"
         size="sm"
         className={cn(
-          "relative h-11 w-11 rounded-full border border-border/70 bg-card p-0 shadow-sm transition-all duration-200",
+          "relative h-11 w-11 rounded-full border border-border/70 bg-card p-0 shadow-sm transition duration-200",
           isOpen
-            ? "border-primary/20 bg-primary/10 text-primary shadow-primary/10"
+            ? "border-primary/20 bg-primary/10 text-primary"
             : "text-muted-foreground hover:border-primary/20 hover:bg-muted/50 hover:text-primary",
         )}
         aria-label={
@@ -309,26 +310,26 @@ export function NotificationPanel() {
             ? `${t("notif.title")} (${unreadCount} ${t("notif.unread_label")})`
             : t("notif.title")
         }
+        aria-expanded={isOpen}
+        aria-haspopup="dialog"
         onClick={isOpen ? () => setIsOpen(false) : openPanel}
       >
         <Bell
           className={cn(
-            "h-[18px] w-[18px] transition-all duration-200",
+            "h-[18px] w-[18px] transition duration-200",
             isOpen ? "text-primary" : "text-muted-foreground",
-            unreadCount > 0 && !isOpen && "animate-[wiggle_1s_ease-in-out]",
+            unreadCount > 0 && !isOpen && "motion-safe:animate-[wiggle_1s_ease-in-out]",
           )}
         />
         {unreadCount > 0 && (
           <>
-            {/* Pulse ring */}
-            <span className="absolute -right-0.5 -top-0.5 h-[18px] w-[18px] rounded-full bg-red-500/30 animate-ping" />
             {/* Badge */}
             <span
               className={cn(
-                "absolute -right-1 -top-1 flex min-w-[18px] h-[18px] items-center justify-center",
-                "rounded-full bg-gradient-to-br from-red-500 to-rose-600",
-                "px-1 text-[10px] font-black leading-none text-white",
-                "shadow-md shadow-red-500/40 ring-[1.5px] ring-background",
+                "absolute -end-1 -top-1 flex min-w-[18px] h-[18px] items-center justify-center",
+                "rounded-full bg-red-600",
+                "px-1 text-[10px] font-semibold leading-none text-white",
+                "shadow-md ring-[1.5px] ring-background",
               )}
             >
               {badgeCount}
@@ -341,22 +342,24 @@ export function NotificationPanel() {
       {isOpen && (
         <div
           data-testid="notification-popover" dir={language === "ar" ? "rtl" : "ltr"}
+          role="dialog"
+          aria-label={t("notif.title")}
           className={cn(
             "fixed inset-x-2 top-[70px] z-50 w-auto max-w-none sm:absolute sm:inset-x-auto sm:end-0 sm:top-[calc(100%+10px)] sm:w-[28rem] sm:max-w-[calc(100vw-1rem)]",
             "rounded-2xl border border-border/70 bg-card",
-            "p-3 shadow-xl",
+            "p-3 shadow-md",
             "animate-in fade-in-0 zoom-in-95 duration-150",
           )}
         >
           {/* Header */}
-          <div className="mb-2 flex items-center justify-between rounded-[1.25rem] border border-border/60 bg-muted/35 px-3.5 py-3">
+          <div className="mb-2 flex items-center justify-between rounded-2xl border border-border/60 bg-muted/35 px-3.5 py-3">
             <div className="flex items-center gap-2">
               <Bell className="h-4 w-4 text-primary" />
-              <span className="text-sm font-black text-foreground">
+              <span className="text-sm font-semibold text-foreground">
                 {t("notif.title")}
               </span>
               {unreadCount > 0 && (
-                <span className="rounded-full border border-red-200/70 bg-red-50 px-2 py-0.5 text-[10px] font-black text-red-600">
+                <span className="rounded-full border border-red-200/70 bg-red-50 px-2 py-0.5 text-[10px] font-semibold text-red-700 dark:border-red-400/30 dark:bg-red-500/10 dark:text-red-300">
                   {badgeCount} {t("notif.badge_new")}
                 </span>
               )}
@@ -385,12 +388,12 @@ export function NotificationPanel() {
           <div className="max-h-[420px] overflow-y-auto px-0.5">
             {isLoading ? (
               // Loading state
-              <div className="flex items-center justify-center rounded-[1.2rem] border border-border/50 bg-background/70 py-10">
+              <div className="flex items-center justify-center rounded-2xl border border-border/50 bg-background/70 py-10">
                 <Loader2 className="h-5 w-5 animate-spin text-primary" />
               </div>
             ) : items.length === 0 && !hasRequestError ? (
               // Empty state
-              <div className="flex flex-col items-center gap-2 rounded-[1.2rem] border border-border/50 bg-background/70 py-10 text-center">
+              <div className="flex flex-col items-center gap-2 rounded-2xl border border-border/50 bg-background/70 py-10 text-center">
                 <div className="flex h-12 w-12 items-center justify-center rounded-full border border-border/60 bg-muted/60 shadow-sm">
                   <CheckCheck className="h-6 w-6 text-muted-foreground" />
                 </div>
@@ -472,7 +475,7 @@ export function NotificationPanel() {
                         {!notif.isRead && (
                           <span
                             className={cn(
-                              "absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full",
+                              "absolute -end-0.5 -top-0.5 h-2.5 w-2.5 rounded-full",
                               cfg.dotClass,
                               "ring-2 ring-background",
                             )}
@@ -498,7 +501,7 @@ export function NotificationPanel() {
                         >
                           {displayMessage}
                         </p>
-                        <p className="mt-2 text-xs leading-5 text-muted-foreground/80">
+                        <p className="mt-2 text-xs leading-5 text-muted-foreground">
                           {timeAgo(notif.createdAt)}
                         </p>
                       </div>
@@ -510,6 +513,7 @@ export function NotificationPanel() {
                       {notif.link ? (
                         <Link
                           href={notif.link}
+                          className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                           onClick={() => {
                             void handleItemClick(notif, true);
                           }}
@@ -528,7 +532,7 @@ export function NotificationPanel() {
 
           {/* Footer */}
           {canShowLatest && (
-            <div className="mt-2 rounded-[1.15rem] border border-border/60 bg-muted/30 px-3 py-2.5">
+            <div className="mt-2 rounded-2xl border border-border/60 bg-muted/30 px-3 py-2.5">
               <Button
                 data-testid="show-latest-notifications"
                 type="button"

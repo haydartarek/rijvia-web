@@ -75,7 +75,7 @@ function SectionHeader({
       >
         {icon}
       </div>
-      <CardTitle className="min-w-0 text-lg font-black [overflow-wrap:anywhere]">
+      <CardTitle className="min-w-0 text-lg font-semibold [overflow-wrap:anywhere]">
         {title}
       </CardTitle>
     </div>
@@ -162,12 +162,13 @@ export function ProfilePageContent({
     }
   };
 
-  // Dynamic stats fetched from the backend
-  const [stats, setStats] = useState({
-    examsCount: 0,
-    avgScore: 0,
-    practiceCount: 0,
-  });
+  // Dynamic stats fetched from the backend. Null until they arrive, so a failed
+  // request never reads as "no exams taken".
+  const [stats, setStats] = useState<{
+    examsCount: number;
+    avgScore: number;
+    practiceCount: number;
+  } | null>(null);
 
   useEffect(() => {
     getOverallProgress()
@@ -178,9 +179,7 @@ export function ProfilePageContent({
           practiceCount: data.totalAttempted ?? 0,
         });
       })
-      .catch(() => {
-        /* keep defaults */
-      });
+      .catch((err) => logApiError("Failed to load profile statistics", err));
   }, []);
 
   useEffect(() => {
@@ -241,7 +240,7 @@ export function ProfilePageContent({
       );
 
       await fetchUser();
-      toast.success("Profile updated successfully!");
+      toast.success(t("profile.update_success"));
       setIsEditing(false);
     } catch (err) {
       logApiError("Failed to update profile", err);
@@ -252,7 +251,7 @@ export function ProfilePageContent({
             err as {
               response?: { data?: { message?: string; error?: string } };
             }
-          ).response?.data?.message || "Failed to update profile";
+          ).response?.data?.message || t("profile.update_failed");
         toast.error(errorMessage);
       }
     } finally {
@@ -327,10 +326,10 @@ export function ProfilePageContent({
           )}
 
           {/* ── Hero Banner ── */}
-          <PageHeroSurface className="rounded-[30px] border-border/50 bg-card/80">
+          <PageHeroSurface className="rounded-3xl border-border/50 bg-card/80">
             <div className="flex min-w-0 flex-col items-center gap-5 sm:flex-row sm:items-end">
               {/* Avatar */}
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-3xl font-black text-primary shadow-sm sm:h-24 sm:w-24 sm:text-4xl">
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-3xl font-semibold text-primary shadow-sm sm:h-24 sm:w-24 sm:text-4xl">
                 {initials ? (
                   initials
                 ) : (
@@ -341,7 +340,7 @@ export function ProfilePageContent({
               {/* Info */}
               <div className="min-w-0 flex-1 space-y-1 text-center sm:text-start">
                 {isAdmin && (
-                  <p className="text-xs font-black uppercase text-primary">
+                  <p className="text-xs font-semibold text-primary">
                     {t("profile.admin_profile_title")}
                   </p>
                 )}
@@ -350,12 +349,12 @@ export function ProfilePageContent({
                   @{user.username}
                 </PageHeroDescription>
                 <div className="flex flex-wrap items-center justify-center gap-2 pt-1 sm:justify-start">
-                  <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-0.5 text-xs font-semibold text-primary ring-1 ring-primary/20">
+                  <span className="inline-flex items-center rounded-md bg-primary/10 px-3 py-0.5 text-xs font-semibold text-primary ring-1 ring-primary/20">
                     {roleLabel}
                   </span>
                   <span
                     className={cn(
-                      "inline-flex items-center rounded-full px-3 py-0.5 text-xs font-semibold ring-1",
+                      "inline-flex items-center rounded-md px-3 py-0.5 text-xs font-semibold ring-1",
                       user.emailVerified
                         ? "bg-green-500/10 text-green-600 ring-green-500/20 dark:text-green-400"
                         : "bg-amber-500/10 text-amber-700 ring-amber-500/20",
@@ -370,7 +369,7 @@ export function ProfilePageContent({
 
               {/* Member since */}
               <div className="hidden sm:block text-end">
-                <p className="text-xs font-semibold uppercase text-muted-foreground">
+                <p className="text-xs font-semibold text-muted-foreground">
                   {t("profile.member_since_label")}
                 </p>
                 <p className="text-foreground font-bold mt-0.5">
@@ -385,7 +384,7 @@ export function ProfilePageContent({
             {/* ── Left sidebar ── */}
             <div className="order-2 min-w-0 space-y-6">
               {/* Stats */}
-              <Card className="rounded-[24px] border-border/50 bg-card/90 shadow-sm">
+              <Card className="rounded-3xl border-border/50 bg-card/90 shadow-sm">
                 <CardHeader className="pb-3">
                   <SectionHeader
                     icon={<BarChart2 className="w-4 h-4" />}
@@ -395,19 +394,19 @@ export function ProfilePageContent({
                 <CardContent className="grid grid-cols-1 gap-3">
                   <PageMetricCard
                     icon={<Trophy className="h-4 w-4" />}
-                    value={String(stats.examsCount)}
+                    value={stats ? String(stats.examsCount) : "—"}
                     label={t("profile.stat_exams_taken")}
                     tone="warning"
                   />
                   <PageMetricCard
                     icon={<Target className="h-4 w-4" />}
-                    value={`${Math.round(stats.avgScore)}%`}
+                    value={stats ? `${Math.round(stats.avgScore)}%` : "—"}
                     label={t("profile.stat_avg_score")}
                     tone="success"
                   />
                   <PageMetricCard
                     icon={<Flame className="h-4 w-4" />}
-                    value={String(stats.practiceCount)}
+                    value={stats ? String(stats.practiceCount) : "—"}
                     label={t("profile.stat_practice_qs")}
                     tone="primary"
                   />
@@ -415,7 +414,7 @@ export function ProfilePageContent({
               </Card>
 
               {/* Account Status */}
-              <Card className="rounded-[24px] border-border/50 bg-card/90 shadow-sm">
+              <Card className="rounded-3xl border-border/50 bg-card/90 shadow-sm">
                 <CardHeader className="pb-3">
                   <SectionHeader
                     icon={<ShieldCheck className="w-4 h-4" />}
@@ -473,7 +472,7 @@ export function ProfilePageContent({
 
 
 
-              {!isPrivileged && <Card className="rounded-[24px] border-border/50 bg-card/90 shadow-sm">
+              {!isPrivileged && <Card className="rounded-3xl border-border/50 bg-card/90 shadow-sm">
                 <CardHeader className="pb-3">
                   <SectionHeader
                     icon={<ShieldCheck className="w-4 h-4" />}
@@ -523,7 +522,7 @@ export function ProfilePageContent({
             {/* ── Right main content ── */}
             <div className="order-1 min-w-0 space-y-6 lg:col-span-2">
               {/* Personal Information */}
-              <Card className="rounded-[24px] border-border/50 bg-card/90 shadow-sm">
+              <Card className="rounded-3xl border-border/50 bg-card/90 shadow-sm">
                 <CardHeader className="pb-4">
                   <div className="flex min-w-0 flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <SectionHeader
@@ -535,7 +534,7 @@ export function ProfilePageContent({
                         variant="outline"
                         size="sm"
                         onClick={() => setIsEditing(true)}
-                        className="h-8 w-full gap-1.5 text-xs transition-all hover:border-primary/30 hover:bg-primary/5 sm:w-auto"
+                        className="h-8 w-full gap-1.5 text-xs transition hover:border-primary/30 hover:bg-primary/5 sm:w-auto"
                       >
                         <Pencil className="w-3 h-3" /> {t("profile.edit")}
                       </Button>
@@ -559,12 +558,12 @@ export function ProfilePageContent({
                       <div key={id} className="space-y-1.5">
                         <Label
                           htmlFor={id}
-                          className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                          className="text-xs font-semibold text-muted-foreground"
                         >
                           {label}
                         </Label>
                         <div className="relative">
-                          <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/50" />
+                          <User className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/50" />
                           <Input
                             id={id}
                             name={id}
@@ -579,7 +578,7 @@ export function ProfilePageContent({
                               })
                             }
                             disabled={!isEditing}
-                            className="pl-9 h-10 disabled:bg-muted/30 disabled:text-foreground/70"
+                            className="ps-9 h-10 disabled:bg-muted/30 disabled:text-foreground/70"
                           />
                         </div>
                       </div>
@@ -589,12 +588,12 @@ export function ProfilePageContent({
                   <div className="space-y-1.5">
                     <Label
                       htmlFor="email"
-                      className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                      className="text-xs font-semibold text-muted-foreground"
                     >
                       {t("profile.label_email")}
                     </Label>
                     <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/50" />
+                      <Mail className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/50" />
                       <Input
                         id="email"
                         name="email"
@@ -605,7 +604,7 @@ export function ProfilePageContent({
                           setFormData({ ...formData, email: e.target.value })
                         }
                         disabled={!isEditing}
-                        className="pl-9 h-10 disabled:bg-muted/30 disabled:text-foreground/70"
+                        className="ps-9 h-10 disabled:bg-muted/30 disabled:text-foreground/70"
                       />
                     </div>
                   </div>
@@ -613,19 +612,19 @@ export function ProfilePageContent({
                   <div className="space-y-1.5">
                     <Label
                       htmlFor="username"
-                      className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                      className="text-xs font-semibold text-muted-foreground"
                     >
                       {t("profile.label_username")}
                     </Label>
                     <div className="relative">
-                      <AtSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/50" />
+                      <AtSign className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/50" />
                       <Input
                         id="username"
                         name="username"
                         autoComplete="username"
                         value={formData.username}
                         disabled
-                        className="pl-9 h-10 bg-muted/50 text-muted-foreground"
+                        className="ps-9 h-10 bg-muted/50 text-muted-foreground"
                       />
                     </div>
                     <p className="text-xs text-muted-foreground">
@@ -639,7 +638,7 @@ export function ProfilePageContent({
                         onClick={handleSave}
                         disabled={isSaving}
                         size="sm"
-                        className="gap-2 shadow-md shadow-primary/20"
+                        className="gap-2 shadow-md"
                       >
                         {isSaving ? (
                           <>
@@ -685,7 +684,7 @@ export function ProfilePageContent({
               </Card>
 
               {/* Language Preferences */}
-              <Card className="rounded-[24px] border-border/50 bg-card/90 shadow-sm">
+              <Card className="rounded-3xl border-border/50 bg-card/90 shadow-sm">
                 <CardHeader className="pb-4">
                   <SectionHeader
                     icon={<Globe className="w-4 h-4" />}
@@ -695,7 +694,7 @@ export function ProfilePageContent({
                 <CardContent className="space-y-3">
                   <Label
                     id="language-label"
-                    className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                    className="text-xs font-semibold text-muted-foreground"
                   >
                     {t("profile.label_preferred_language")}
                   </Label>
@@ -729,7 +728,7 @@ export function ProfilePageContent({
               {isPrivileged && (
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {isPrivileged && (
-                <Card className="rounded-[24px] border-border/50 bg-card/90 shadow-sm">
+                <Card className="rounded-3xl border-border/50 bg-card/90 shadow-sm">
                   <CardHeader className="pb-3">
                     <SectionHeader
                       icon={<KeyRound className="h-4 w-4" />}
@@ -760,7 +759,7 @@ export function ProfilePageContent({
                 </Card>
               )}
               {isPrivileged && (
-                <Card className="rounded-[24px] border-border/50 bg-card/90 shadow-sm">
+                <Card className="rounded-3xl border-border/50 bg-card/90 shadow-sm">
                   <CardHeader className="pb-3">
                     <SectionHeader
                       icon={<LockKeyhole className="h-4 w-4" />}
@@ -792,7 +791,7 @@ export function ProfilePageContent({
                       <p className="font-bold text-destructive text-sm">
                         {t("profile.delete_account")}
                       </p>
-                      <p className="text-xs text-destructive/60 mt-0.5">
+                      <p className="text-xs text-destructive mt-0.5">
                         {t("profile.delete_account_desc")}
                       </p>
                     </div>
@@ -816,7 +815,7 @@ export function ProfilePageContent({
                           {t("profile.delete_confirm_title")}
                         </p>
                       </div>
-                      <p className="text-xs text-destructive/70">
+                      <p className="text-xs text-destructive">
                         {t("profile.delete_confirm_desc")}
                       </p>
                       <div className="flex gap-2">
@@ -845,7 +844,7 @@ export function ProfilePageContent({
                           className="text-xs"
                           onClick={() => setShowDeleteConfirm(false)}
                         >
-                          <X className="w-3 h-3 mr-1" /> {t("profile.cancel")}
+                          <X className="w-3 h-3 me-1" /> {t("profile.cancel")}
                         </Button>
                       </div>
                     </div>

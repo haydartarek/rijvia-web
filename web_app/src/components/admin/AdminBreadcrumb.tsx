@@ -41,7 +41,7 @@ export default function AdminBreadcrumb() {
             ) : segment.href && idx === 0 ? (
               <Link
                 href={segment.href}
-                className="inline-flex items-center gap-1.5 rounded-xl px-2 py-1 text-xs font-medium text-muted-foreground transition-all hover:bg-muted hover:text-foreground"
+                className="inline-flex items-center gap-1.5 rounded-xl px-2 py-1 text-xs font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
               >
                 <Home className="h-3.5 w-3.5 flex-shrink-0" />
                 <span className="truncate max-w-[120px]">{segment.label}</span>
@@ -49,7 +49,7 @@ export default function AdminBreadcrumb() {
             ) : segment.href ? (
               <Link
                 href={segment.href}
-                className="inline-flex items-center rounded-xl px-2 py-1 text-xs font-medium text-muted-foreground transition-all hover:bg-muted hover:text-foreground truncate max-w-[150px]"
+                className="inline-flex items-center rounded-xl px-2 py-1 text-xs font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground truncate max-w-[150px]"
               >
                 {segment.label}
               </Link>

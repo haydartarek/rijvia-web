@@ -2,40 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/language-context";
 import apiClient, { isServiceUnavailable, logApiError } from "@/lib/api";
 import { ServiceUnavailableBanner } from "@/components/ui/service-unavailable-banner";
 import { ExamResultView, type ExamResults } from "@/components/results/exam-result-view";
 import { toast } from "sonner";
-import { ClipboardList, RefreshCw } from "lucide-react";
-
-function LoadingSpinner({
-  message,
-  subtitle,
-}: {
-  message: string;
-  subtitle: string;
-}) {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-background via-background to-muted/35 px-4">
-      <div className="flex flex-col items-center gap-5 text-center">
-        <div className="relative h-20 w-20">
-          <div className="absolute inset-0 rounded-full border-4 border-primary/20" />
-          <div className="absolute inset-0 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-          <div className="absolute inset-0 flex items-center justify-center">
-            <ClipboardList className="h-8 w-8 text-primary" />
-          </div>
-        </div>
-        <div className="space-y-1">
-          <p className="font-semibold text-foreground">{message}</p>
-          <p className="text-sm text-muted-foreground">{subtitle}</p>
-        </div>
-      </div>
-    </div>
-  );
-}
+import { ExamLoadError } from "@/components/exam/exam-load-error";
+import { PageLoading } from "@/components/ui/page-loading";
 
 export default function ExamResultsPage() {
   const params = useParams();
@@ -96,17 +69,12 @@ export default function ExamResultsPage() {
   }, [examId, fetchKey, t]);
 
   if (isLoading) {
-    return (
-      <LoadingSpinner
-        message={t("exam.results_loading")}
-        subtitle={t("practice_exam.badge")}
-      />
-    );
+    return <PageLoading message={t("exam.results_loading")} />;
   }
 
   if (serviceUnavailable) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-background via-background to-muted/35 px-4">
+      <div className="flex min-h-screen items-center justify-center bg-background px-4">
         <ServiceUnavailableBanner
           onRetry={() => {
             setServiceUnavailable(false);
@@ -120,27 +88,15 @@ export default function ExamResultsPage() {
 
   if (error || !results) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-background via-background to-muted/35 px-4">
-        <div className="w-full max-w-md space-y-4 text-center">
-          <div className="text-6xl">⚠️</div>
-          <Alert variant="destructive">
-            <AlertDescription>
-              {error || t("exam.results_not_found")}
-            </AlertDescription>
-          </Alert>
-          <Button
-            variant="outline"
-            onClick={() => {
-              setError(null);
-              setFetchKey((current) => current + 1);
-            }}
-            className="gap-2"
-          >
-            <RefreshCw className="h-4 w-4" />
-            {t("common.retry")}
-          </Button>
-        </div>
-      </div>
+      <ExamLoadError
+        message={error || t("exam.results_not_found")}
+        onRetry={() => {
+          setError(null);
+          setFetchKey((current) => current + 1);
+        }}
+        backHref="/exam"
+        backLabel={t("exam.session_ended_action")}
+      />
     );
   }
 

@@ -10,15 +10,13 @@ export const LEARNING_PAGE_BACKGROUND_CLASS =
 export const LEARNING_PAGE_CONTAINER_CLASS =
   "container mx-auto px-4 pt-8 pb-8 md:pt-8 md:pb-12";
 export const LEARNING_SECTION_CLASS =
-  "rounded-[30px] border border-border/50 bg-card/80 p-6 sm:p-5";
+  "rounded-3xl border border-border/50 bg-card/80 p-6 sm:p-5";
 export const LEARNING_CARD_CLASS =
-  "group relative flex h-full flex-col overflow-hidden rounded-[24px] border border-border/50 bg-card/90 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/20 hover:shadow-xl hover:shadow-primary/10";
-export const LEARNING_CARD_ACCENT_CLASS =
-  "absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary/70 via-secondary/50 to-primary/20 opacity-70";
+  "group relative flex h-full flex-col overflow-hidden rounded-3xl border border-border/50 bg-card/90 shadow-sm transition-colors hover:border-primary/40";
 export const LEARNING_CARD_TITLE_CLASS =
-  "max-w-full break-words text-lg font-black leading-snug tracking-tight text-foreground sm:text-xl";
+  "max-w-full break-words text-lg font-semibold leading-snug tracking-tight text-foreground sm:text-xl";
 export const LEARNING_SECTION_TITLE_CLASS =
-  "break-words text-lg font-black tracking-normal text-foreground sm:text-xl";
+  "break-words text-lg font-semibold tracking-normal text-foreground sm:text-xl";
 export const LEARNING_SECTION_DESCRIPTION_CLASS =
   "break-words text-xs leading-5 text-muted-foreground sm:text-sm";
 
@@ -104,7 +102,7 @@ export function PageHeroTitle({
   return (
     <Component
       className={cn(
-        "min-w-0 break-words text-2xl font-black tracking-normal text-foreground sm:text-3xl",
+        "min-w-0 break-words text-2xl font-semibold tracking-normal text-foreground sm:text-3xl",
         className,
       )}
     >
@@ -249,7 +247,7 @@ export function PageMetricCard({
               "col-start-2 row-start-2 min-w-0 max-w-full break-words justify-self-start",
               isSmall
                 ? "text-sm font-bold leading-5 tracking-normal"
-                : "text-lg font-black leading-6 tracking-normal sm:text-xl",
+                : "text-lg font-semibold leading-6 tracking-normal sm:text-xl",
               METRIC_TONE_CLASSES[tone],
             )}
           >
@@ -260,7 +258,7 @@ export function PageMetricCard({
               className={cn(
                 "col-start-2 row-start-3 min-w-0 max-w-full break-words font-medium text-foreground/80",
                 isSmall
-                  ? "text-[10px] leading-4"
+                  ? "text-[11px] leading-4"
                   : "text-xs leading-4 sm:text-sm sm:leading-5",
               )}
             >
@@ -290,7 +288,7 @@ export function PageMetricCard({
               className={cn(
                 isSmall
                   ? "break-words text-[13px] font-semibold leading-4 tracking-normal"
-                  : "break-words text-xl font-black tracking-normal sm:text-2xl",
+                  : "break-words text-xl font-semibold tracking-normal sm:text-2xl",
                 METRIC_TONE_CLASSES[tone],
               )}
             >
@@ -303,10 +301,10 @@ export function PageMetricCard({
           >
             <p
               className={cn(
-                "break-words font-semibold uppercase text-muted-foreground",
+                "break-words font-semibold text-muted-foreground",
                 isSmall
-                  ? "text-[8px] tracking-[0.08em]"
-                  : "text-[10px] tracking-[0.16em]",
+                  ? "text-[11px]"
+                  : "text-[11px]",
               )}
             >
               {label}
@@ -316,7 +314,7 @@ export function PageMetricCard({
                 className={cn(
                   "break-words font-medium text-foreground/80",
                   isSmall
-                    ? "text-[10px] leading-4"
+                    ? "text-[11px] leading-4"
                     : "text-xs leading-4 sm:text-sm sm:leading-5",
                 )}
               >

@@ -362,7 +362,7 @@ export default function RegisterPage() {
       cardClassName="p-4 sm:p-5"
       headerClassName="mb-3 space-y-1"
       footer={
-        <p className="text-center text-xs text-muted-foreground/80">
+        <p className="text-center text-xs text-muted-foreground">
           © {new Date().getFullYear()} {t("app.name")}. {t("auth.copyright")}
         </p>
       }
@@ -675,7 +675,7 @@ export default function RegisterPage() {
 
         <Button
           type="submit"
-          className="mt-1 h-11 w-full rounded-2xl text-base font-bold shadow-lg shadow-primary/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/25"
+          className="mt-1 h-11 w-full rounded-2xl text-base font-bold shadow-sm transition-colors duration-200"
           disabled={isLoading}
         >
           {isLoading ? (
@@ -706,12 +706,6 @@ export default function RegisterPage() {
           )}
         </Button>
 
-        <GoogleAuthButton
-          mode="register"
-          returnTo={postAuthTarget}
-          label={t("auth.continue_with_google")}
-        />
-
         <div className="relative py-0.5">
           <div className="absolute inset-0 flex items-center">
             <div className="w-full border-t border-border/60" />
@@ -722,6 +716,12 @@ export default function RegisterPage() {
             </span>
           </div>
         </div>
+
+        <GoogleAuthButton
+          mode="register"
+          returnTo={postAuthTarget}
+          label={t("auth.continue_with_google")}
+        />
 
         <p className="text-center text-sm text-muted-foreground">
           {t("auth.have_account")}{" "}

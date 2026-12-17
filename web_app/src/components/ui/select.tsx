@@ -70,8 +70,8 @@ function SelectContent({
         className={cn(
           "relative z-50 min-w-[10rem] max-w-[calc(100vw-2rem)] overflow-hidden",
           position === "popper" && "w-[var(--radix-select-trigger-width)]",
-          "rounded-[1.45rem] border border-border/60 bg-gradient-to-br from-background/98 via-background/94 to-primary/[0.03] text-popover-foreground",
-          "shadow-[0_24px_60px_-32px_rgba(15,23,42,0.34)] ring-1 ring-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/80",
+          "rounded-2xl border border-border/60 bg-background text-popover-foreground",
+          "shadow-lg",
           "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
           "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
           "data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2",
@@ -108,7 +108,7 @@ function SelectLabel({
     <SelectPrimitive.Label
       data-slot="select-label"
       className={cn(
-        "px-3.5 py-2 text-sm font-black uppercase tracking-[0.18em] text-muted-foreground",
+        "px-3.5 py-2 text-sm font-semibold text-muted-foreground",
         className,
       )}
       {...props}
@@ -126,7 +126,7 @@ function SelectItem({
       data-slot="select-item"
       className={cn(
         "relative flex w-full cursor-default select-none items-start gap-3 text-start",
-        "rounded-2xl border border-transparent py-3 ps-9 pe-3.5 text-sm font-semibold text-foreground/85 outline-none transition-all duration-200",
+        "rounded-2xl border border-transparent py-3 ps-9 pe-3.5 text-sm font-semibold text-foreground/85 outline-none transition duration-200",
         "focus:border-primary/12 focus:bg-primary/[0.09] focus:text-foreground",
         "data-[state=checked]:border-primary/10 data-[state=checked]:bg-primary/[0.06] data-[state=checked]:text-foreground",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",

@@ -8,6 +8,7 @@ import {
   BookOpen,
   ChevronDown,
   ClipboardList,
+  Trophy,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -71,11 +72,9 @@ export function WeakAreaDetails({
       <Card className={compact ? "border-0 bg-transparent shadow-none" : "rounded-2xl border-border/50 bg-muted/20 shadow-sm"}>
         <CardContent className={compact ? "space-y-2 px-0 py-6 text-start" : "space-y-3 py-16 text-center"}>
           {compact ? null : (
-            <div className="text-6xl" aria-hidden="true">
-              🎉
-            </div>
+            <Trophy className="mx-auto h-12 w-12 text-primary" aria-hidden="true" />
           )}
-          <h3 className="text-lg font-black text-foreground">
+          <h3 className="text-lg font-semibold text-foreground">
             {t("analytics.excellent_title")}
           </h3>
           <p className="text-muted-foreground">
@@ -109,7 +108,7 @@ export function WeakAreaDetails({
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-background/80 text-xs font-black text-foreground ring-1 ring-border/50">
+                      <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-background/80 text-xs font-semibold text-foreground ring-1 ring-border/50">
                         {index + 1}
                       </span>
 
@@ -126,7 +125,7 @@ export function WeakAreaDetails({
                       ) : null}
                     </div>
 
-                    <h3 className={compact ? "mt-1.5 break-words text-sm font-semibold text-foreground" : "mt-2 break-words text-base font-black text-foreground"}>
+                    <h3 className={compact ? "mt-1.5 break-words text-sm font-semibold text-foreground" : "mt-2 break-words text-base font-semibold text-foreground"}>
                       {area.categoryName}
                     </h3>
                   </div>
@@ -134,7 +133,7 @@ export function WeakAreaDetails({
                   <div className="flex-shrink-0 text-start">
                     <p
                       className={cn(
-                        compact ? "text-base font-bold" : "text-xl font-black",
+                        compact ? "text-base font-bold" : "text-xl font-semibold",
                         cfg?.accuracy ?? "text-secondary",
                       )}
                     >
@@ -148,7 +147,7 @@ export function WeakAreaDetails({
 
                 <div className={compact ? "grid grid-cols-2 gap-4 py-0.5" : "grid grid-cols-3 gap-2 rounded-xl bg-background/70 p-3 ring-1 ring-border/40"}>
                   <div className="text-center">
-                    <p className={compact ? "text-sm font-semibold text-secondary" : "text-base font-black text-secondary"}>
+                    <p className={compact ? "text-sm font-semibold text-secondary" : "text-base font-semibold text-secondary"}>
                       {area.correctCount}
                     </p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
@@ -157,7 +156,7 @@ export function WeakAreaDetails({
                   </div>
 
                   <div className="text-center">
-                    <p className={compact ? "text-sm font-semibold text-destructive" : "text-base font-black text-destructive"}>
+                    <p className={compact ? "text-sm font-semibold text-destructive" : "text-base font-semibold text-destructive"}>
                       {wrongCount}
                     </p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
@@ -167,7 +166,7 @@ export function WeakAreaDetails({
 
                   {compact ? null : (
                     <div className="text-center">
-                      <p className="text-base font-black text-primary">
+                      <p className="text-base font-semibold text-primary">
                         {area.estimatedTime}
                       </p>
                       <p className="mt-0.5 text-xs text-muted-foreground">
@@ -201,7 +200,7 @@ export function WeakAreaDetails({
                   <Button
                     asChild
                     variant={compact ? "ghost" : "default"}
-                    className={compact ? "h-8 gap-2 rounded-lg px-2 text-primary hover:text-primary" : "gap-2 rounded-xl shadow-sm shadow-primary/20"}
+                    className={compact ? "h-8 gap-2 rounded-lg px-2 text-primary hover:text-primary" : "gap-2 rounded-xl shadow-sm"}
                   >
                     <Link href="/exam">
                       <ClipboardList className="h-4 w-4" />

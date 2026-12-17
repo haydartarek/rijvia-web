@@ -106,9 +106,16 @@ function ResetPasswordForm() {
       await apiClient.post("/auth/reset-password", { token, newPassword });
       setSuccess(true);
     } catch (err: unknown) {
-      const data = (err as { response?: { data?: { error?: string } } })
-        ?.response?.data;
-      setError(data?.error ?? t("auth.reset_password_invalid_token"));
+      const response = (
+        err as { response?: { status?: number; data?: { error?: string } } }
+      )?.response;
+      // A server or network failure says nothing about the link itself.
+      const serverFailed =
+        !response?.status || response.status === 429 || response.status >= 500;
+      setError(
+        response?.data?.error ??
+          t(serverFailed ? "common.error_desc" : "auth.reset_password_invalid_token"),
+      );
     } finally {
       setIsLoading(false);
     }
@@ -129,7 +136,7 @@ function ResetPasswordForm() {
       }
       maxWidthClassName="max-w-md"
       footer={
-        <p className="text-center text-xs text-muted-foreground/80">
+        <p className="text-center text-xs text-muted-foreground">
           © {new Date().getFullYear()} {t("app.name")}. {t("auth.copyright")}
         </p>
       }
@@ -286,7 +293,7 @@ function ResetPasswordForm() {
 
           <Button
             type="submit"
-            className="h-12 w-full rounded-2xl text-base font-bold shadow-lg shadow-primary/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/25"
+            className="h-12 w-full rounded-2xl text-base font-bold shadow-sm transition-colors duration-200"
             disabled={isLoading}
           >
             {isLoading

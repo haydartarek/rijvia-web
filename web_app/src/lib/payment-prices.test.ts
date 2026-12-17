@@ -3,7 +3,6 @@ import { PLAN_PRICE_EUR, formatEuro, formatPlanPrice } from "./payment-prices";
 describe("plan prices", () => {
   it("keeps the amounts in sync with the Stripe prices", () => {
     expect(PLAN_PRICE_EUR).toEqual({
-      RIJVIA_3_DAYS: 2.99,
       RIJVIA_1_WEEK: 3.99,
       RIJVIA_2_WEEKS: 6.99,
       RIJVIA_4_WEEKS: 11.99,

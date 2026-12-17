@@ -2625,7 +2625,7 @@ test.describe("RijVia mobile visual identity", () => {
     }
   });
 
-  test("exam summary cards share the icon-label row and value hierarchy", async ({
+  test("exam summary shows three equal columns with the value above its label", async ({
     context,
     page,
   }) => {
@@ -2643,161 +2643,31 @@ test.describe("RijVia mobile visual identity", () => {
       const visibleMain = page.locator("main:visible");
       await expect(visibleMain).toHaveCount(1);
       const summaryGrid = visibleMain.getByTestId("exam-summary-grid");
-      const cards = summaryGrid.getByTestId("dashboard-stat-card");
+      const items = summaryGrid.getByTestId("exam-summary-item");
       await expect(summaryGrid).toBeVisible();
-      await expect(cards).toHaveCount(3);
+      await expect(items).toHaveCount(3);
 
-      for (const width of mobileViewports) {
+      for (const width of [...mobileViewports, 1280]) {
         await page.setViewportSize({ width, height: 900 });
-        await page.evaluate(
-          () =>
-            new Promise<void>((resolve) =>
-              requestAnimationFrame(() =>
-                requestAnimationFrame(() => resolve()),
-              ),
-            ),
+        const metrics = await items.evaluateAll((elements) =>
+          elements.map((item) => ({
+            width: Math.round(item.getBoundingClientRect().width),
+            valueBottom: item.querySelector("dd")!.getBoundingClientRect().bottom,
+            labelTop: item.querySelector("dt")!.getBoundingClientRect().top,
+            overflow: item.scrollWidth - item.clientWidth,
+            page: document.documentElement.scrollWidth - window.innerWidth,
+          })),
         );
 
-        const metrics = await summaryGrid.evaluate((grid) => {
-          const gridRect = grid.getBoundingClientRect();
-          const cardElements = [
-            ...grid.querySelectorAll<HTMLElement>(
-              ':scope > [data-testid="dashboard-stat-card"]',
-            ),
-          ];
-
-          return {
-            viewport: window.innerWidth,
-            documentWidth: document.documentElement.scrollWidth,
-            bodyWidth: document.body.scrollWidth,
-            gridClientWidth: grid.clientWidth,
-            gridScrollWidth: grid.scrollWidth,
-            cardMetrics: cardElements.map((card) => {
-              const icon = card.querySelector<HTMLElement>(
-                '[data-testid="dashboard-stat-icon"]',
-              );
-              const label = card.querySelector<HTMLElement>(
-                '[data-testid="dashboard-stat-label"]',
-              );
-              const value = card.querySelector<HTMLElement>(
-                '[data-testid="dashboard-stat-value"]',
-              );
-              if (!icon || !label || !value) {
-                throw new Error("Exam summary card structure is incomplete");
-              }
-
-              const cardRect = card.getBoundingClientRect();
-              const iconRect = icon.getBoundingClientRect();
-              const labelRect = label.getBoundingClientRect();
-              const valueRect = value.getBoundingClientRect();
-              const cardCenter = cardRect.left + cardRect.width / 2;
-
-              return {
-                cardLeft: cardRect.left,
-                cardRight: cardRect.right,
-                cardWidth: cardRect.width,
-                cardClientWidth: card.clientWidth,
-                cardScrollWidth: card.scrollWidth,
-                iconTop: iconRect.top,
-                iconBottom: iconRect.bottom,
-                iconCenterDelta: Math.abs(
-                  iconRect.left + iconRect.width / 2 - cardCenter,
-                ),
-                labelLeft: labelRect.left,
-                labelRight: labelRect.right,
-                valueLeft: valueRect.left,
-                valueRight: valueRect.right,
-                labelTop: labelRect.top,
-                labelBottom: labelRect.bottom,
-                labelCenterDelta: Math.abs(
-                  labelRect.left + labelRect.width / 2 - cardCenter,
-                ),
-                labelTextAlign: getComputedStyle(label).textAlign,
-                valueTop: valueRect.top,
-                valueCenterDelta: Math.abs(
-                  valueRect.left + valueRect.width / 2 - cardCenter,
-                ),
-                valueTextAlign: getComputedStyle(value).textAlign,
-                valueScrollWidth: value.scrollWidth,
-                valueClientWidth: value.clientWidth,
-              };
-            }),
-            gridLeft: gridRect.left,
-            gridRight: gridRect.right,
-          };
-        });
-
-        expect(metrics.viewport).toBe(width);
-        expect(metrics.documentWidth).toBe(width);
-        expect(metrics.bodyWidth).toBe(width);
-        expect(metrics.gridScrollWidth).toBeLessThanOrEqual(
-          metrics.gridClientWidth + 1,
-        );
-        expect(metrics.cardMetrics).toHaveLength(3);
-
-        for (const card of metrics.cardMetrics) {
-          expect(card.cardLeft).toBeGreaterThanOrEqual(metrics.gridLeft - 1);
-          expect(card.cardRight).toBeLessThanOrEqual(metrics.gridRight + 1);
-          expect(card.cardScrollWidth).toBeLessThanOrEqual(
-            card.cardClientWidth + 1,
-          );
-          expect(card.iconTop).toBeLessThan(card.labelBottom);
-          expect(card.iconBottom).toBeGreaterThan(card.labelTop);
-          expect(card.labelBottom).toBeLessThanOrEqual(card.valueTop + 1);
-          expect(Math.min(
-            Math.abs(card.labelLeft - card.valueLeft),
-            Math.abs(card.labelRight - card.valueRight),
-          )).toBeLessThanOrEqual(1);
-          expect(card.labelTextAlign).toBe("start");
-          expect(card.valueTextAlign).toBe("start");
-          expect(card.valueScrollWidth).toBeLessThanOrEqual(
-            card.valueClientWidth + 1,
-          );
+        for (const item of metrics) {
+          expect(item.valueBottom).toBeLessThanOrEqual(item.labelTop + 1);
+          expect(item.overflow).toBeLessThanOrEqual(1);
+          expect(item.page).toBeLessThanOrEqual(0);
         }
-
         expect(
-          new Set(metrics.cardMetrics.map((card) => card.cardWidth)).size,
-        ).toBe(1);
-      }
-
-      await page.setViewportSize({ width: 1280, height: 900 });
-      await page.evaluate(
-        () =>
-          new Promise<void>((resolve) =>
-            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-          ),
-      );
-      const desktopMetrics = await cards.evaluateAll((cardElements) =>
-        cardElements.map((card) => {
-          const icon = card.querySelector<HTMLElement>(
-            '[data-testid="dashboard-stat-icon"]',
-          );
-          const label = card.querySelector<HTMLElement>(
-            '[data-testid="dashboard-stat-label"]',
-          );
-          const value = card.querySelector<HTMLElement>(
-            '[data-testid="dashboard-stat-value"]',
-          );
-          if (!icon || !label || !value) {
-            throw new Error("Exam summary card structure is incomplete");
-          }
-          const iconRect = icon.getBoundingClientRect();
-          const labelRect = label.getBoundingClientRect();
-          const valueRect = value.getBoundingClientRect();
-          return {
-            iconTop: Math.round(iconRect.top),
-            valueTop: Math.round(valueRect.top),
-            labelTop: Math.round(labelRect.top),
-            firstRowBottom: Math.round(
-              Math.max(iconRect.bottom, labelRect.bottom),
-            ),
-          };
-        }),
-      );
-
-      for (const card of desktopMetrics) {
-        expect(Math.abs(card.iconTop - card.labelTop)).toBeLessThanOrEqual(8);
-        expect(card.valueTop).toBeGreaterThanOrEqual(card.firstRowBottom);
+          Math.max(...metrics.map((item) => item.width)) -
+            Math.min(...metrics.map((item) => item.width)),
+        ).toBeLessThanOrEqual(1);
       }
     }
   });

@@ -23,6 +23,38 @@ describe("ArticleMarkdown", () => {
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
   });
 
+  it("links phrases already in the body once, outside headings and existing links", () => {
+    const body = "## Braking distance\n\nThe braking distance and the [motorway](/nl/lessons/les-6#section-1).\n\n- A motorway and a braking distance.";
+    render(<ArticleMarkdown body={body} contextualLinks={{ locale: "en", selfPath: "/blog/x", exclude: [] }} />);
+    expect(screen.getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["braking distance", "/lessons/les-14#section-3"],
+      ["motorway", "/lessons/les-6#section-1"],
+    ]);
+
+    render(<ArticleMarkdown body={"De remafstand en de remafstand."} contextualLinks={{ locale: "nl", selfPath: "/blog/x", exclude: [] }} />);
+    expect(screen.getByRole("link", { name: "remafstand" })).toHaveAttribute("href", "/nl/lessons/les-14#section-3");
+    expect(screen.getAllByRole("link", { name: "remafstand" })).toHaveLength(1);
+  });
+
+  it("keeps every link of an article in the article's language", () => {
+    const body = "[a](ar/exam) [b](/ar/exam/) [c](/lessons) [d](/ar/blog/امتحان-السياقة-النظري-في-بلجيكا) [e](https://rijvia.be/en/practice) [f](https://www.vlaanderen.be/x/)";
+    render(<ArticleMarkdown body={body} contextualLinks={{ locale: "nl", selfPath: "/blog/x", exclude: [] }} />);
+    expect(screen.getAllByRole("link").map((link) => decodeURI(link.getAttribute("href") ?? ""))).toEqual([
+      "/nl/exam",
+      "/nl/exam",
+      "/nl/lessons",
+      "/nl/blog/theoretisch-rijexamen-in-belgie",
+      "/nl/practice",
+      "https://www.vlaanderen.be/x/",
+    ]);
+  });
+
+  it("links English pages without the redirecting /en prefix", () => {
+    render(<ArticleMarkdown body={"[Exam](/en/exam) [Home](/en) [Signs](/en/traffic-signs?x=1) [Energy](/energy) [Dutch](/nl/exam) [Query](/en?x=1) [Anchor](/en#top) [Slashes](/en//example.com)"} />);
+    expect(screen.getAllByRole("link").map((link) => link.getAttribute("href")))
+      .toEqual(["/exam", "/", "/traffic-signs?x=1", "/energy", "/nl/exam", "/?x=1", "/#top", "/example.com"]);
+  });
+
   it("renders structured Markdown without accepting raw HTML or unsafe URLs", () => {
     render(
       <ArticleMarkdown

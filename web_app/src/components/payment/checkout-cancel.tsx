@@ -86,16 +86,12 @@ export function CheckoutCancel({ expired = false }: { expired?: boolean }) {
   return (
     <main
       dir={isRTL ? "rtl" : "ltr"}
-      className="relative overflow-hidden bg-gradient-to-b from-background via-muted/20 to-background px-4 py-8 sm:px-6 lg:py-10"
+      className="relative overflow-hidden bg-background px-4 py-8 sm:px-6 lg:py-10"
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-32 start-1/4 h-80 w-80 rounded-full bg-primary/10 blur-3xl"
-      />
 
       <div className="relative mx-auto w-full max-w-5xl">
         <div className="mx-auto max-w-3xl text-center">
-          <h1 className="text-3xl font-black tracking-tight text-foreground sm:text-4xl">
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
             {title}
           </h1>
 
@@ -116,7 +112,7 @@ export function CheckoutCancel({ expired = false }: { expired?: boolean }) {
               />
             </span>
 
-            <h2 className="min-w-0 break-words text-xl font-extrabold text-foreground">
+            <h2 className="min-w-0 break-words text-xl font-semibold text-foreground">
               {t("payment.cancel_value_title")}
             </h2>
           </div>

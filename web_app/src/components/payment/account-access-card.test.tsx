@@ -92,7 +92,7 @@ test("shows expired access and keeps the renewal path visible", async () => {
   jest.mocked(getAccountAccess).mockResolvedValue({
     active: false,
     status: "EXPIRED",
-    plan: "RIJVIA_3_DAYS",
+    plan: "RIJVIA_1_WEEK",
     expiresAt: "2026-09-20T10:00:00+02:00",
   });
 
@@ -103,7 +103,7 @@ test("shows expired access and keeps the renewal path visible", async () => {
   });
 
   expect(screen.getAllByText("Expired").length).toBeGreaterThan(0);
-  expect(screen.getByText("3 days")).toBeVisible();
+  expect(screen.getByText("1 week")).toBeVisible();
   expect(screen.getByRole("link", { name: "Renew access" })).toHaveAttribute(
     "href",
     "/#pricing",
@@ -114,7 +114,7 @@ test("changes an active response to expired when its deadline passes", async () 
   jest.mocked(getAccountAccess).mockResolvedValue({
     active: true,
     status: "ACTIVE",
-    plan: "RIJVIA_3_DAYS",
+    plan: "RIJVIA_1_WEEK",
     expiresAt: "2026-09-21T09:00:00+02:00",
   });
 

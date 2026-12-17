@@ -226,6 +226,13 @@ const SEGMENT_LABEL_KEYS: Record<string, string> = {
 
 const NUMERIC_SEGMENT_RE = /^\d+$/;
 
+// Exam types appear in /admin/users/:id/learning/exams/:examType/:examId.
+const EXAM_TYPE_LABEL_KEYS: Record<string, string> = {
+  THEORY_EXAM: "admin.learning.exam_type.theory_exam",
+  RANDOM_EXAM: "admin.learning.exam_type.random_exam",
+  TRAFFIC_SIGN_EXAM: "admin.learning.exam_type.traffic_sign_exam",
+};
+
 // ─── Helpers ─────────────────────────────────────────────
 
 /**
@@ -264,7 +271,14 @@ export function getBreadcrumbTrail(
     const seg = segments[i];
     currentPath += `/${seg}`;
 
-    const labelKey = SEGMENT_LABEL_KEYS[seg];
+    const examTypeKey = EXAM_TYPE_LABEL_KEYS[seg];
+    const labelKey = SEGMENT_LABEL_KEYS[seg] ?? examTypeKey;
+
+    // There is no page at .../learning/exams or .../learning/exams/:examType,
+    // so those crumbs are plain text instead of links to a 404.
+    const hasNoPage =
+      examTypeKey !== undefined ||
+      (seg === "exams" && segments[i - 1] === "learning");
 
     const nextSegment =
       segments[i + 1];
@@ -289,7 +303,7 @@ export function getBreadcrumbTrail(
 
     trail.push({
       label,
-      href: currentPath,
+      href: hasNoPage ? undefined : currentPath,
       isCurrentPage: i === segments.length - 1,
     });
   }

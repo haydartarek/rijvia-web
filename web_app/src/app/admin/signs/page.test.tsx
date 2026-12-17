@@ -1,9 +1,11 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import AdminSignsPage from "./page";
 import { apiClient } from "@/lib/api";
 
+let mockSearch = "";
+
 jest.mock("next/navigation", () => ({
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(mockSearch),
   usePathname: () => "/admin/signs",
 }));
 
@@ -16,8 +18,10 @@ jest.mock("@/hooks/use-localized-router", () => ({
   useLocalizedRouter: () => ({ replace: jest.fn() }),
 }));
 
+// A stable `t`, like the real provider, so effects that depend on it do not refire.
+const mockT = (key: string) => key;
 jest.mock("@/contexts/language-context", () => ({
-  useLanguage: () => ({ t: (key: string) => key, language: "en" }),
+  useLanguage: () => ({ t: mockT, language: "en" }),
 }));
 
 jest.mock("@/components/localized-link", () => ({
@@ -37,6 +41,7 @@ const mockedGet = apiClient.get as jest.Mock;
 
 describe("admin sign questions", () => {
   beforeEach(() => {
+    mockSearch = "";
     mockedGet.mockReset();
     mockedGet.mockImplementation((url: string) => {
       if (url === "/categories") return Promise.resolve({ data: [] });
@@ -90,5 +95,40 @@ describe("admin sign questions", () => {
       "href",
       "/admin/signs/A01/questions/A01_Q1/edit?returnTo=%2Fadmin%2Fsigns",
     );
+  });
+
+  it("never forwards unvalidated URL parameters to the API", async () => {
+    mockSearch = "page=-4&size=9999&sortField=DROP%20TABLE&sortDir=sideways";
+    render(<AdminSignsPage />);
+
+    await screen.findByRole("button", { name: "admin.signs.view" });
+    const listCall = mockedGet.mock.calls.find(([url]) => url !== "/categories");
+    const params = listCall?.[1] as Record<string, unknown>;
+    expect(params).toMatchObject({ page: 0, size: 20, sort: "signCode,asc" });
+  });
+
+  it("announces the sorted column to assistive technology", async () => {
+    render(<AdminSignsPage />);
+    await screen.findByRole("button", { name: "admin.signs.view" });
+
+    expect(screen.getByRole("columnheader", { name: /admin\.signs\.col_code/ })).toHaveAttribute(
+      "aria-sort",
+      "ascending",
+    );
+    expect(screen.getByRole("columnheader", { name: /admin\.signs\.col_category/ })).toHaveAttribute(
+      "aria-sort",
+      "none",
+    );
+  });
+
+  it("keeps the rows and shows an inline retry when a refresh fails", async () => {
+    render(<AdminSignsPage />);
+    await screen.findByRole("button", { name: "admin.signs.view" });
+
+    mockedGet.mockRejectedValueOnce(new Error("boom"));
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "stop" } });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("admin.signs.fetch_error");
+    await waitFor(() => expect(screen.getByText("Priority sign")).toBeInTheDocument());
   });
 });

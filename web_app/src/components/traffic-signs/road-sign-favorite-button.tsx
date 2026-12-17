@@ -58,7 +58,7 @@ export function RoadSignFavoriteButton({ signId }: { signId?: number | null }) {
   if (authLoading) return null;
   if (!validFavoriteId(ownerId)) {
     return (
-      <Button variant="outline" className="h-10 rounded-xl" asChild>
+      <Button variant="outline" className="h-11 rounded-xl" asChild>
         <Link href="/login"><Heart className="me-2 h-4 w-4" />{copy.login}</Link>
       </Button>
     );
@@ -69,6 +69,7 @@ export function RoadSignFavoriteButton({ signId }: { signId?: number | null }) {
 
   const isCurrent = snapshot?.ownerId === ownerId;
   const isReady = isCurrent && snapshot?.error === false;
+  const loadFailed = isCurrent && snapshot?.error === true;
   const selected = isReady && snapshot?.ids.includes(signId) === true;
   const isWorking = busyOwnerId === ownerId;
 
@@ -101,18 +102,18 @@ export function RoadSignFavoriteButton({ signId }: { signId?: number | null }) {
       <Button
         type="button"
         variant="outline"
-        className="h-10 rounded-xl"
+        className="h-11 rounded-xl"
         onClick={toggle}
         aria-pressed={Boolean(selected)}
         disabled={!isReady || isWorking}
       >
         <Heart className={`me-2 h-4 w-4 ${selected ? "fill-current text-primary" : ""}`} />
-        {!isReady ? copy.checking : selected ? copy.remove : copy.add}
+        {!isReady && !loadFailed ? copy.checking : selected ? copy.remove : copy.add}
       </Button>
-      {(actionErrorOwnerId === ownerId || (isCurrent && snapshot?.error)) && (
+      {(actionErrorOwnerId === ownerId || loadFailed) && (
         <div className="flex flex-wrap items-center gap-2">
-          <p role="alert" className="text-xs text-destructive">{copy.error}</p>
-          {isCurrent && snapshot?.error ? (
+          <p role="alert" className="text-xs text-destructive">{loadFailed ? copy.loadError : copy.error}</p>
+          {loadFailed ? (
             <Button type="button" variant="ghost" size="sm" onClick={() => setRetry((v) => v + 1)}>
               {copy.retry}
             </Button>

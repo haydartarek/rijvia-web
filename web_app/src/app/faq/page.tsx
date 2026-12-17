@@ -70,7 +70,7 @@ export default function FaqPage() {
               <p className="break-words text-sm font-bold text-primary">
                 {content.eyebrow}
               </p>
-              <h1 className="mt-1 max-w-full break-words text-3xl font-black tracking-normal [overflow-wrap:anywhere] sm:text-4xl">
+              <h1 className="mt-1 max-w-full break-words text-3xl font-semibold tracking-normal [overflow-wrap:anywhere] sm:text-4xl">
                 {content.title}
               </h1>
             </div>

@@ -2,103 +2,48 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useLocalizedRouter } from "@/hooks/use-localized-router";
+import { useScrollToTop } from "@/hooks/use-scroll-to-top";
+import { EXAM_ENTRY_PRIMARY_ACTION_CLASS, ExamEntry } from "@/components/exam/exam-entry";
+import { ExamLoadError } from "@/components/exam/exam-load-error";
+import { ExamTimer } from "@/components/exam/exam-timer";
+import { PageLoading } from "@/components/ui/page-loading";
 import Link from "@/components/localized-link";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import {
-  PageHeroDescription,
-  PageHeroSurface,
-  PageHeroTitle,
-  PageMetricCard,
-  PageSectionSurface,
-} from "@/components/ui/page-surface";
 import { FocusedExamShell } from "@/components/exam/focused-exam-shell";
 import { FocusedQuestionCard } from "@/components/exam/focused-question-card";
 import { ExamQuestionImageFrame } from "@/components/exam/exam-question-image-frame";
 import { ExitConfirmDialog } from "@/components/exam/exit-confirm-dialog";
-import { getExamOptionLabel } from "@/components/exam/exam-option-card";
 import { useLanguage } from "@/contexts/language-context";
 import { useAuth } from "@/contexts/auth-context";
 import { isServiceUnavailable, logApiError } from "@/lib/api";
 import { buildLearningLoginHref } from "@/lib/auth-return-url";
 import { ServiceUnavailableBanner } from "@/components/ui/service-unavailable-banner";
 import { SignImage } from "@/components/traffic-signs/sign-image";
-import {
-  ResultAnswerBlock,
-  ResultDetailsToggle,
-} from "@/components/results/result-review";
-import { cn } from "@/lib/utils";
 import { resolveTimedAttemptStep } from "@/lib/attempt-lifecycle";
+import { getSignCategoryLabel } from "@/lib/sign-category-label";
 import {
   startRandomPracticeSession,
   submitRandomPracticeSession,
   abandonRandomPracticeSession,
   type SignQuizQuestion,
-  type SignRandomPracticeResult,
-  type SignRandomPracticeQuestionResult,
 } from "@/services/signQuizService";
 import {
-  Timer,
-  Trophy,
-  ClipboardList,
-  CheckCircle2,
-  XCircle,
-  Clock,
-  RotateCcw,
-  Home,
-  ChevronDown,
-  ChevronUp,
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
-  RefreshCw,
-  Shuffle,
-  Shapes,
-  Info,
+  CheckCircle2,
   Flag,
+  ListChecks,
+  Play,
+  RefreshCw,
 } from "lucide-react";
 
 // --- Types ---
 
-type QuestionResult = SignRandomPracticeQuestionResult;
-
-type Phase = "intro" | "loading" | "exam" | "submitting" | "results";
+type Phase = "intro" | "loading" | "exam" | "submitting";
 
 const SECONDS_PER_QUESTION = 15;
-
-function getRandomPracticeCategoryLabel(
-  signCode: string | null | undefined,
-  t: (key: string) => string,
-) {
-  const prefix = (signCode ?? "").trim().toUpperCase();
-  if (prefix.startsWith("A")) return t("traffic_signs.category_danger");
-  if (prefix.startsWith("B")) return t("traffic_signs.category_priority");
-  if (prefix.startsWith("C")) return t("traffic_signs.category_prohibition");
-  if (prefix.startsWith("D")) return t("traffic_signs.category_mandatory");
-  if (prefix.startsWith("E")) return t("traffic_signs.category_parking");
-  return t("nav.traffic_signs");
-}
-
-function LoadingState({ message }: { message: string }) {
-  return (
-    <div className="min-h-screen bg-gradient-to-b from-background via-background to-muted/35">
-      <div className="container mx-auto max-w-5xl px-4 py-8 md:py-10">
-        <div className="flex min-h-[55vh] items-center justify-center">
-          <div className="flex flex-col items-center gap-4 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-[1.6rem] border border-primary/15 bg-primary/10 text-primary shadow-sm">
-              <RotateCcw className="h-6 w-6 animate-spin" />
-            </div>
-            <div className="space-y-1">
-              <p className="text-base font-semibold text-foreground">
-                {message}
-              </p>
-              <p className="text-sm text-muted-foreground">...</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 // --- Main Component ---
 
@@ -114,12 +59,8 @@ export default function RandomPracticePage() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [timeLeft, setTimeLeft] = useState(SECONDS_PER_QUESTION);
-  const [result, setResult] = useState<SignRandomPracticeResult | null>(null);
+  const [submitFailed, setSubmitFailed] = useState(false);
   const [serviceUnavailable, setSvcError] = useState(false);
-  const [showReview, setShowReview] = useState(false);
-  const [reviewFilter, setReviewFilter] = useState<"all" | "wrong" | "correct">(
-    "all",
-  );
   const [startError, setStartError] = useState<string | null>(null);
   const [isLockedUi, setIsLockedUi] = useState(false);
   const [showExitDialog, setShowExitDialog] = useState(false);
@@ -128,9 +69,9 @@ export default function RandomPracticePage() {
   const isAdvancingRef = useRef(false);
   const consecutiveUnansweredRef = useRef(0);
 
-  useEffect(() => {
-    if (phase === "exam") window.scrollTo({ top: 0, behavior: "instant" });
-  }, [phase]);
+  // Loading, the questions and submission replace the intro on the same route.
+  // The intro keeps its restored position, except when it returns to explain something.
+  useScrollToTop(phase, phase !== "intro" || startError !== null);
 
   const localize = useCallback(
     (
@@ -163,19 +104,6 @@ export default function RandomPracticePage() {
         return t("practice_exam.difficulty_hard");
       default:
         return level;
-    }
-  };
-
-  const getDifficultyColor = (level: string) => {
-    switch (level) {
-      case "EASY":
-        return "bg-green-100 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-400";
-      case "MEDIUM":
-        return "bg-yellow-100 text-yellow-700 border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-400";
-      case "HARD":
-        return "bg-red-100 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-400";
-      default:
-        return "bg-muted text-muted-foreground";
     }
   };
 
@@ -217,6 +145,7 @@ export default function RandomPracticePage() {
   const abandonSession = useCallback(
     async (target?: string) => {
       if (!sessionId) return;
+      setStartError(null);
       try {
         await abandonRandomPracticeSession(sessionId);
         answersRef.current = [];
@@ -228,6 +157,8 @@ export default function RandomPracticePage() {
         setIsLockedUi(false);
         setPhase("intro");
         if (target) router.push(target);
+        // An automatic abandon is otherwise silent: say why nothing was saved.
+        else setStartError(t("sign_practice.attempt_discarded"));
       } catch (err) {
         logApiError("Failed to abandon sign practice", err);
         setStartError(t("sign_practice.submit_error"));
@@ -245,11 +176,7 @@ export default function RandomPracticePage() {
       return;
     }
 
-    if (answersRef.current.some((answer) => answer === null)) {
-      await abandonSession();
-      return;
-    }
-
+    setSubmitFailed(false);
     setPhase("submitting");
     const payload = questions.map((q, i) => ({
       questionId: q.id,
@@ -257,18 +184,12 @@ export default function RandomPracticePage() {
     }));
     try {
       const res = await submitRandomPracticeSession(sessionId, payload);
-      setResult(res);
       router.push(`/exam/results?randomSignExamId=${res.sessionId}`);
     } catch (err) {
       logApiError("Failed to check sign practice answers", err);
-      if (isServiceUnavailable(err)) {
-        setSvcError(true);
-      } else {
-        setStartError(t("sign_practice.submit_error"));
-      }
-      setPhase("intro");
+      setSubmitFailed(true);
     }
-  }, [abandonSession, questions, router, sessionId, t]);
+  }, [questions, router, sessionId]);
 
   const selectOption = useCallback((choiceId: number) => {
     if (isAdvancingRef.current) return;
@@ -281,17 +202,10 @@ export default function RandomPracticePage() {
       isAdvancingRef.current = true;
       setIsLockedUi(true);
 
-      const answeredCount =
-        answersRef.current.filter((answer) => answer !== null).length +
-        (answersRef.current[currentIndex] === null && answerToSave !== null
-          ? 1
-          : 0);
       const decision = resolveTimedAttemptStep({
         reason,
         isCurrentAnswered: answerToSave !== null,
         isLastQuestion: currentIndex + 1 >= questions.length,
-        answeredCount,
-        totalQuestions: questions.length,
         consecutiveUnanswered: consecutiveUnansweredRef.current,
       });
       consecutiveUnansweredRef.current = decision.consecutiveUnanswered;
@@ -331,15 +245,6 @@ export default function RandomPracticePage() {
     return () => clearTimeout(tick);
   }, [phase, timeLeft, advanceToNext, selectedOption]);
 
-  const handleRetry = () => {
-    setSessionId(null);
-    setResult(null);
-    setShowReview(false);
-    setReviewFilter("all");
-    setStartError(null);
-    setPhase("intro");
-  };
-
   const backToPracticeContent = isRTL ? (
     <>
       <span>{t("practice_exam.back_practice")}</span>
@@ -356,7 +261,7 @@ export default function RandomPracticePage() {
 
   if (serviceUnavailable) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-background via-background to-muted/35">
+      <div className="min-h-screen bg-background">
         <div className="container mx-auto max-w-4xl px-4 py-8 md:py-10">
           <ServiceUnavailableBanner
             onRetry={() => {
@@ -372,226 +277,79 @@ export default function RandomPracticePage() {
 
   if (phase === "intro") {
     return (
-      <div
-        className="relative overflow-hidden bg-gradient-to-b from-background via-background to-muted/25"
+      <ExamEntry
         dir={isRTL ? "rtl" : "ltr"}
-      >
-        <div className="pointer-events-none absolute -top-24 right-[-6rem] h-72 w-72 rounded-full bg-primary/[0.07] blur-3xl" />
-        <div className="pointer-events-none absolute bottom-0 left-[-5rem] h-56 w-56 rounded-full bg-secondary/[0.05] blur-3xl" />
-
-        <div className="container relative mx-auto max-w-5xl px-4 py-5 sm:py-6 lg:py-8">
-          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)]">
-            <section className="relative overflow-hidden rounded-[1.75rem] border border-primary/15 bg-gradient-to-br from-primary/[0.09] via-primary/[0.035] to-background shadow-sm">
-              <div className="pointer-events-none absolute top-0 end-0 h-40 w-40 -translate-y-1/2 translate-x-1/2 rounded-full bg-primary/[0.05]" />
-
-              <div className="relative space-y-5 p-5 sm:p-6 lg:p-7">
-                <div className="flex items-start gap-3.5 sm:items-center">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/15">
-                    <Shuffle className="h-5 w-5" />
-                  </div>
-
-                  <div className="min-w-0 space-y-1.5">
-                    <PageHeroTitle>
-                      {t("sign_practice.intro_title")}
-                    </PageHeroTitle>
-
-                    <PageHeroDescription className="max-w-2xl">
-                      {t("sign_practice.intro_subtitle")}
-                    </PageHeroDescription>
-                  </div>
+        title={t("sign_practice.intro_title")}
+        subtitle={t("sign_practice.intro_subtitle")}
+        stats={[
+          { label: t("sign_practice.stat_questions"), value: "50" },
+          { label: t("sign_practice.stat_time"), value: <bdi dir="ltr">15s</bdi> },
+          { label: t("sign_practice.stat_pass"), value: <bdi dir="ltr">41/50</bdi> },
+        ]}
+        notice={startError ? (
+          <Alert variant="destructive" role="alert">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertDescription>{startError}</AlertDescription>
+          </Alert>
+        ) : null}
+        actions={
+          <>
+            <Button
+              data-testid="sign-exam-start-button"
+              size="lg"
+              className={EXAM_ENTRY_PRIMARY_ACTION_CLASS}
+              disabled={isAuthLoading}
+              onClick={() => void startExam()}
+            >
+              <Play className="h-4 w-4" />
+              {t("practice_exam.start_btn")}
+            </Button>
+            <Button variant="outline" size="lg" className="h-11" asChild>
+              <Link href="/practice">{backToPracticeContent}</Link>
+            </Button>
+          </>
+        }
+        rulesTitle={t("practice_exam.rules_title")}
+        rules={[
+          { icon: <ListChecks className="h-4 w-4" />, text: t("practice_exam.rule_choices") },
+          { icon: <CheckCircle2 className="h-4 w-4" />, text: t("sign_practice.rule_complete") },
+          { icon: <RefreshCw className="h-4 w-4" />, text: t("sign_practice.rule_freshness") },
+        ]}
+        rulesFooter={
+          <div className="border-t border-border/60 pt-3">
+            <p className="text-sm font-semibold text-foreground">{t("practice_exam.difficulty_mix")}</p>
+            <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">
+              {[
+                [t("practice_exam.difficulty_easy"), "20/50"],
+                [t("practice_exam.difficulty_medium"), "20/50"],
+                [t("practice_exam.difficulty_hard"), "10/50"],
+              ].map(([label, share]) => (
+                <div key={label} className="flex gap-2">
+                  <dt>{label}</dt>
+                  <dd className="font-semibold tabular-nums text-foreground" dir="ltr">{share}</dd>
                 </div>
-
-                <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-                  {[
-                    {
-                      icon: <ClipboardList className="h-4 w-4" />,
-                      value: "50",
-                      label: t("sign_practice.stat_questions"),
-                      tone: "text-primary",
-                      iconTone: "bg-primary/10 text-primary",
-                    },
-                    {
-                      icon: <Timer className="h-4 w-4" />,
-                      value: "15s",
-                      label: t("sign_practice.stat_time"),
-                      tone: "text-primary",
-                      iconTone: "bg-primary/10 text-primary",
-                    },
-                    {
-                      icon: <Trophy className="h-4 w-4" />,
-                      value: "41/50",
-                      label: t("sign_practice.stat_pass"),
-                      tone: "text-green-600",
-                      iconTone: "bg-green-500/10 text-green-600",
-                    },
-                  ].map((stat) => (
-                    <div
-                      key={stat.label}
-                      className="rounded-[1.15rem] border border-border/60 bg-background/85 p-3 shadow-sm sm:p-3.5"
-                    >
-                      <div className="flex min-w-0 items-center gap-2">                         <div                           className={cn(                             "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg",                             stat.iconTone,                           )}                         >                           {stat.icon}                         </div>                          <p className="min-w-0 text-[11px] font-semibold leading-4 text-muted-foreground sm:text-xs">                           {stat.label}                         </p>                       </div>
-                      <p
-                        className={cn(
-                          "mt-2 text-xl font-black tabular-nums sm:text-2xl",
-                          stat.tone,
-                        )}
-                      >
-                        {stat.value}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-
-                {startError ? (
-                  <Alert className="rounded-2xl border-amber-200 bg-amber-50/70 text-amber-900">
-                    <Info className="h-4 w-4" />
-                    <AlertDescription className="font-medium">
-                      {startError}
-                    </AlertDescription>
-                  </Alert>
-                ) : null}
-
-                <div className="flex flex-col gap-2.5 sm:flex-row">
-                  <Button
-                    data-testid="sign-exam-start-button"
-                    size="lg"
-                    className="h-11 shadow-lg shadow-primary/15 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/20 sm:flex-1"
-                    disabled={isAuthLoading}
-                    onClick={() => void startExam()}
-                  >
-                    <Timer className="h-4 w-4" />
-                    {t("practice_exam.start_btn")}
-                  </Button>
-
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    className="h-11 bg-background/75"
-                    asChild
-                  >
-                    <Link href="/practice">{backToPracticeContent}</Link>
-                  </Button>
-                </div>
-              </div>
-            </section>
-
-            <aside className="rounded-[1.75rem] border border-border/60 bg-card/90 p-4 shadow-sm sm:p-5">
-              <div className="flex items-start gap-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15">
-                  <ClipboardList className="h-4 w-4" />
-                </div>
-
-                <div className="min-w-0">
-                  <h2 className="text-base font-black text-foreground">
-                    {t("practice_exam.rules_title")}
-                  </h2>
-                  <p className="mt-0.5 text-xs font-semibold leading-5 text-muted-foreground">
-                    {t("practice_exam.rules_desc")}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-4 space-y-2">
-                {[
-                  {
-                    icon: <CheckCircle2 className="h-4 w-4 text-green-600" />,
-                    text: t("practice_exam.rule_choices"),
-                  },
-                  {
-                    icon: <RefreshCw className="h-4 w-4 text-secondary" />,
-                    text: t("sign_practice.rule_freshness"),
-                  },
-                ].map((item) => (
-                  <div
-                    key={item.text}
-                    className="flex min-w-0 items-start gap-3 rounded-2xl bg-background/80 px-3 py-2.5"
-                  >
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-muted/60 [&>svg]:h-4 [&>svg]:w-4">
-                      {item.icon}
-                    </div>
-
-                    <p className="min-w-0 flex-1 break-words text-xs font-semibold leading-5 text-foreground/85">
-                      {item.text}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="my-4 h-px bg-border/60" />
-
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary [&>svg]:h-4 [&>svg]:w-4">
-                      <Shapes className="h-4 w-4" />
-                    </div>
-
-                    <span className="min-w-0 break-words text-sm font-black text-foreground">
-                      {t("practice_exam.difficulty_mix")}
-                    </span>
-                  </div>
-
-                  <span className="text-xs font-semibold tabular-nums text-muted-foreground">
-                    20 · 20 · 10
-                  </span>
-                </div>
-
-                <div className="space-y-2.5">
-                  {[
-                    {
-                      value: 20,
-                      total: 50,
-                      label: t("practice_exam.difficulty_easy"),
-                      bar: "bg-green-500",
-                      tone: "text-green-700",
-                    },
-                    {
-                      value: 20,
-                      total: 50,
-                      label: t("practice_exam.difficulty_medium"),
-                      bar: "bg-orange-500",
-                      tone: "text-orange-600",
-                    },
-                    {
-                      value: 10,
-                      total: 50,
-                      label: t("practice_exam.difficulty_hard"),
-                      bar: "bg-red-500",
-                      tone: "text-red-600",
-                    },
-                  ].map((item) => (
-                    <div key={item.label} className="space-y-1">
-                      <div className="flex items-center justify-between gap-3 text-xs font-semibold">
-                        <span className={item.tone}>{item.label}</span>
-                        <span className="tabular-nums text-muted-foreground">
-                          {item.value}/50
-                        </span>
-                      </div>
-
-                      <div className="h-1.5 overflow-hidden rounded-full bg-muted/70">
-                        <div
-                          className={cn(
-                            "h-full rounded-full",
-                            item.bar,
-                          )}
-                          style={{
-                            width: `${(item.value / item.total) * 100}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </aside>
+              ))}
+            </dl>
           </div>
-        </div>
-      </div>
+        }
+      />
     );
   }
+  if (phase === "submitting" && submitFailed) {
+    // The answers are still in memory: resend them instead of restarting the exam.
+    return (
+      <ExamLoadError
+        message={t("exam.submit_failed")}
+        onRetry={() => void submitAll()}
+        backHref="/practice"
+        backLabel={t("practice_exam.back_practice")}
+      />
+    );
+  }
+
   if (phase === "loading" || phase === "submitting") {
     return (
-      <LoadingState
+      <PageLoading
         message={
           phase === "loading"
             ? t("practice_exam.loading")
@@ -605,12 +363,7 @@ export default function RandomPracticePage() {
     const question = questions[currentIndex];
     const progressPct =
       questions.length > 0 ? ((currentIndex + 1) / questions.length) * 100 : 0;
-    const timerPillClass =
-      timeLeft <= 5
-        ? "text-destructive animate-pulse"
-        : timeLeft <= 10
-          ? "text-orange-500"
-          : "text-muted-foreground";
+    const timerTone = timeLeft <= 5 ? "urgent" : timeLeft <= 10 ? "warning" : "normal";
     const questionCounter = `${currentIndex + 1} / ${questions.length}`;
     const difficultyLabel = getDifficultyLabel(question.difficulty);
 
@@ -621,17 +374,7 @@ export default function RandomPracticePage() {
           counter={questionCounter}
           difficultyLabel={difficultyLabel}
           difficultyClassName="bg-primary/10 text-primary"
-          timerPill={
-            <div
-              className={cn(
-                "inline-flex items-center gap-1.5 text-[13px] font-black tabular-nums transition-colors sm:text-sm",
-                timerPillClass,
-              )}
-            >
-              <Clock className="h-4 w-4" />
-              {timeLeft}s
-            </div>
-          }
+          timerPill={<ExamTimer seconds={timeLeft} tone={timerTone} />}
           progressPercent={progressPct}
           compactInformationBar
           afterCard={
@@ -653,7 +396,8 @@ export default function RandomPracticePage() {
                 className="w-full whitespace-normal px-3"
                 asChild
               >
-                <Link href="/contact">
+                {/* A new tab keeps the answers of the running exam. */}
+                <Link href="/contact" target="_blank" rel="noopener noreferrer">
                   <Flag className="h-4 w-4" />
                   {t("practice_exam.report_question")}
                 </Link>
@@ -662,6 +406,7 @@ export default function RandomPracticePage() {
           }
         >
           <FocusedQuestionCard
+            feedback={startError ? <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm font-semibold text-destructive">{startError}</p> : null}
             compactOptionGap
             compactMobile
             footer={
@@ -669,21 +414,21 @@ export default function RandomPracticePage() {
                 data-testid="exam-next"
                 size="lg"
                 onClick={() => advanceToNext(selectedOption, "manual")}
-                disabled={isLockedUi}
-                className="w-full shadow-md shadow-primary/20"
+                disabled={isLockedUi || selectedOption === null}
+                className="w-full shadow-md"
               >
                 {currentIndex + 1 === questions.length ? t("practice_exam.submit_btn") : t("practice_exam.next_btn")}
-                {isRTL ? <ArrowLeft className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
+                {currentIndex + 1 === questions.length ? null : isRTL ? <ArrowLeft className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
               </Button>
             }
             headerBadges={
-              <span className="inline-flex items-center rounded-full border border-border/60 px-2.5 py-1 text-xs font-semibold text-muted-foreground">
-                {getRandomPracticeCategoryLabel(question.signCode, t)}
+              <span className="inline-flex items-center rounded-md border border-border/60 px-2.5 py-1 text-xs font-semibold text-muted-foreground">
+                {getSignCategoryLabel(question.signCode, t)}
               </span>
             }
             difficultyBadge={
               <span
-                className="inline-flex min-h-8 items-center rounded-full border border-primary/20 bg-primary/10 px-3 text-xs font-black text-primary"
+                className="inline-flex min-h-8 items-center rounded-md border border-primary/20 bg-primary/10 px-3 text-xs font-semibold text-primary"
               >
                 {difficultyLabel}
               </span>
@@ -730,421 +475,5 @@ export default function RandomPracticePage() {
     );
   }
 
-  if (phase === "results" && result) {
-    const filteredQs = result.questions.filter((q) => {
-      if (reviewFilter === "correct") return q.isCorrect;
-      if (reviewFilter === "wrong") return !q.isCorrect;
-      return true;
-    });
-
-    return (
-      <div
-        className="min-h-screen bg-gradient-to-b from-background via-background to-muted/35 pb-12"
-        dir={isRTL ? "rtl" : "ltr"}
-      >
-        <div className="container mx-auto max-w-6xl px-4 py-8 md:py-10 space-y-6">
-          <PageHeroSurface
-            className={cn(
-              "border",
-              result.passed ? "border-green-200/70" : "border-red-200/70",
-            )}
-          >
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-end">
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className={cn(
-                      "inline-flex items-center rounded-full border px-3 py-1 text-xs font-bold",
-                      result.passed
-                        ? "border-green-200 bg-green-100 text-green-700"
-                        : "border-red-200 bg-red-100 text-red-700",
-                    )}
-                  >
-                    {result.passed
-                      ? t("practice_exam.score_passed")
-                      : t("practice_exam.score_failed")}
-                  </span>
-                </div>
-
-                <div className="space-y-2.5">
-                  <PageHeroTitle>
-                    {t("sign_quiz.practice.session_complete")}
-                  </PageHeroTitle>
-                  <PageHeroDescription className="max-w-2xl">
-                    {t("sign_practice.result_description")}
-                  </PageHeroDescription>
-                </div>
-
-                <div className="space-y-2 rounded-[1.35rem] border border-border/60 bg-background/80 px-4 py-4 shadow-sm">
-                  <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="font-semibold text-foreground">
-                      {t("practice_exam.score_correct")}
-                    </span>
-                    <span className="font-semibold text-primary">
-                      {result.correctAnswers}/{result.totalQuestions}
-                    </span>
-                  </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-muted/60">
-                    <div
-                      className={cn(
-                        "h-full rounded-full transition-all duration-700",
-                        result.passed ? "bg-green-500" : "bg-primary",
-                      )}
-                      style={{ width: `${result.scorePercentage}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
-                <PageMetricCard
-                  icon={
-                    result.passed ? (
-                      <CheckCircle2 className="h-4 w-4" />
-                    ) : (
-                      <XCircle className="h-4 w-4" />
-                    )
-                  }
-                  label={t("practice.progress")}
-                  value={`${result.scorePercentage.toFixed(1)}%`}
-                  tone={result.passed ? "success" : "danger"}
-                  hint={`${result.correctAnswers}/${result.totalQuestions}`}
-                  mobileStacked
-                />
-                <PageMetricCard
-                  icon={<CheckCircle2 className="h-4 w-4" />}
-                  label={t("practice_exam.score_correct")}
-                  value={String(result.correctAnswers)}
-                  tone="success"
-                  mobileStacked
-                />
-                <PageMetricCard
-                  icon={<XCircle className="h-4 w-4" />}
-                  label={t("practice_exam.score_wrong")}
-                  value={String(result.wrongAnswers + result.unanswered)}
-                  tone={
-                    result.wrongAnswers + result.unanswered > 0
-                      ? "danger"
-                      : "default"
-                  }
-                  mobileStacked
-                />
-              </div>
-            </div>
-          </PageHeroSurface>
-
-          <PageSectionSurface
-            title={t("practice_exam.review_title")}
-            description={t("practice_exam.score_pass_threshold").replace(
-              "{n}",
-              String(result.passingScore),
-            )}
-            actions={
-              <div className="flex flex-wrap gap-2">
-                {(["all", "wrong", "correct"] as const).map((filter) => (
-                  <button
-                    key={filter}
-                    onClick={() => setReviewFilter(filter)}
-                    className={cn(
-                      "rounded-full border px-3 py-1.5 text-xs font-semibold transition-all",
-                      reviewFilter === filter
-                        ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                        : "border-border/60 bg-background text-muted-foreground hover:border-primary/25 hover:text-foreground",
-                    )}
-                  >
-                    {t(`practice_exam.filter_${filter}`)}
-                  </button>
-                ))}
-              </div>
-            }
-          >
-            <div className="grid gap-3 sm:grid-cols-3">
-              {[
-                {
-                  icon: <CheckCircle2 className="h-4 w-4" />,
-                  label: t("practice_exam.score_correct"),
-                  value: result.correctAnswers,
-                  tone: "success" as const,
-                },
-                {
-                  icon: <XCircle className="h-4 w-4" />,
-                  label: t("practice_exam.score_wrong"),
-                  value: result.wrongAnswers,
-                  tone: "danger" as const,
-                },
-                {
-                  icon: <Clock className="h-4 w-4" />,
-                  label: t("practice_exam.score_timeout"),
-                  value: result.unanswered,
-                  tone: "warning" as const,
-                },
-              ].map((stat) => (
-                <PageMetricCard
-                  key={stat.label}
-                  icon={stat.icon}
-                  label={stat.label}
-                  value={String(stat.value)}
-                  tone={stat.tone}
-                  mobileStacked
-                />
-              ))}
-            </div>
-
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Button onClick={handleRetry} className="h-12 rounded-[1.15rem]">
-                <RotateCcw className="me-2 h-4 w-4" />
-                {t("practice_exam.retry_btn")}
-              </Button>
-              <Button
-                variant="outline"
-                className="h-12 rounded-[1.15rem]"
-                asChild
-              >
-                <Link
-                  href={`/exam/results?randomSignExamId=${result.sessionId}`}
-                >
-                  <Trophy className="me-2 h-4 w-4" />
-                  {t("sign_practice.result_cta")}
-                </Link>
-              </Button>
-              <Button
-                variant="outline"
-                className="h-12 rounded-[1.15rem]"
-                asChild
-              >
-                <Link href="/practice">
-                  <Home className="me-2 h-4 w-4" />
-                  {t("practice_exam.home_btn")}
-                </Link>
-              </Button>
-              <Button
-                variant="ghost"
-                className="h-12 rounded-[1.15rem]"
-                onClick={() => setShowReview((value) => !value)}
-              >
-                {showReview ? (
-                  <ChevronUp className="me-2 h-4 w-4" />
-                ) : (
-                  <ChevronDown className="me-2 h-4 w-4" />
-                )}
-                {t("practice_exam.review_title")}
-              </Button>
-            </div>
-
-            {showReview ? (
-              <div className="space-y-3">
-                {filteredQs.map((qr) => {
-                  const qNum =
-                    result.questions.findIndex(
-                      (q) => q.questionId === qr.questionId,
-                    ) + 1;
-                  const sourceQuestion = questions.find(
-                    (question) => question.id === qr.questionId,
-                  );
-                  const selectedChoice = sourceQuestion?.choices.find(
-                    (choice) => choice.id === qr.selectedChoiceId,
-                  );
-                  const selectedText = selectedChoice
-                    ? localize(
-                        selectedChoice.textEn,
-                        selectedChoice.textAr,
-                        selectedChoice.textNl,
-                        selectedChoice.textFr,
-                      )
-                    : "";
-                  const selectedIndex = sourceQuestion?.choices.findIndex(
-                    (choice) => choice.id === qr.selectedChoiceId,
-                  );
-                  const correctIndex = sourceQuestion?.choices.findIndex(
-                    (choice) => choice.id === qr.correctChoiceId,
-                  );
-                  return (
-                    <SignReviewCard
-                      key={qr.questionId}
-                      qr={qr}
-                      qNum={qNum}
-                      localize={localize}
-                      t={t}
-                      getDifficultyColor={getDifficultyColor}
-                      getDifficultyLabel={getDifficultyLabel}
-                      selectedText={selectedText}
-                      selectedMarker={
-                        selectedIndex !== undefined && selectedIndex >= 0
-                          ? getExamOptionLabel(selectedIndex)
-                          : undefined
-                      }
-                      correctMarker={
-                        correctIndex !== undefined && correctIndex >= 0
-                          ? getExamOptionLabel(correctIndex)
-                          : undefined
-                      }
-                    />
-                  );
-                })}
-              </div>
-            ) : null}
-          </PageSectionSurface>
-        </div>
-      </div>
-    );
-  }
-
   return null;
-}
-
-// --- Review sub-component ---
-
-function SignReviewCard({
-  qr,
-  qNum,
-  localize,
-  t,
-  getDifficultyColor,
-  getDifficultyLabel,
-  selectedText,
-  selectedMarker,
-  correctMarker,
-}: {
-  qr: QuestionResult;
-  qNum: number;
-  localize: (
-    en?: string | null,
-    ar?: string | null,
-    nl?: string | null,
-    fr?: string | null,
-  ) => string;
-  t: (key: string) => string;
-  getDifficultyColor: (level: string) => string;
-  getDifficultyLabel: (level: string) => string;
-  selectedText: string;
-  selectedMarker?: string;
-  correctMarker?: string;
-}) {
-  const [expanded, setExpanded] = useState(false);
-
-  const questionText = localize(
-    qr.questionEn,
-    qr.questionAr,
-    qr.questionNl,
-    qr.questionFr,
-  );
-  const correctText = localize(
-    qr.correctChoiceEn,
-    qr.correctChoiceAr,
-    qr.correctChoiceNl,
-    qr.correctChoiceFr,
-  );
-  const explanationText = localize(
-    qr.explanationEn,
-    qr.explanationAr,
-    qr.explanationNl,
-    qr.explanationFr,
-  );
-
-  const statusIcon = qr.wasTimeout ? (
-    <Clock className="w-4 h-4 text-orange-500 flex-shrink-0 mt-0.5" />
-  ) : qr.isCorrect ? (
-    <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
-  ) : (
-    <XCircle className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
-  );
-
-  const borderCls = qr.isCorrect
-    ? "border-green-200 bg-green-50/30 dark:border-green-900/50 dark:bg-green-900/10"
-    : qr.wasTimeout
-      ? "border-orange-200 bg-orange-50/30 dark:border-orange-900/50 dark:bg-orange-900/10"
-      : "border-red-200 bg-red-50/30 dark:border-red-900/50 dark:bg-red-900/10";
-
-  return (
-    <div className={`space-y-4 rounded-2xl border p-4 ${borderCls}`}>
-      <div className="min-w-0 space-y-3">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <span className="shrink-0">{statusIcon}</span>
-          <span className="text-xs font-semibold text-muted-foreground">
-            Q{qNum}
-          </span>
-          {qr.signCode && (
-            <span className="text-xs text-muted-foreground">{qr.signCode}</span>
-          )}
-          {qr.difficulty && (
-            <span
-              className={`text-xs px-2 py-0.5 rounded-full border ${getDifficultyColor(qr.difficulty)}`}
-            >
-              {getDifficultyLabel(qr.difficulty)}
-            </span>
-          )}
-          <span
-            className={cn(
-              "ms-auto rounded-full border px-2.5 py-1 text-xs font-semibold",
-              qr.wasTimeout
-                ? "border-orange-200 bg-orange-100 text-orange-700"
-                : qr.isCorrect
-                  ? "border-green-200 bg-green-100 text-green-700"
-                  : "border-red-200 bg-red-100 text-red-700",
-            )}
-          >
-            {qr.wasTimeout
-              ? t("practice_exam.score_timeout")
-              : qr.isCorrect
-                ? t("practice_exam.filter_correct")
-                : t("practice_exam.filter_wrong")}
-          </span>
-        </div>
-        {qr.signImagePath && (
-          <ExamQuestionImageFrame variant="review">
-            <SignImage
-              src={qr.signImagePath}
-              alt={qr.signCode ?? "sign"}
-              className="object-contain"
-            />
-          </ExamQuestionImageFrame>
-        )}
-        <p
-          className={cn(
-            "mx-auto max-w-3xl break-words text-center text-[15px] font-semibold leading-7 text-foreground",
-          )}
-        >
-          {questionText}
-        </p>
-      </div>
-
-      <div className="grid min-w-0 grid-cols-1 gap-2.5">
-        <ResultAnswerBlock
-          label={t("exam.your_answer")}
-          tone={qr.isCorrect ? "correct" : "incorrect"}
-          marker={selectedMarker}
-        >
-          {selectedText || "—"}
-        </ResultAnswerBlock>
-
-        {expanded && !qr.isCorrect && correctText && (
-          <ResultAnswerBlock
-            label={t("practice_exam.review_correct_answer")}
-            tone="correct"
-            marker={correctMarker}
-          >
-            {correctText}
-          </ResultAnswerBlock>
-        )}
-
-        {expanded && !qr.isCorrect && explanationText && (
-          <ResultAnswerBlock
-            label={t("practice_exam.review_explanation")}
-            tone="neutral"
-          >
-            {explanationText}
-          </ResultAnswerBlock>
-        )}
-      </div>
-
-      {!qr.isCorrect && (
-        <ResultDetailsToggle
-          expanded={expanded}
-          onToggle={() => setExpanded((value) => !value)}
-          showLabel={t("practice_exam.review_show_details")}
-          hideLabel={t("practice_exam.review_hide_details")}
-        />
-      )}
-    </div>
-  );
 }

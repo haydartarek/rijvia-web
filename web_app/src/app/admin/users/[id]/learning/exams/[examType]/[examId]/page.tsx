@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import Image from "next/image";
+import { AdminLoadError } from "@/components/admin/AdminLoadError";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSectionCard from "@/components/admin/AdminSectionCard";
 import { ExamQuestionImageFrame } from "@/components/exam/exam-question-image-frame";
@@ -20,12 +21,13 @@ export default function AdminLearningExamDetailPage() {
   const { t, language } = useLanguage();
   const [detail, setDetail] = useState<AdminExamDetailResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     apiClient.get<AdminExamDetailResponse>(`/admin/learning/users/${params.id}/exams/${params.examType}/${params.examId}`)
       .then((response) => setDetail(response.data))
       .catch((reason) => { logApiError("Failed to load admin exam detail", reason); setError(t("admin.learning.load_error")); });
-  }, [params.examId, params.examType, params.id, t]);
+  }, [attempt, params.examId, params.examType, params.id, t]);
 
   const questions = useMemo(() => {
     const result = detail?.result;
@@ -34,16 +36,16 @@ export default function AdminLearningExamDetailPage() {
   }, [detail]);
 
   return <div className="space-y-5">
-    <AdminPageHeader icon={<ClipboardCheck className="h-6 w-6" />} title={t("admin.learning.exam_detail")} description={detail ? `${t(examTypeKey(detail.examType))} #${detail.examId}` : t("common.loading")} />
-    {error ? <p role="alert" className="rounded-xl bg-destructive/10 p-4 text-sm text-destructive">{error}</p> : null}
+    <AdminPageHeader icon={<ClipboardCheck className="h-6 w-6" />} title={t("admin.learning.exam_detail")} description={detail ? `${t(examTypeKey(detail.examType))} #${detail.examId}` : error ? undefined : t("common.loading")} />
+    {error ? <AdminLoadError message={error} onRetry={() => { setError(null); setAttempt((value) => value + 1); }} /> : null}
     {detail ? <ExamSummary summary={detail.summary} language={language} t={t} /> : null}
     {detail?.historicalContentStatus === "LEGACY_NO_SNAPSHOT" ? <p role="status" className="rounded-xl border border-amber-300/70 bg-amber-50 p-4 text-sm text-amber-900">{t("admin.learning.legacy_snapshot_notice")}</p> : null}
     {detail?.historicalContentStatus === "SNAPSHOT_PARTIAL" ? <p role="status" className="rounded-xl border border-amber-300/70 bg-amber-50 p-4 text-sm text-amber-900">{t("admin.learning.partial_snapshot_notice")}</p> : null}
-    <AdminSectionCard title={t("admin.learning.answer_review")}>
+    {error ? null : <AdminSectionCard title={t("admin.learning.answer_review")}>
       {!detail ? <p className="py-12 text-center text-sm text-muted-foreground">{t("common.loading")}</p> : questions.length === 0 ? <p className="py-12 text-center text-sm text-muted-foreground">{t("admin.learning.no_historical_answers")}</p> : <div className="space-y-3">
         {questions.map((question, index) => <QuestionReview key={String(question.questionId ?? index)} question={question} index={index} language={language} resultImage={String(detail.result.signImagePath ?? "")} t={t} />)}
       </div>}
-    </AdminSectionCard>
+    </AdminSectionCard>}
   </div>;
 }
 
@@ -66,7 +68,7 @@ function ExamSummary({ summary, language, t }: { summary: AdminExamSummary; lang
 }
 
 function SummaryItem({ label, value }: { label: string; value: string }) {
-  return <div className="rounded-xl border border-border/50 bg-muted/20 p-3 text-center"><p className="text-xs font-semibold text-muted-foreground">{label}</p><p className="mt-1 font-black">{value}</p></div>;
+  return <div className="rounded-xl border border-border/50 bg-muted/20 p-3 text-center"><p className="text-xs font-semibold text-muted-foreground">{label}</p><p className="mt-1 font-semibold">{value}</p></div>;
 }
 
 function duration(seconds: number | null, t: (key: string) => string): string {
@@ -110,10 +112,10 @@ function QuestionReview({ question, index, language, resultImage, t }: { questio
   const unanswered = question.answered === false
     || (!selected && question.selectedChoiceId == null && question.selectedOptionId == null);
   return <article className="space-y-3 rounded-xl border border-border/50 p-4">
-    <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex flex-wrap items-center gap-2"><p className="font-black">{t("admin.learning.question")} {index + 1}</p>{category ? <Badge variant="outline">{category}</Badge> : null}{difficulty ? <Badge variant="outline">{t(`difficulty.${difficulty}`)}</Badge> : null}{question.snapshotAvailable === false ? <Badge variant="outline">{t("admin.learning.legacy_identity_only")}</Badge> : null}</div><Badge className={unanswered ? "bg-muted text-muted-foreground" : correct ? "bg-emerald-600" : "bg-destructive"}>{t(unanswered ? "exam.unanswered" : correct ? "admin.learning.correct" : "admin.learning.incorrect")}</Badge></div>
+    <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex flex-wrap items-center gap-2"><p className="font-semibold">{t("admin.learning.question")} {index + 1}</p>{category ? <Badge variant="outline">{category}</Badge> : null}{difficulty ? <Badge variant="outline">{t(`difficulty.${difficulty}`)}</Badge> : null}{question.snapshotAvailable === false ? <Badge variant="outline">{t("admin.learning.legacy_identity_only")}</Badge> : null}</div><Badge className={unanswered ? "bg-muted text-muted-foreground" : correct ? "bg-emerald-600" : "bg-destructive"}>{t(unanswered ? "exam.unanswered" : correct ? "admin.learning.correct" : "admin.learning.incorrect")}</Badge></div>
     {image ? <ExamQuestionImageFrame variant="wide"><Image src={image} alt={questionText || t("practice.question_image_alt")} fill sizes="(max-width: 640px) 100vw, 520px" className="object-contain" unoptimized /></ExamQuestionImageFrame> : null}
     <p className="font-semibold">{questionText || historicalId(question, "questionId", "questionRef") || "—"}</p>
-    <div className="grid gap-2 sm:grid-cols-2"><div className="rounded-lg bg-muted/40 p-3"><p className="text-xs text-muted-foreground">{t("admin.learning.selected_answer")}</p><p className="mt-1 font-semibold">{selected || "—"}</p></div><div className="rounded-lg bg-emerald-50 p-3"><p className="text-xs text-emerald-700">{t("admin.learning.correct_answer")}</p><p className="mt-1 font-semibold">{answer || "—"}</p></div></div>
+    <div className="grid gap-2 sm:grid-cols-2"><div className="rounded-lg bg-muted/40 p-3"><p className="text-xs text-muted-foreground">{t("admin.learning.selected_answer")}</p><p className="mt-1 font-semibold">{selected || "—"}</p></div><div className="rounded-lg bg-emerald-50 p-3 dark:bg-emerald-500/10"><p className="text-xs text-emerald-700 dark:text-emerald-300">{t("admin.learning.correct_answer")}</p><p className="mt-1 font-semibold">{answer || "—"}</p></div></div>
     {explanation ? <p className="text-sm leading-6 text-muted-foreground">{explanation}</p> : null}
   </article>;
 }

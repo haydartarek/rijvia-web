@@ -225,9 +225,29 @@ export function shortenSignNameForTitle(
   return `${trimmed}…`;
 }
 
+/**
+ * The sign name as used in a <title>. A cut name, or a name another sign also has, would not say
+ * which sign the page is about, so those titles also carry the sign code.
+ */
+export function getSignTitleName(
+  sign: TrafficSign,
+  locale: SiteLocale,
+  catalog: readonly TrafficSign[] = [],
+  maxLength?: number,
+): string {
+  const nameOf = (item: TrafficSign) => getTrafficSignName(item, locale) || item.nameEn || item.signCode;
+  const name = nameOf(sign);
+  const short = shortenSignNameForTitle(name, maxLength);
+  const shared = catalog.some(
+    (other) => other.signCode !== sign.signCode && shortenSignNameForTitle(nameOf(other), maxLength) === short,
+  );
+  return short !== name || shared ? `${short} (${sign.signCode})` : short;
+}
+
 export function getLocalizedTrafficSignSeo(
   sign: TrafficSign,
   locale: SiteLocale,
+  catalog: readonly TrafficSign[] = [],
 ) {
   const localized = {
     en: {
@@ -269,7 +289,7 @@ export function getLocalizedTrafficSignSeo(
     name,
     categoryTitle,
     description,
-    title: `${shortenSignNameForTitle(name)} | ${categoryTitle} | Rijvia`,
+    title: `${getSignTitleName(sign, locale, catalog)} | ${categoryTitle} | Rijvia`,
     fallbackDescription: `${resource.contextLabel}: ${name}.`,
     imageAlt: name,
     ...resource,
@@ -287,45 +307,39 @@ type LessonSearchCopy = Readonly<{
 const LESSON_SEARCH_COPY: Record<string, Partial<Record<SiteLocale, LessonSearchCopy>>> = {
   "les-5": {
     "nl": {
-      "title": "Rijbaan en rijstrook: verschil en wegmarkeringen | Rijvia",
-      "description": "Wat is een rijbaan en wat is een rijstrook? Leer het verschil, herken wegmarkeringen en bereid je voor op het Belgische theorie-examen.",
-      "heading": "Wat is het verschil tussen een rijbaan en een rijstrook?",
+      "title": "Fietspad en voorrang: regels voor fietsers | Rijvia",
+      "description": "Leer het verschil tussen een fietspad en fietssuggestiestrook, wie voorrang heeft bij een oversteekplaats en welke regels gelden in een fietszone.",
+      "heading": "Fietspad, fietssuggestiestrook en oversteekplaats: wat is het verschil?",
       "paragraphs": [
-        "De rijbaan is het deel van de openbare weg dat voor het verkeer van voertuigen in het algemeen is ingericht. Een rijstrook is een in de lengterichting afgebakend deel van die rijbaan, gemarkeerd met witte doorlopende of onderbroken lijnen. Eén rijbaan kan dus meerdere rijstroken hebben.",
-        "Een weg zonder rijstrookmarkeringen kan wel een rijbaan zijn. Kijk bij een examenvraag afzonderlijk naar de rijbaan, de gemarkeerde rijstroken en de pijlen of lijnen die aangeven waar je mag rijden. Deze les legt de wegindeling en de markeringen uit."
+        "Een fietspad is een voorbehouden deel van de openbare weg buiten de rijbaan. Je herkent het aan de borden D7 of D9 of aan twee evenwijdige onderbroken witte lijnen. Rode of groene verharding alleen volstaat niet. Een fietssuggestiestrook blijft deel van de rijbaan en is geen fietspad.",
+        "Een oversteekplaats voor fietsers is afgebakend met twee rijen witte vierkanten of parallellogrammen. Bord A25 waarschuwt ervoor en bord F50 duidt ze aan. Bepaal bij elke examenvraag eerst het wettelijke statuut van de strook en de aanwezige signalisatie, en pas daarna de voorrangsregel toe."
       ]
-    }
-  },
-  "les-9": {
+    },
     "fr": {
-      "title": "Route pour automobiles ou autoroute : différences | Rijvia",
-      "description": "Quelle différence entre route pour automobiles et autoroute en Belgique ? Comparez les panneaux F9 et F5, les accès et les règles à reconnaître.",
-      "heading": "Quelle différence entre route pour automobiles et autoroute ?",
+      "title": "Piste cyclable et priorité des cyclistes | Rijvia",
+      "description": "Découvrez les règles des pistes cyclables, les priorités aux passages pour cyclistes et les bandes cyclables suggérées en Belgique.",
+      "heading": "Piste cyclable, bande cyclable suggérée et passage pour cyclistes : quelle différence ?",
       "paragraphs": [
-        "En Belgique, le panneau F9 annonce une route pour automobiles et le panneau F5 une autoroute. Ce sont deux catégories de routes différentes : la présence du panneau F9 ne signifie donc pas que toutes les règles propres à l’autoroute s’appliquent.",
-        "Une route pour automobiles peut comporter des carrefours à niveau ou des feux. Pour déterminer la vitesse autorisée, l’accès et le comportement à adopter, vérifiez le type de route et la signalisation présente. Comparez ces situations dans les sections de cette leçon."
+        "Une piste cyclable est une partie réservée de la voie publique, située en dehors de la chaussée. Elle se reconnaît aux panneaux D7 ou D9 ou à deux lignes blanches discontinues parallèles. Une surface rouge ou verte ne suffit pas. Une bande cyclable suggérée reste une partie de la chaussée et n’est pas une piste cyclable.",
+        "Un passage pour cyclistes est délimité par deux rangées de carrés ou de parallélogrammes blancs. Le panneau A25 l’annonce et le panneau F50 l’indique. Pour chaque question d’examen, identifiez d’abord le statut légal de la bande et la signalisation présente, puis appliquez la règle de priorité."
       ]
-    }
-  },
-  "les-6": {
+    },
     "en": {
-      "title": "Belgian Traffic Rules: Lights, Safety and Accidents | Rijvia",
-      "description": "Study Belgium's general traffic rules: using vehicle lights, driving safely, alcohol risks and what to do after an accident. Prepare for your theory exam.",
-      "heading": "Which general traffic rules should you study in Belgium?",
+      "title": "Cycle Paths and Cyclist Priority in Belgium | Rijvia",
+      "description": "Learn Belgian cycle path rules, cyclist crossing priorities, advisory cycle lanes and cycle zones for your category B driving theory exam.",
+      "heading": "Cycle path, advisory cycle lane and cyclist crossing: what is the difference?",
       "paragraphs": [
-        "General traffic rules connect safe driving with the condition of your vehicle and the situation on the road. This lesson covers the basic rules, correct use of lights, alcohol and driving, and the steps to take after an accident.",
-        "Use each section to connect the rule to a practical situation. For example, changing visibility affects the lights you need, while an accident requires you to think about immediate safety and assistance. Read the full explanation before practising related questions."
+        "A cycle path is a reserved part of the public road outside the carriageway. You recognise it by signs D7 or D9 or by two parallel broken white lines. Red or green surfacing alone is not enough. An advisory cycle lane remains part of the carriageway and is not a cycle path.",
+        "A crossing for cyclists is marked by two rows of white squares or parallelograms. Sign A25 warns of it and sign F50 identifies it. For each exam question, first identify the legal status of the strip and the signs present, then apply the priority rule."
       ]
-    }
-  },
-  "les-12": {
-    "nl": {
-      "title": "Maximaal toegelaten massa (MTM): uitleg en voorbeelden | Rijvia",
-      "description": "Wat betekent maximaal toegelaten massa (MTM)? Leer het verschil met de werkelijke massa en hoe inzittenden en lading meetellen bij het theorie-examen.",
-      "heading": "Wat betekent maximaal toegelaten massa (MTM)?",
+    },
+    "ar": {
+      "title": "مسار الدراجات وأولوية عبورها في بلجيكا | Rijvia",
+      "description": "تعلم قواعد مسارات الدراجات والفرق بين المسار الإلزامي والممر الإرشادي وأولوية عبور الدراجات استعدادًا لامتحان السياقة النظري في بلجيكا.",
+      "heading": "ما الفرق بين مسار الدراجات والممر الإرشادي وممر عبور الدراجات؟",
       "paragraphs": [
-        "De maximaal toegelaten massa, afgekort MTM, is de toegelaten bovengrens voor de massa van het beladen voertuig. De werkelijke massa is wat het voertuig op dat moment weegt, met de aanwezige inzittenden en lading. De MTM verandert dus niet telkens wanneer je iets in- of uitlaadt.",
-        "Een voertuig kan in werkelijkheid minder wegen dan zijn MTM. Lees daarom bij een examenvraag zorgvuldig of het gaat over de toegelaten maximumwaarde of over de actuele massa. De betekenis van het verkeersbord en een eventueel onderbord bepaalt welke waarde je moet beoordelen."
+        "مسار الدراجات جزء مخصص من الطريق العام يقع خارج الطريق المعدّ لسير المركبات، ويُعرف بالعلامتين D7 أو D9 أو بخطين أبيضين متقطعين متوازيين. لا يكفي اللون الأحمر أو الأخضر وحده. أما الممر الإرشادي للدراجات فيبقى جزءًا من الطريق المعدّ لسير المركبات وليس مسار دراجات.",
+        "يُحدَّد ممر عبور الدراجات بصفّين من المربعات أو متوازيات الأضلاع البيضاء، وتنبّه العلامة A25 إليه وتحدّده العلامة F50. عند كل سؤال في الامتحان، حدّد أولًا الوضع القانوني للشريط والعلامات الموجودة، ثم طبّق قاعدة الأولوية."
       ]
     }
   },
@@ -346,6 +360,17 @@ export function getLessonSearchCopy(lessonCode: string, locale: string) {
   return LESSON_SEARCH_COPY[lessonCode]?.[locale as SiteLocale];
 }
 
+const SEARCH_TITLE_LIMIT = 60;
+
+/**
+ * The generic context label is only added while the whole title still fits a search
+ * result (about 60 characters); a long lesson title is more useful than the label.
+ */
+function withContextWhenItFits(title: string, contextLabel: string): string {
+  const withContext = `${title} | ${contextLabel} | Rijvia`;
+  return [...withContext].length <= SEARCH_TITLE_LIMIT ? withContext : `${title} | Rijvia`;
+}
+
 export function getLocalizedLessonSeo(
   lesson: LessonDetail,
   locale: SiteLocale,
@@ -357,15 +382,38 @@ export function getLocalizedLessonSeo(
     ar: { title: lesson.titleAr, description: lesson.descriptionAr },
   }[locale];
   const resource = LESSON_RESOURCE_COPY[locale];
-  const title = localized.title || lesson.titleEn || lesson.lessonCode;
-  const description = localized.description || lesson.descriptionEn;
+  const title = localized.title || (locale === "en"
+    ? lesson.titleEn || lesson.lessonCode
+    : lesson.lessonCode);
+  const description = localized.description || (locale === "en"
+    ? lesson.descriptionEn
+    : "");
 
   return {
     name: title,
     description,
-    title: `${title} | ${resource.contextLabel} | Rijvia`,
+    title: withContextWhenItFits(title, resource.contextLabel),
     fallbackDescription: `${resource.contextLabel}: ${title}.`,
     imageAlt: `${title} | Rijvia`,
     ...resource,
+  };
+}
+
+export function getPublishedLessonSeo(
+  lesson: LessonDetail,
+  locale: SiteLocale,
+): { title?: string; description?: string } {
+  const localized = lesson.publishedSeo?.[locale];
+  const valid = (value: unknown, maximum: number): string | undefined => {
+    if (typeof value !== "string") return undefined;
+    const text = value.trim();
+    if (!text || [...text].length > maximum || /[<>\u0000-\u001F\u007F-\u009F]/u.test(text)) {
+      return undefined;
+    }
+    return text;
+  };
+  return {
+    title: valid(localized?.title, 200),
+    description: valid(localized?.description, 600),
   };
 }

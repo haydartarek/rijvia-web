@@ -15,7 +15,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-2 px-1 pb-2 pt-3">
       <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-      <p className="text-sm font-black uppercase tracking-[0.18em] text-muted-foreground">
+      <p className="text-sm font-semibold  text-muted-foreground">
         {children}
       </p>
     </div>
@@ -46,7 +46,7 @@ function AdminSidebarItem({
         href={route.path}
         onClick={onNavigate}
         className={cn(
-          "group relative flex items-center gap-3 rounded-2xl border px-3 py-2.5 text-sm transition-all duration-200",
+          "group relative flex items-center gap-3 rounded-2xl border px-3 py-2.5 text-sm transition duration-200",
           isActive
             ? "border-primary/20 bg-primary/[0.08] text-foreground shadow-sm"
             : "border-transparent text-muted-foreground hover:border-border/70 hover:bg-muted/60 hover:text-foreground",
@@ -62,7 +62,7 @@ function AdminSidebarItem({
         {Icon ? (
           <div
             className={cn(
-              "flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-2xl border transition-all duration-200",
+              "flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-2xl border transition duration-200",
               isActive
                 ? "border-primary/20 bg-primary/10 text-primary"
                 : "border-border/60 bg-muted/35 text-muted-foreground group-hover:border-primary/15 group-hover:bg-primary/10 group-hover:text-primary",
@@ -127,7 +127,7 @@ export default function AdminSidebar({
   return (
     <aside
       className={cn(
-        "w-72 shrink-0 flex-col border-border/60 bg-background/95 shadow-[8px_0_28px_rgba(15,23,42,0.04)] backdrop-blur",
+        "w-72 shrink-0 flex-col border-border/60 bg-background shadow-sm",
         variant === "desktop"
           ? "sticky hidden lg:flex"
           : "flex h-full max-w-[calc(100vw-2rem)]",

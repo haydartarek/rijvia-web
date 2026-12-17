@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ExamResultView } from "@/components/results/exam-result-view";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/language-context";
+import { useScrollToTop } from "@/hooks/use-scroll-to-top";
 import { getPracticeResults, type SignPracticeResult } from "@/services/signQuizService";
 import { resolveTrafficSignImage } from "@/lib/sign-image-resolver";
 import type { TrafficSign } from "@/lib/types";
@@ -15,6 +16,7 @@ export function SignPracticeResultView({ sessionId, sign, onRetry }: {
   onRetry: () => void;
 }) {
   const { t } = useLanguage();
+  useScrollToTop();
   const [result, setResult] = useState<SignPracticeResult | null>(null);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);

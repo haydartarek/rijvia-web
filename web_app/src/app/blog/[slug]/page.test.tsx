@@ -192,6 +192,22 @@ describe("localized public blog article", () => {
       .not.toContain("datePublished");
   });
 
+  it("adds the Dutch theory exam answer without changing the article heading", async () => {
+    const slug = "hoeveel-vragen-theorie-examen-rijbewijs-b-belgie";
+    getLocale.mockResolvedValue("nl");
+    getArticle.mockResolvedValue({
+      language: "NL", slug, title: "Hoeveel vragen heeft het theorie-examen?",
+      summary: "Gepubliceerde samenvatting", body: "Gepubliceerde inhoud",
+      publishedAt: "2026-09-02T12:00:00Z", image: null, internalLinks: [],
+      typography, alternateSlugs: { NL: slug },
+    });
+
+    render(await BlogArticlePage({ params: Promise.resolve({ slug }) }));
+    expect(screen.getByRole("heading", { name: "Hoeveel vragen heeft het theorie-examen?", level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Hoeveel moet je halen op het theorie-examen?", level: 2 })).toBeInTheDocument();
+    expect(screen.getByText("Je moet minstens 41 op 50 behalen om te slagen voor het theorie-examen voor rijbewijs B.")).toBeInTheDocument();
+  });
+
   it("uses immutable localized metadata and publication slugs", async () => {
     getLocale.mockResolvedValue("nl");
     getArticle.mockResolvedValue({

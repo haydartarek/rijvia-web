@@ -5,7 +5,6 @@ import type { PaymentPlan } from "@/services/paymentService";
  * (the amount actually charged always comes from the Stripe price on the Backend).
  */
 export const PLAN_PRICE_EUR: Record<PaymentPlan, number> = {
-  RIJVIA_3_DAYS: 2.99,
   RIJVIA_1_WEEK: 3.99,
   RIJVIA_2_WEEKS: 6.99,
   RIJVIA_4_WEEKS: 11.99,

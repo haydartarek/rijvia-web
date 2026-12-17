@@ -18,6 +18,14 @@ import {
   X,
   Eye,
   Play,
+  AlertTriangle,
+  CheckCircle2,
+  XCircle,
+  ClipboardList,
+  HelpCircle,
+  Package,
+  Inbox,
+  type LucideIcon,
 } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────
@@ -50,9 +58,9 @@ interface HistoryRecord {
 }
 type ImportType = "categories" | "quiz_questions";
 
-const IMPORT_TYPES: { key: ImportType; icon: string; labelKey: string }[] = [
-  { key: "categories", icon: "📋", labelKey: "admin.import.type_categories" },
-  { key: "quiz_questions", icon: "❓", labelKey: "admin.import.type_quiz" },
+const IMPORT_TYPES: { key: ImportType; icon: LucideIcon; labelKey: string }[] = [
+  { key: "categories", icon: ClipboardList, labelKey: "admin.import.type_categories" },
+  { key: "quiz_questions", icon: HelpCircle, labelKey: "admin.import.type_quiz" },
 ];
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -95,7 +103,7 @@ function CountCard({
 }) {
   return (
     <div className={cn("rounded-xl border px-4 py-3 text-center", bgClass)}>
-      <div className={cn("text-2xl font-black", colorClass)}>{count}</div>
+      <div className={cn("text-2xl font-semibold", colorClass)}>{count}</div>
       <div className="text-xs font-semibold mt-1 text-muted-foreground">
         {label}
       </div>
@@ -104,14 +112,16 @@ function CountCard({
 }
 
 function TypeBadge({ type, t }: { type: string; t: (k: string) => string }) {
-  const map: Record<string, { icon: string; key: string }> = {
-    categories: { icon: "📋", key: "admin.import.type_categories" },
-    quiz_questions: { icon: "❓", key: "admin.import.type_quiz" },
+  const map: Record<string, { icon: LucideIcon; key: string }> = {
+    categories: { icon: ClipboardList, key: "admin.import.type_categories" },
+    quiz_questions: { icon: HelpCircle, key: "admin.import.type_quiz" },
   };
-  const entry = map[type] || { icon: "📦", key: type };
+  const entry = map[type] || { icon: Package, key: type };
+  const Icon = entry.icon;
   return (
-    <span className="text-sm font-medium text-foreground">
-      {entry.icon} {t(entry.key)}
+    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
+      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+      {t(entry.key)}
     </span>
   );
 }
@@ -135,11 +145,11 @@ function ResultsPanel({
       )}
     >
       <div className="flex items-center gap-3 flex-wrap">
-        <h2 className="text-base font-black text-foreground">
+        <h2 className="text-base font-semibold text-foreground">
           {t("admin.import.results_title")}
         </h2>
         {isPreview && (
-          <Badge className="bg-blue-500/10 text-blue-600 border-0 text-xs">
+          <Badge className="bg-brand-navy/10 text-brand-navy dark:text-foreground border-0 text-xs">
             {t("admin.import.dry_run_badge")}
           </Badge>
         )}
@@ -150,8 +160,8 @@ function ResultsPanel({
       </div>
 
       {isPreview && (
-        <div className="flex items-start gap-2 rounded-xl bg-blue-500/10 border border-blue-500/20 px-3 py-2.5 text-sm text-blue-600">
-          ℹ️ {t("admin.import.dry_run_note")}
+        <div className="flex items-start gap-2 rounded-xl bg-brand-navy/10 border border-brand-navy/20 px-3 py-2.5 text-sm text-brand-navy dark:text-foreground">
+          {t("admin.import.dry_run_note")}
         </div>
       )}
 
@@ -165,8 +175,8 @@ function ResultsPanel({
         <CountCard
           label={t("admin.import.updated")}
           count={report.updated}
-          colorClass="text-blue-600"
-          bgClass="bg-blue-500/10 border-blue-500/20"
+          colorClass="text-brand-navy dark:text-foreground"
+          bgClass="bg-brand-navy/10 border-brand-navy/20"
         />
         <CountCard
           label={t("admin.import.skipped")}
@@ -179,9 +189,10 @@ function ResultsPanel({
       {report.warnings.length > 0 && (
         <div className="space-y-2">
           <h3 className="text-sm font-bold text-amber-600">
-            ⚠️ {t("admin.import.warnings")} ({report.warnings.length})
+            <AlertTriangle className="me-1.5 inline h-4 w-4" aria-hidden="true" />
+            {t("admin.import.warnings")} ({report.warnings.length})
           </h3>
-          <ul className="rounded-xl bg-amber-500/10 border border-amber-500/20 p-3 text-sm text-amber-700 space-y-1 max-h-40 overflow-y-auto">
+          <ul className="rounded-xl bg-amber-500/10 border border-amber-500/20 p-3 text-sm text-amber-700 space-y-1 max-h-40 overflow-y-auto" tabIndex={0}>
             {report.warnings.map((w, i) => (
               <li key={i}>• {w}</li>
             ))}
@@ -192,9 +203,10 @@ function ResultsPanel({
       {report.errors.length > 0 && (
         <div className="space-y-2">
           <h3 className="text-sm font-bold text-destructive">
-            ❌ {t("admin.import.errors")} ({report.errors.length})
+            <XCircle className="me-1.5 inline h-4 w-4" aria-hidden="true" />
+            {t("admin.import.errors")} ({report.errors.length})
           </h3>
-          <ul className="rounded-xl bg-destructive/10 border border-destructive/20 p-3 text-sm text-destructive space-y-1 max-h-40 overflow-y-auto">
+          <ul className="rounded-xl bg-destructive/10 border border-destructive/20 p-3 text-sm text-destructive space-y-1 max-h-40 overflow-y-auto" tabIndex={0}>
             {report.errors.map((e, i) => (
               <li key={i}>• {e}</li>
             ))}
@@ -204,7 +216,8 @@ function ResultsPanel({
 
       {isSuccess && !isPreview && (
         <div className="flex items-center gap-2 rounded-xl bg-green-500/10 border border-green-500/20 px-3 py-2.5 text-sm text-green-600 font-semibold">
-          ✅ {t("admin.import.success")}
+          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {t("admin.import.success")}
         </div>
       )}
     </div>
@@ -366,7 +379,7 @@ export default function AdminDataImportPage() {
       {/* Type Selector */}
       <AdminSectionCard title={t("admin.import.select_type")}>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {IMPORT_TYPES.map(({ key, icon, labelKey }) => (
+          {IMPORT_TYPES.map(({ key, icon: Icon, labelKey }) => (
             <button
               key={key}
               onClick={() => {
@@ -376,13 +389,13 @@ export default function AdminDataImportPage() {
                 setReport(null);
               }}
               className={cn(
-                "flex items-center gap-2 px-4 py-3 rounded-xl border-2 transition-all text-sm font-semibold",
+                "flex items-center gap-2 px-4 py-3 rounded-xl border-2 transition text-sm font-semibold",
                 selectedType === key
                   ? "border-primary bg-primary/10 text-primary"
                   : "border-border/50 bg-muted/30 text-muted-foreground hover:border-primary/30 hover:bg-primary/5",
               )}
             >
-              <span className="text-xl">{icon}</span>
+              <Icon className="h-5 w-5" aria-hidden="true" />
               <span>{t(labelKey)}</span>
             </button>
           ))}
@@ -398,7 +411,7 @@ export default function AdminDataImportPage() {
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
           className={cn(
-            "border-2 border-dashed rounded-2xl p-10 text-center cursor-pointer transition-all duration-200",
+            "border-2 border-dashed rounded-2xl p-10 text-center cursor-pointer transition duration-200",
             dragActive
               ? "border-primary bg-primary/5 scale-[1.01]"
               : "border-border/50 hover:border-primary/40 hover:bg-muted/30",
@@ -431,7 +444,7 @@ export default function AdminDataImportPage() {
         {file && (
           <div className="flex items-center justify-between bg-green-500/10 border border-green-500/20 rounded-xl px-4 py-3">
             <div className="flex items-center gap-2 text-green-600 text-sm font-medium">
-              <span>✅</span>
+              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{file.name}</span>
               <span className="text-green-500/70">
                 ({(file.size / 1024).toFixed(1)} KB)
@@ -451,7 +464,8 @@ export default function AdminDataImportPage() {
         )}
         {fileError && (
           <div className="flex items-center gap-2 bg-destructive/10 border border-destructive/20 rounded-xl px-4 py-3 text-destructive text-sm">
-            ⚠️ {fileError}
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {fileError}
           </div>
         )}
 
@@ -461,7 +475,7 @@ export default function AdminDataImportPage() {
             disabled={!file || previewing || executing}
             onClick={() => callImport(true)}
             variant="outline"
-            className="gap-2 border-blue-500/30 text-blue-600 hover:bg-blue-500/5 hover:border-blue-500/50 disabled:opacity-40"
+            className="gap-2 border-brand-navy/30 text-brand-navy dark:text-foreground hover:bg-brand-navy/5 hover:border-brand-navy/50 disabled:opacity-40"
           >
             {previewing ? <Spinner /> : <Eye className="w-4 h-4" />}
             {previewing
@@ -471,7 +485,7 @@ export default function AdminDataImportPage() {
           <Button
             disabled={!file || !previewDone || executing || previewing}
             onClick={() => callImport(false)}
-            className="gap-2 shadow-md shadow-primary/20 hover:shadow-lg disabled:opacity-40 disabled:shadow-none"
+            className="gap-2 shadow-md hover:shadow-lg disabled:opacity-40 disabled:shadow-none"
           >
             {executing ? <Spinner /> : <Play className="w-4 h-4" />}
             {executing
@@ -492,16 +506,16 @@ export default function AdminDataImportPage() {
           </div>
         ) : history.length === 0 ? (
           <div className="text-center py-12 space-y-2">
-            <div className="text-4xl">📭</div>
+            <Inbox className="mx-auto h-10 w-10 text-muted-foreground" aria-hidden="true" />
             <p className="text-sm text-muted-foreground">
               {t("admin.import.history_empty")}
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-border/40">
+          <div className="overflow-x-auto rounded-xl border border-border/40" tabIndex={0} role="region" aria-label={t("admin.import.history_title")}>
             <table className="w-full text-sm">
               <thead className="bg-muted/50 border-b border-border/40">
-                <tr className="text-xs uppercase tracking-wide text-muted-foreground">
+                <tr className="text-xs  text-muted-foreground">
                   <th className="px-3 py-3 w-8" />
                   <th className="px-4 py-3 text-left font-semibold">
                     {t("admin.import.history_date")}
@@ -566,7 +580,7 @@ export default function AdminDataImportPage() {
                             className={cn(
                               "border-0 text-xs font-semibold",
                               h.dryRun
-                                ? "bg-blue-500/10 text-blue-600"
+                                ? "bg-brand-navy/10 text-brand-navy dark:text-foreground"
                                 : "bg-primary/10 text-primary",
                             )}
                           >
@@ -588,8 +602,8 @@ export default function AdminDataImportPage() {
                             )}
                           >
                             {h.status === "SUCCESS"
-                              ? `✅ ${t("admin.import.history_success")}`
-                              : `❌ ${t("admin.import.history_failed")}`}
+                              ? t("admin.import.history_success")
+                              : t("admin.import.history_failed")}
                           </Badge>
                         </td>
                       </tr>
@@ -607,8 +621,8 @@ export default function AdminDataImportPage() {
                               <CountCard
                                 label={t("admin.import.updated")}
                                 count={h.updatedCount}
-                                colorClass="text-blue-600"
-                                bgClass="bg-blue-500/10 border-blue-500/20"
+                                colorClass="text-brand-navy dark:text-foreground"
+                                bgClass="bg-brand-navy/10 border-brand-navy/20"
                               />
                               <CountCard
                                 label={t("admin.import.skipped")}
@@ -620,9 +634,10 @@ export default function AdminDataImportPage() {
                             {h.warningSummary && (
                               <div className="space-y-1.5">
                                 <h4 className="text-xs font-bold text-amber-600">
-                                  ⚠️ {t("admin.import.warnings")}
+                                  <AlertTriangle className="me-1.5 inline h-4 w-4" aria-hidden="true" />
+                                  {t("admin.import.warnings")}
                                 </h4>
-                                <ul className="rounded-xl bg-amber-500/10 border border-amber-500/20 p-3 text-xs text-amber-700 space-y-0.5 max-h-32 overflow-y-auto">
+                                <ul className="rounded-xl bg-amber-500/10 border border-amber-500/20 p-3 text-xs text-amber-700 space-y-0.5 max-h-32 overflow-y-auto" tabIndex={0}>
                                   {h.warningSummary.split("; ").map((w, i) => (
                                     <li key={i}>• {w}</li>
                                   ))}
@@ -632,9 +647,10 @@ export default function AdminDataImportPage() {
                             {h.errorSummary && (
                               <div className="space-y-1.5">
                                 <h4 className="text-xs font-bold text-destructive">
-                                  ❌ {t("admin.import.errors")}
+                                  <XCircle className="me-1.5 inline h-4 w-4" aria-hidden="true" />
+                                  {t("admin.import.errors")}
                                 </h4>
-                                <ul className="rounded-xl bg-destructive/10 border border-destructive/20 p-3 text-xs text-destructive space-y-0.5 max-h-32 overflow-y-auto">
+                                <ul className="rounded-xl bg-destructive/10 border border-destructive/20 p-3 text-xs text-destructive space-y-0.5 max-h-32 overflow-y-auto" tabIndex={0}>
                                   {h.errorSummary.split("; ").map((e, i) => (
                                     <li key={i}>• {e}</li>
                                   ))}
@@ -643,7 +659,8 @@ export default function AdminDataImportPage() {
                             )}
                             {!h.warningSummary && !h.errorSummary && (
                               <p className="text-xs text-muted-foreground">
-                                ✅ {t("admin.import.history_no_issues")}
+                                <CheckCircle2 className="me-1.5 inline h-3.5 w-3.5" aria-hidden="true" />
+                                {t("admin.import.history_no_issues")}
                               </p>
                             )}
                           </td>

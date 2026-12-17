@@ -4,8 +4,8 @@ import type { PublicArticle } from "@/lib/server/articles";
 const slug = "hoeveel-vragen-theorie-examen-rijbewijs-b-belgie";
 const title = "Hoeveel vragen heeft het theoretisch rijexamen in België?";
 const summary = "Original article summary";
-const seoTitle = "Theorie-examen B België: 50 vragen, 41/50 nodig | Rijvia";
-const seoDescription = "Hoeveel vragen en punten heb je nodig voor het theorie-examen rijbewijs B in België? Ontdek de 50 vragen, de slaaggrens van 41/50 en hoe fouten meetellen.";
+const seoTitle = "Theorie-examen: hoeveel punten moet je halen? 41/50 | Rijvia";
+const seoDescription = "Hoeveel moet je scoren op het theorie-examen rijbewijs B? 50 vragen, slaaggrens 41/50. Zo tellen fouten mee en weet je wanneer je geslaagd bent.";
 const article: PublicArticle = { language: "NL", slug, title, summary, publishedAt: "2026-09-02T12:00:00Z", image: null, body: "Test article body", metaTitle: title, metaDescription: summary, internalLinks: [], typography: { h1Size: "DEFAULT", h2Size: "DEFAULT", h3Size: "DEFAULT", h4Size: "DEFAULT", paragraphSize: "DEFAULT", textColor: "DEFAULT" }, alternateSlugs: { NL: slug, EN: "theory-exam-guide" } };
 
 describe("Dutch theory exam CTR pilot", () => {
@@ -17,6 +17,8 @@ describe("Dutch theory exam CTR pilot", () => {
     expect(metadata.openGraph?.description).toBe(seoDescription);
     expect(metadata.twitter?.title).toBe(seoTitle);
     expect(metadata.twitter?.description).toBe(seoDescription);
+    expect(seoTitle.length).toBeLessThanOrEqual(60);
+    expect(seoDescription.length).toBeLessThanOrEqual(155);
   });
   it("preserves canonical and language alternates", () => {
     const metadata = createArticleMetadata(article, "nl");

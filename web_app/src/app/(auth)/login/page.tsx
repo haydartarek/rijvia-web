@@ -126,7 +126,7 @@ function LoginForm() {
       subtitle={t("auth.login_form_subtitle")}
       maxWidthClassName="max-w-md"
       footer={
-        <p className="text-center text-xs text-muted-foreground/80">
+        <p className="text-center text-xs text-muted-foreground">
           © {new Date().getFullYear()} {t("app.name")}. {t("auth.copyright")}
         </p>
       }
@@ -267,7 +267,7 @@ function LoginForm() {
 
         <Button
           type="submit"
-          className="h-12 w-full rounded-2xl text-base font-bold shadow-lg shadow-primary/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/25"
+          className="h-12 w-full rounded-2xl text-base font-bold shadow-sm transition-colors duration-200"
           disabled={isLoading}
         >
           {isLoading ? (
@@ -302,17 +302,11 @@ function LoginForm() {
           <KeyRound className="h-3.5 w-3.5 text-muted-foreground" />
           <Link
             href={ROUTES.FORGOT_PASSWORD}
-            className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary hover:underline"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground transition-colors hover:text-primary hover:underline"
           >
             {t("auth.forgot_password")}
           </Link>
         </div>
-
-        <GoogleAuthButton
-          mode="login"
-          returnTo={postAuthTarget}
-          label={t("auth.continue_with_google")}
-        />
 
         <div className="relative py-1">
           <div className="absolute inset-0 flex items-center">
@@ -324,6 +318,12 @@ function LoginForm() {
             </span>
           </div>
         </div>
+
+        <GoogleAuthButton
+          mode="login"
+          returnTo={postAuthTarget}
+          label={t("auth.continue_with_google")}
+        />
 
         <p className="text-center text-sm text-muted-foreground">
           {t("auth.no_account")}{" "}

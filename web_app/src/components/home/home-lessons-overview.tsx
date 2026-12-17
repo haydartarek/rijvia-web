@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "@/components/localized-link";
 import { useLanguage } from "@/contexts/language-context";
 import type {
@@ -11,6 +12,9 @@ import { LessonCategoryExamLink } from "@/components/lessons/lesson-category-exa
 import { useLessonTheoryOverview } from "@/hooks/use-lesson-theory-overview";
 
 type LangCode = "ar" | "en" | "fr" | "nl";
+
+// The rest stay in the HTML (search engines and "show all"), just not on screen.
+const VISIBLE_LESSONS = 6;
 
 function getLessonTitle(
   lesson: HomeLessonOverviewItem,
@@ -77,6 +81,7 @@ export function HomeLessonsOverview({
   const lang = language as LangCode;
   const isRtl = lang === "ar";
   const currentLessons = useLessonTheoryOverview(lessons);
+  const [showAll, setShowAll] = useState(false);
 
   if (currentLessons.length === 0) {
     return null;
@@ -91,12 +96,12 @@ export function HomeLessonsOverview({
       <div className="rv-container">
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto mb-10 max-w-3xl text-center sm:mb-12">
-            <h2 className="text-balance text-3xl font-black leading-tight tracking-tight text-secondary sm:text-4xl">
-              {t("lessons.page_title")}
+            <h2 className="text-balance text-3xl font-semibold leading-tight tracking-tight text-secondary sm:text-4xl">
+              {t("home.lessons_title")}
             </h2>
 
             <p className="mx-auto mt-4 max-w-2xl text-pretty text-base font-semibold leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-              {t("lessons.page_subtitle")}
+              {t("home.lessons_subtitle")}
             </p>
           </div>
 
@@ -109,14 +114,14 @@ export function HomeLessonsOverview({
               return (
                 <div
                   key={lesson.id}
-                  className="group grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-4 gap-y-3 border-b border-border/60 px-4 py-5 transition-colors last:border-b-0 hover:bg-primary/[0.035] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:items-center sm:px-6"
+                  className={`group ${index < VISIBLE_LESSONS || showAll ? "grid" : "hidden"} grid-cols-[2.75rem_minmax(0,1fr)] gap-x-4 gap-y-3 border-b border-border/60 px-4 py-5 transition-colors last:border-b-0 hover:bg-primary/[0.035] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:items-center sm:px-6`}
                 >
-                  <span className="self-start pt-0.5 text-lg font-black tabular-nums text-primary sm:self-center sm:text-xl">
+                  <span className="self-start pt-0.5 text-lg font-semibold tabular-nums text-primary sm:self-center sm:text-xl">
                     {String(index + 1).padStart(2, "0")}
                   </span>
 
                   <span className="min-w-0">
-                    <Link href={`/lessons/${lesson.lessonCode}`} className="block text-base font-bold leading-6 text-foreground sm:text-lg">
+                    <Link href={`/lessons/${lesson.lessonCode}`} className="block min-h-11 text-base font-bold leading-6 text-foreground sm:text-lg">
                       {getLessonTitle(lesson, lang)}
                     </Link>
 
@@ -152,7 +157,7 @@ export function HomeLessonsOverview({
                   </span>
 
                   <span className="col-start-2 flex flex-wrap items-center gap-3 text-sm font-bold text-primary sm:col-start-3 sm:row-start-1">
-                    <Link href={`/lessons/${lesson.lessonCode}`} className="inline-flex min-h-9 items-center gap-2">
+                    <Link href={`/lessons/${lesson.lessonCode}`} className="inline-flex min-h-11 items-center gap-2">
                     {t("lessons.read_lesson")}
 
                     <ArrowRight
@@ -169,6 +174,19 @@ export function HomeLessonsOverview({
                 </div>
               );
             })}
+
+            {orderedLessons.length > VISIBLE_LESSONS ? (
+              <button
+                type="button"
+                aria-expanded={showAll}
+                onClick={() => setShowAll((value) => !value)}
+                className="flex min-h-12 w-full items-center justify-center px-4 text-sm font-bold text-primary transition-colors hover:bg-primary/[0.035] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+              >
+                {showAll
+                  ? t("home.lessons_show_less")
+                  : t("home.lessons_show_all", { count: orderedLessons.length })}
+              </button>
+            ) : null}
           </div>
         </div>
       </div>

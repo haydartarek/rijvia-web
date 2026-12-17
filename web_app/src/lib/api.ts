@@ -16,8 +16,8 @@ import axios, {
   type AxiosResponse,
   type AxiosRequestConfig,
 } from "axios";
-import { ROUTES } from "./constants";
 import { getCsrfToken } from "./auth-token";
+import { buildAuthPageHref } from "./auth-return-url";
 
 // ─── Constants ───────────────────────────────────────────
 
@@ -97,14 +97,16 @@ class ApiClient {
           typeof window !== "undefined"
         ) {
           this.isRedirecting = true;
+          // Read the address now: the page may change before the cookie is cleared.
+          const loginHref = buildAuthPageHref("/login", window.location);
           // Clear HttpOnly cookie via BFF, then redirect
           fetch("/api/auth/logout", { method: "POST" })
             .then(() => {
-              window.location.href = ROUTES.LOGIN;
+              window.location.href = loginHref;
             })
             .catch(() => {
               this.isRedirecting = false;
-              window.location.href = ROUTES.LOGIN;
+              window.location.href = loginHref;
             });
         }
 

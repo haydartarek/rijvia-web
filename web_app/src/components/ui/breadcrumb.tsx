@@ -137,7 +137,7 @@ function BreadcrumbLink({
   if (item.isCurrentPage) {
     return (
       <span
-        className="inline-flex max-w-[min(22rem,70vw)] items-center py-1 text-sm font-bold text-secondary"
+        className="inline-flex max-w-[min(22rem,70vw)] items-center text-sm font-bold text-secondary min-h-11"
         aria-current="page"
       >
         {item.label}
@@ -149,7 +149,7 @@ function BreadcrumbLink({
     <Link
       href={item.href}
       className={cn(
-        "inline-flex items-center py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-primary",
+        "inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground transition-colors hover:text-primary",
         isFirst && "gap-1.5",
       )}
     >
@@ -236,7 +236,7 @@ export function Breadcrumb({ items: customItems }: BreadcrumbProps = {}) {
             <li className="relative flex items-center gap-1">
               <button
                 onClick={() => setShowDropdown((prev) => !prev)}
-                className="inline-flex items-center py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
                 aria-label={t("common.show_more_breadcrumbs")}
                 aria-expanded={showDropdown}
               >

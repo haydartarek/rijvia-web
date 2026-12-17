@@ -439,7 +439,7 @@ Pull requests are tested but do not deploy to production.
 ## Clone and start the web application
 
 ```bash
-git clone https://github.com/haydartarek/readyroad_front_end.git
+git clone https://github.com/haydartarek/rijvia-web.git
 cd readyroad_front_end/web_app
 npm ci
 cp .env.example .env.local
@@ -558,7 +558,7 @@ If a credential is accidentally committed, it should be treated as compromised a
 
 The backend source code is maintained separately:
 
-- **RijVia Backend:** https://github.com/haydartarek/readyroad
+- **RijVia Backend:** https://github.com/haydartarek/rijvia-backend
 
 Additional links:
 

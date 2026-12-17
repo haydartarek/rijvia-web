@@ -327,7 +327,7 @@ export function ErrorPatternsContent({
         <div className={
           embedded
             ? "hidden"
-            : "relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-background border border-primary/15 px-6 py-7 shadow-sm"
+            : "relative overflow-hidden rounded-2xl bg-card border border-primary/15 px-6 py-7 shadow-sm"
         }>
           <div className="absolute top-0 right-0 w-40 h-40 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
           <div className="absolute bottom-0 left-0 w-24 h-24 bg-primary/5 rounded-full translate-y-1/2 -translate-x-1/2" />
@@ -348,7 +348,7 @@ export function ErrorPatternsContent({
               <BarChart2 className="w-10 h-10 text-primary" />
             </div>
             <div className="space-y-2">
-              <h2 className="text-xl font-black tracking-tight">
+              <h2 className="text-xl font-semibold tracking-tight">
                 {t("error_patterns.empty_title")}
               </h2>
               <p className="text-sm font-medium text-muted-foreground max-w-sm">
@@ -358,7 +358,7 @@ export function ErrorPatternsContent({
             <Button
               size="lg"
               asChild
-              className="shadow-md shadow-primary/20 hover:scale-[1.02] transition-transform"
+              className="shadow-md transition-transform"
             >
               <Link href="/exam">{t("error_patterns.empty_cta")}</Link>
             </Button>
@@ -374,7 +374,7 @@ export function ErrorPatternsContent({
       <div className={
           embedded
             ? "hidden"
-            : "relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-background border border-primary/15 px-6 py-7 shadow-sm"
+            : "relative overflow-hidden rounded-2xl bg-card border border-primary/15 px-6 py-7 shadow-sm"
         }>
         <div className="absolute top-0 right-0 w-40 h-40 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
         <div className="absolute bottom-0 left-0 w-24 h-24 bg-primary/5 rounded-full translate-y-1/2 -translate-x-1/2" />
@@ -405,7 +405,7 @@ export function ErrorPatternsContent({
       ) : null}
 
       {/* Info Section */}
-      <div className={embedded ? "hidden" : "relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-background border border-primary/15 px-6 py-7 shadow-sm"}>
+      <div className={embedded ? "hidden" : "relative overflow-hidden rounded-2xl bg-card border border-primary/15 px-6 py-7 shadow-sm"}>
         <div className="absolute top-0 right-0 w-40 h-40 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
         <div className="absolute bottom-0 left-0 w-24 h-24 bg-primary/5 rounded-full translate-y-1/2 -translate-x-1/2" />
         <div className="relative flex items-start gap-4">
@@ -413,7 +413,7 @@ export function ErrorPatternsContent({
             <Lightbulb className="w-4 h-4 text-primary" />
           </div>
           <div className="space-y-1">
-            <p className="font-black text-foreground">
+            <p className="font-semibold text-foreground">
               {t("error_patterns.how_title")}
             </p>
             <p className="text-sm font-medium text-muted-foreground">
@@ -438,7 +438,7 @@ export function ErrorPatternsContent({
               <Target className="w-5 h-5" />
             </div>
             <div>
-              <CardTitle className="text-xl font-black">
+              <CardTitle className="text-xl font-semibold">
                 {t("error_patterns.actions_title")}
               </CardTitle>
               <CardDescription>
@@ -451,7 +451,7 @@ export function ErrorPatternsContent({
           <div className="grid gap-3 md:grid-cols-3">
             <Button
               asChild
-              className="gap-2 rounded-xl shadow-sm shadow-primary/20"
+              className="gap-2 rounded-xl shadow-sm"
             >
               <Link href="/practice">
                 <PenLine className="w-4 h-4" />

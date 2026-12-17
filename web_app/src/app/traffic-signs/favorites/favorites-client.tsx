@@ -66,7 +66,7 @@ export default function FavoritesClient() {
   const signs = isCurrent ? loaded?.signs ?? [] : [];
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-background via-background to-muted/35">
+    <main className="min-h-screen bg-background">
       <div className="container mx-auto space-y-5 px-4 py-8">
         <PageHeroSurface contentClassName="space-y-3">
           <PageHeroTitle>{labels.collection}</PageHeroTitle>
@@ -81,7 +81,7 @@ export default function FavoritesClient() {
           <Button asChild><Link href="/login">{labels.login}</Link></Button>
         ) : error ? (
           <div role="alert" className="space-y-3">
-            <p className="text-sm text-destructive">{labels.error}</p>
+            <p className="text-sm text-destructive">{labels.loadError}</p>
             <Button variant="outline" onClick={() => setRetry((v) => v + 1)}>{labels.retry}</Button>
           </div>
         ) : signs.length === 0 ? (

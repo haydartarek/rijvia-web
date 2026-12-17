@@ -31,8 +31,8 @@ const TYPE_ICON: Record<ResultType, React.ElementType> = {
 };
 
 const TYPE_BADGE_COLOR: Record<ResultType, string> = {
-  traffic_sign: "bg-primary/10 text-primary",
-  lesson: "bg-secondary/10 text-secondary",
+  traffic_sign: "bg-card text-primary",
+  lesson: "bg-card text-secondary dark:text-foreground",
   question: "bg-muted text-muted-foreground",
 };
 
@@ -101,7 +101,7 @@ export function SearchDropdown({
                 key={result.id}
                 onClick={() => onSelect(result)}
                 className={cn(
-                  "flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted",
+                  "flex w-full items-center gap-3 px-4 py-3 text-start transition-colors hover:bg-muted",
                   highlightedIndex === index && "bg-primary/10",
                 )}
               >
@@ -116,7 +116,7 @@ export function SearchDropdown({
                   <div className="mb-1 flex items-center gap-2">
                     <span
                       className={cn(
-                        "rounded-full px-2 py-0.5 text-xs font-semibold",
+                        "rounded-md px-2 py-0.5 text-xs font-semibold",
                         badgeClr,
                       )}
                     >

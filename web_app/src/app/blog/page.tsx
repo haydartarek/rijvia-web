@@ -82,7 +82,7 @@ export default async function BlogPage() {
           </PageHeroDescription>
         </header>
 
-        <section className="mt-8 rounded-[30px] border border-border/50 bg-card/80 p-6">
+        <section className="mt-8">
         {articles.length === 0 ? (
           <div className="mx-auto max-w-xl py-16 text-center">
             <h2 className="text-xl font-bold">
@@ -103,7 +103,7 @@ export default async function BlogPage() {
               return (
                 <article
                   key={`${article.language}:${article.slug}`}
-                  className="flex min-w-0 flex-col overflow-hidden rounded-[24px] border border-border/50 bg-card/90 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/20 hover:shadow-xl hover:shadow-primary/10"
+                  className="flex min-w-0 flex-col overflow-hidden rounded-3xl border border-border/50 bg-card/90 shadow-sm transition-colors hover:border-primary/40"
                 >
                   {article.image ? (
                     <Link href={href} className="relative block aspect-video overflow-hidden bg-muted">
@@ -116,18 +116,18 @@ export default async function BlogPage() {
                       />
                     </Link>
                   ) : null}
-                  <div className="flex flex-1 flex-col p-5">
-                  <h2 className="break-words text-lg font-black leading-snug tracking-normal text-foreground">
+                  <div className="flex flex-1 flex-col px-5 pb-2 pt-4">
+                  <h2 className="break-words text-lg font-semibold leading-snug tracking-normal text-foreground">
                     <Link href={href} className="outline-none hover:text-primary focus-visible:text-primary">
                       {article.title}
                     </Link>
                   </h2>
-                  <p className="mt-3 flex-1 break-words text-sm leading-7 text-muted-foreground">
+                  <p className="mt-2 line-clamp-2 break-words text-sm leading-7 text-muted-foreground">
                     {article.summary}
                   </p>
                   <Link
                     href={href}
-                    className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/20"
+                    className="mt-auto inline-flex min-h-11 items-center gap-2 self-start rounded-md text-sm font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     {translateMessage(locale, "blog.read_article")}
                     <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />

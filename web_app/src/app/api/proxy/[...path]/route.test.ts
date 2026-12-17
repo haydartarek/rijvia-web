@@ -10,6 +10,7 @@ jest.mock("@/lib/server/auth", () => ({
   CSRF_HEADER_NAME: "x-csrf-token",
   getAuthTokenFromCookie: jest.fn(),
   getBackendUrl: () => "http://backend:8890/api",
+  getForwardedClientHeaders: jest.requireActual("@/lib/server/auth").getForwardedClientHeaders,
 }));
 
 const authToken = getAuthTokenFromCookie as jest.Mock;
@@ -30,6 +31,32 @@ describe("authenticated BFF proxy", () => {
       JSON.stringify({ ok: true }),
       { status: 200, headers: { "content-type": "application/json" } },
     ));
+  });
+
+  it("passes the visitor address on so the backend can rate limit each visitor", async () => {
+    await GET(
+      new NextRequest("http://localhost:3000/api/proxy/auth/forgot-password", {
+        headers: { "x-forwarded-for": "203.0.113.9" },
+      }),
+      context(["auth", "forgot-password"]),
+    );
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      "http://backend:8890/api/auth/forgot-password",
+      expect.objectContaining({
+        headers: expect.objectContaining({ "X-Forwarded-For": "203.0.113.9" }),
+      }),
+    );
+  });
+
+  it("refuses paths that try to leave the backend api prefix", async () => {
+    const response = await GET(
+      new NextRequest("http://localhost:3000/api/proxy/users/%2e%2e/%2e%2e/actuator/env"),
+      context(["users", "..", "..", "actuator", "env"]),
+    );
+
+    expect(response.status).toBe(400);
+    expect(global.fetch).not.toHaveBeenCalled();
   });
 
   it("forwards authenticated GET requests to the local backend", async () => {

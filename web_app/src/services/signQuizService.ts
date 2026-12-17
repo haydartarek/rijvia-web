@@ -330,7 +330,7 @@ export interface SignUserProgress {
 
   practiceStarted: boolean;
   practiceCompleted: boolean;
-  practiceBestScorePct?: number;
+  practiceBestScorePct?: number | null;
 
   exam1Attempted: boolean;
   exam1Passed: boolean;

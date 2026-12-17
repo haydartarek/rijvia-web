@@ -4,14 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
-  LEARNING_PAGE_BACKGROUND_CLASS,
-  LEARNING_PAGE_CONTAINER_CLASS,
-  LEARNING_SECTION_CLASS,
-  PageHeroDescription,
-  PageHeroTitle,
-  PageMetricCard,
-  PageSectionSurface,
-} from "@/components/ui/page-surface";
+  EXAM_ENTRY_PRIMARY_ACTION_CLASS,
+  ExamEntry,
+} from "@/components/exam/exam-entry";
 import { ServiceUnavailableBanner } from "@/components/ui/service-unavailable-banner";
 import { useLanguage } from "@/contexts/language-context";
 import { useAuth } from "@/contexts/auth-context";
@@ -23,7 +18,6 @@ import {
   AlertTriangle,
   CheckCircle2,
   ClipboardList,
-  Clock3,
   LoaderCircle,
   Play,
   RotateCcw,
@@ -181,153 +175,75 @@ export default function TheoryExamEntry() {
     );
   }
 
+  const busy = isAuthLoading || isChecking || isStarting;
+
   return (
-    <div
-      className={LEARNING_PAGE_BACKGROUND_CLASS}
+    <ExamEntry
       dir={isRTL ? "rtl" : "ltr"}
-    >
-      <div className={LEARNING_PAGE_CONTAINER_CLASS}>
-        <div className="space-y-6">
-          <section
-            data-testid="exam-intro-surface"
-            className={`${LEARNING_SECTION_CLASS} shadow-sm`}
-          >
-            <div className="mx-auto max-w-4xl space-y-4 sm:space-y-6">
-              <div className="space-y-3 text-center">
-                <PageHeroTitle className="text-balance">
-                  {t("practice_exam.intro_title")}
-                </PageHeroTitle>
+      title={t("practice_exam.intro_title")}
+      subtitle={t("practice_exam.intro_subtitle")}
+      stats={[
+        { label: t("exam.total_questions"), value: EXAM_RULES.TOTAL_QUESTIONS },
+        {
+          label: t("exam.duration"),
+          value: (
+            <>
+              <bdi dir="ltr" aria-hidden="true">
+                {EXAM_RULES.DURATION_WHOLE_MINUTES}:
+                {String(EXAM_RULES.DURATION_REMAINING_SECONDS).padStart(2, "0")}
+              </bdi>
+              <span className="sr-only">
+                {t("exam.duration_value", {
+                  minutes: EXAM_RULES.DURATION_WHOLE_MINUTES,
+                  seconds: EXAM_RULES.DURATION_REMAINING_SECONDS,
+                })}
+              </span>
+            </>
+          ),
+        },
+        {
+          label: t("exam.pass_score"),
+          value: <bdi dir="ltr">{`${EXAM_RULES.PASSING_SCORE}/${EXAM_RULES.TOTAL_QUESTIONS}`}</bdi>,
+        },
+      ]}
+      notice={loadError ? (
+        <Alert variant="destructive" role="alert">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertDescription>{t("exam.load_failed")}</AlertDescription>
+        </Alert>
+      ) : null}
+      actions={
+        <Button
+          data-testid="exam-start-button"
+          size="lg"
+          className={EXAM_ENTRY_PRIMARY_ACTION_CLASS}
+          disabled={busy}
+          onClick={() => void startOrResumeExam()}
+        >
+          {busy ? (
+            <LoaderCircle className="h-4 w-4 animate-spin" />
+          ) : activeExam ? (
+            <RotateCcw className="h-4 w-4" />
+          ) : (
+            <Play className="h-4 w-4" />
+          )}
 
-                <PageHeroDescription className="mx-auto max-w-3xl text-pretty text-center">
-                  {t("practice_exam.intro_subtitle")}
-                </PageHeroDescription>
-              </div>
-
-              <div
-                data-testid="exam-summary-grid"
-                className="grid gap-2 sm:grid-cols-3 sm:gap-3"
-              >
-                <PageMetricCard
-                  icon={<ClipboardList className="h-4 w-4" />}
-                  label={t("exam.total_questions")}
-                  value={String(EXAM_RULES.TOTAL_QUESTIONS)}
-                  tone="primary"
-                  size="sm" mobileStacked
-                  className="border-primary/10 bg-background/80"
-                />
-
-                <PageMetricCard
-                  icon={<Clock3 className="h-4 w-4" />}
-                  label={t("exam.duration")}
-                  value={t("exam.duration_value", {
-                    minutes: EXAM_RULES.DURATION_WHOLE_MINUTES,
-                    seconds: EXAM_RULES.DURATION_REMAINING_SECONDS,
-                  })}
-                  tone="primary"
-                  size="sm" mobileStacked
-                  className="border-primary/10 bg-background/80"
-                />
-
-                <PageMetricCard
-                  icon={<Trophy className="h-4 w-4" />}
-                  label={t("exam.pass_score")}
-                  value={`${EXAM_RULES.PASSING_SCORE}/${EXAM_RULES.TOTAL_QUESTIONS}`}
-                  tone="primary"
-                  size="sm" mobileStacked
-                  className="border-primary/10 bg-background/80"
-                />
-              </div>
-
-              {loadError ? (
-                <Alert variant="destructive" role="alert">
-                  <AlertTriangle className="h-4 w-4" />
-                  <AlertDescription>{t("exam.load_failed")}</AlertDescription>
-                </Alert>
-              ) : null}
-
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <Button
-                  data-testid="exam-start-button"
-                  size="lg"
-                  className="h-11 min-h-11 w-full min-w-0 flex-1 gap-2 rounded-full bg-primary px-8 font-bold text-primary-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-md active:translate-y-0"
-                  disabled={isAuthLoading || isChecking || isStarting}
-                  onClick={() => void startOrResumeExam()}
-                >
-                  {isAuthLoading || isChecking || isStarting ? (
-                    <LoaderCircle className="h-4 w-4 animate-spin" />
-                  ) : activeExam ? (
-                    <RotateCcw className="h-4 w-4" />
-                  ) : (
-                    <Play className="h-4 w-4" />
-                  )}
-
-                  <span data-testid="exam-start-button-label">
-                    {isAuthLoading || isChecking || isStarting
-                      ? t("exam.starting")
-                      : activeExam
-                        ? t("exam.back_to_exam_start")
-                        : t("practice_exam.start_btn")}
-                  </span>
-                </Button>
-
-              </div>
-            </div>
-          </section>
-
-          <PageSectionSurface
-            className={`${LEARNING_SECTION_CLASS} shadow-sm`}
-            title={t("exam.rules.title")}
-            description={t("exam.rules.subtitle")}
-          >
-            <aside>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <ExamRule
-                  icon={<CheckCircle2 className="h-4 w-4" />}
-                  text={t("exam.rules.content.totalQuestions")}
-                />
-
-                <ExamRule
-                  icon={<Timer className="h-4 w-4" />}
-                  text={t("exam.rules.content.timeLimit")}
-                />
-
-                <ExamRule
-                  icon={<Trophy className="h-4 w-4" />}
-                  text={t("exam.rules.content.passScore")}
-                />
-
-                <ExamRule
-                  icon={<ClipboardList className="h-4 w-4" />}
-                  text={t("exam.rules.content.submission")}
-                />
-              </div>
-            </aside>
-          </PageSectionSurface>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ExamRule({
-  icon,
-  text,
-}: {
-  icon: React.ReactNode;
-  text: string;
-}) {
-  return (
-    <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-primary/10 bg-background/70 p-3.5 sm:p-4">
-      <div
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15"
-        aria-hidden
-      >
-        {icon}
-      </div>
-
-      <p className="min-w-0 flex-1 break-words text-sm font-medium leading-6 text-secondary">
-        {text}
-      </p>
-    </div>
+          <span data-testid="exam-start-button-label">
+            {busy
+              ? t("exam.starting")
+              : activeExam
+                ? t("exam.back_to_exam_start")
+                : t("practice_exam.start_btn")}
+          </span>
+        </Button>
+      }
+      rulesTitle={t("exam.rules.title")}
+      rules={[
+        { icon: <CheckCircle2 className="h-4 w-4" />, text: t("exam.rules.content.totalQuestions") },
+        { icon: <Timer className="h-4 w-4" />, text: t("exam.rules.content.timeLimit") },
+        { icon: <Trophy className="h-4 w-4" />, text: t("exam.rules.content.passScore") },
+        { icon: <ClipboardList className="h-4 w-4" />, text: t("exam.rules.content.submission") },
+      ]}
+    />
   );
 }

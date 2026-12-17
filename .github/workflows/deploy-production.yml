@@ -69,7 +69,7 @@ jobs:
             curl --fail --silent --show-error --location \
               --header "Accept: application/vnd.github+json" \
               --header "X-GitHub-Api-Version: 2022-11-28" \
-              "https://api.github.com/repos/haydartarek/readyroad_front_end/commits/main" \
+              "https://api.github.com/repos/haydartarek/rijvia-web/commits/main" \
               | jq --exit-status --raw-output '.sha'
           )"
 
@@ -160,7 +160,7 @@ jobs:
                 --header "Accept: application/vnd.github+json" \
                 --header "Authorization: Bearer $GH_TOKEN" \
                 --header "X-GitHub-Api-Version: 2022-11-28" \
-                "https://api.github.com/repos/haydartarek/readyroad_front_end/actions/workflows/deploy-production.yml/runs?status=success&per_page=50"
+                "https://api.github.com/repos/haydartarek/rijvia-web/actions/workflows/deploy-production.yml/runs?status=success&per_page=50"
             )"
 
             while IFS= read -r run_id; do
@@ -171,7 +171,7 @@ jobs:
                   --header "Accept: application/vnd.github+json" \
                   --header "Authorization: Bearer $GH_TOKEN" \
                   --header "X-GitHub-Api-Version: 2022-11-28" \
-                  "https://api.github.com/repos/haydartarek/readyroad_front_end/actions/runs/${run_id}/jobs?per_page=100"
+                  "https://api.github.com/repos/haydartarek/rijvia-web/actions/runs/${run_id}/jobs?per_page=100"
               )"
 
               job_id="$(
@@ -187,7 +187,7 @@ jobs:
                 --header "Accept: application/vnd.github+json" \
                 --header "Authorization: Bearer $GH_TOKEN" \
                 --header "X-GitHub-Api-Version: 2022-11-28" \
-                "https://api.github.com/repos/haydartarek/readyroad_front_end/actions/jobs/${job_id}/logs" \
+                "https://api.github.com/repos/haydartarek/rijvia-web/actions/jobs/${job_id}/logs" \
                 --output "$log_file"
 
               grep -Fq 'event=deployment_completed' "$log_file" || continue
@@ -219,12 +219,12 @@ jobs:
           [[ "$backend_ref" =~ ^[0-9a-f]{40}$ ]]
           [[ "$frontend_ref" =~ ^[0-9a-f]{40}$ ]]
 
-          verify_ci haydartarek/readyroad backend-ci.yml "$backend_ref"
-          verify_ci haydartarek/readyroad_front_end web-ci.yml "$frontend_ref"
+          verify_ci haydartarek/rijvia-backend backend-ci.yml "$backend_ref"
+          verify_ci haydartarek/rijvia-web web-ci.yml "$frontend_ref"
 
           if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
-            backend_pair="$(release_pair haydartarek/readyroad "$backend_ref")"
-            frontend_pair="$(release_pair haydartarek/readyroad_front_end "$frontend_ref")"
+            backend_pair="$(release_pair haydartarek/rijvia-backend "$backend_ref")"
+            frontend_pair="$(release_pair haydartarek/rijvia-web "$frontend_ref")"
 
             [[ -n "$backend_pair" ]] || {
               echo "Backend commit is missing Release-Pair" >&2

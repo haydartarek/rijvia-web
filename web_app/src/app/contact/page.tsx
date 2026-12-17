@@ -532,7 +532,7 @@ function Field({
 
 function inputCls(hasError: boolean) {
   return cn(
-    "w-full rounded-xl border px-4 py-2.5 text-sm bg-background text-foreground",
+    "min-h-11 w-full rounded-xl border px-4 py-2.5 text-sm bg-background text-foreground",
     "placeholder:text-muted-foreground/60 transition-colors",
     "focus:outline-none focus:ring-2 focus:ring-ring/40 focus:border-ring",
     hasError

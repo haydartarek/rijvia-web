@@ -9,6 +9,7 @@ import {
   CSRF_HEADER_NAME,
   getAuthTokenFromCookie,
   getBackendUrl,
+  getForwardedClientHeaders,
 } from "@/lib/server/auth";
 
 const MUTATION_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
@@ -31,11 +32,19 @@ async function proxyRequest(
   }
 
   const { path } = await context.params;
+  // Next decodes each segment, so "%2e%2e" arrives as "..": never let the proxy
+  // climb out of the /api prefix of the backend.
+  if (path.some((segment) => segment === "." || segment === ".." || segment.includes("\\"))) {
+    return NextResponse.json({ message: "Invalid path" }, { status: 400 });
+  }
   const targetPath = path.join("/");
   const query = request.nextUrl.searchParams.toString();
   const url = `${getBackendUrl()}/${targetPath}${query ? `?${query}` : ""}`;
   const token = await getAuthTokenFromCookie();
-  const headers: Record<string, string> = { Accept: "application/json" };
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    ...getForwardedClientHeaders(request),
+  };
   if (token) headers.Authorization = `Bearer ${token}`;
   // Forward only the favorites account guard; the backend validates it against the JWT.
   if (/^users\/me\/favorites(?:\/[1-9]\d*)?$/.test(targetPath)) {

@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useLayoutEffect, useRef } from "react";
+import { useScrollToTop } from "@/hooks/use-scroll-to-top";
 import { cn } from "@/lib/utils";
 
 interface FocusedExamShellProps {
@@ -28,20 +28,8 @@ export function FocusedExamShell({
   children,
 }: FocusedExamShellProps) {
   const questionNumber = counter.split("/")[0].trim();
-  const previousQuestionRef = useRef(questionNumber);
-
-  useLayoutEffect(() => {
-    if (previousQuestionRef.current === questionNumber) {
-      return;
-    }
-
-    previousQuestionRef.current = questionNumber;
-
-    window.scrollTo({
-      top: 0,
-      behavior: "instant",
-    });
-  }, [questionNumber]);
+  // Entering the exam and every new question start at the top of the card.
+  useScrollToTop(questionNumber);
 
   const informationGridClass = timerPill
     ? difficultyLabel
@@ -54,13 +42,13 @@ export function FocusedExamShell({
   return (
     <div
       dir={dir}
-      className="min-h-[calc(100dvh-4rem)] bg-gradient-to-br from-background via-muted/10 to-background"
+      className="min-h-[calc(100dvh-4rem)] bg-background"
     >
       <div className="container mx-auto max-w-[1680px] px-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 sm:px-4 md:py-4 xl:px-6">
         <div className="space-y-2.5">
           <div
             data-testid="exam-main-card"
-            className="overflow-hidden rounded-lg border border-border/50 bg-card/94 shadow-md backdrop-blur"
+            className="overflow-hidden rounded-lg border border-border/50 bg-card/94 shadow-sm"
           >
             {children}
           </div>
@@ -68,7 +56,7 @@ export function FocusedExamShell({
           <div
             data-testid="exam-status-card"
             className={cn(
-              "rounded-lg border border-border/50 bg-card/92 px-3 shadow-sm backdrop-blur sm:px-4",
+              "rounded-lg border border-border/50 bg-card/92 px-3 shadow-sm sm:px-4",
               compactInformationBar ? "py-2" : "py-2.5",
             )}
           >
@@ -77,7 +65,7 @@ export function FocusedExamShell({
               dir="ltr"
               className={`grid ${informationGridClass} items-center [&>*+*]:border-s [&>*+*]:border-border/50`}
             >
-              <div className={cn("flex min-w-0 items-center justify-center px-1.5 font-black tabular-nums text-primary", compactInformationBar ? "text-[13px] sm:text-sm" : "text-sm sm:text-base")}>
+              <div className={cn("flex min-w-0 items-center justify-center px-1.5 font-semibold tabular-nums text-primary", compactInformationBar ? "text-[13px] sm:text-sm" : "text-sm sm:text-base")}>
                 {Math.round(progressPercent)}%
               </div>
               {timerPill ? (
@@ -92,13 +80,13 @@ export function FocusedExamShell({
                 <div className="flex min-w-0 items-center justify-center px-1.5 lg:hidden">
                   <span
                     data-testid="exam-mobile-difficulty"
-                    className={`inline-flex min-h-7 max-w-full items-center justify-center rounded-full px-2.5 text-xs font-bold ${difficultyClassName ?? "bg-primary/10 text-primary"}`}
+                    className={`inline-flex min-h-7 max-w-full items-center justify-center rounded-md px-2.5 text-xs font-bold ${difficultyClassName ?? "bg-primary/10 text-primary"}`}
                   >
                     {difficultyLabel}
                   </span>
                 </div>
               ) : null}
-              <div data-testid="exam-question-counter" aria-live="polite" aria-atomic="true" dir="ltr" className={cn("flex min-w-0 items-center justify-center px-1.5 font-black tabular-nums text-foreground", compactInformationBar ? "text-[13px] sm:text-sm" : "text-sm sm:text-base")}>
+              <div data-testid="exam-question-counter" aria-live="polite" aria-atomic="true" dir="ltr" className={cn("flex min-w-0 items-center justify-center px-1.5 font-semibold tabular-nums text-foreground", compactInformationBar ? "text-[13px] sm:text-sm" : "text-sm sm:text-base")}>
                 {counter}
               </div>
             </div>

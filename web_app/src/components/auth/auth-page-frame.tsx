@@ -27,7 +27,7 @@ export function AuthPageFrame({
   const { t } = useLanguage();
 
   return (
-    <main className="min-h-screen min-w-0 max-w-full bg-[radial-gradient(circle_at_top_right,hsl(var(--brand-orange)/0.08),transparent_25%),radial-gradient(circle_at_bottom_left,hsl(var(--brand-navy)/0.08),transparent_28%),linear-gradient(180deg,hsl(var(--background))_0%,hsl(var(--muted)/0.35)_100%)]">
+    <main className="min-h-screen min-w-0 max-w-full rijvia-page-background">
       <div className="flex min-h-screen min-w-0 max-w-full">
         {showcase}
 
@@ -49,12 +49,12 @@ export function AuthPageFrame({
 
             <div
               className={cn(
-                "min-w-0 max-w-full rounded-[2rem] border border-border/60 bg-card/95 p-6 shadow-[0_24px_80px_rgba(15,23,42,0.12)] backdrop-blur-sm sm:p-8 [@media(max-height:720px)]:p-3",
+                "min-w-0 max-w-full rounded-3xl border border-border/60 bg-card/95 p-6 shadow-sm sm:p-8 [@media(max-height:720px)]:p-3",
                 cardClassName,
               )}
             >
               <div className={cn("mb-8 min-w-0 space-y-2 [@media(max-height:720px)]:mb-3", headerClassName)}>
-                <h1 className="break-words text-2xl font-black tracking-normal text-foreground [overflow-wrap:anywhere] sm:text-3xl">
+                <h1 className="break-words text-2xl font-semibold tracking-normal text-foreground [overflow-wrap:anywhere] sm:text-3xl">
                   {title}
                 </h1>
                 {subtitle ? (

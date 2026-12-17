@@ -136,7 +136,6 @@ test("weekly plan remains selected by default while two-week is recommended", ()
     />,
   );
 
-  expect(screen.queryByTestId("exam-paywall-RIJVIA_3_DAYS")).not.toBeInTheDocument();
   expect(screen.getByTestId("exam-paywall-RIJVIA_1_WEEK")).toHaveTextContent("Quick review");
   expect(screen.getByTestId("exam-paywall-RIJVIA_2_WEEKS")).toHaveTextContent("Recommended");
   expect(screen.getByTestId("exam-paywall-RIJVIA_4_WEEKS")).toHaveTextContent("Best value");

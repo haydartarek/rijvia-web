@@ -17,6 +17,7 @@ import {
   AUTH_COOKIE_NAME,
   CSRF_COOKIE_NAME,
   getBackendUrl,
+  getForwardedClientHeaders,
   generateCsrfToken,
   getAuthCookieOptionsForToken,
   getCsrfCookieOptions,
@@ -28,7 +29,10 @@ export async function POST(request: NextRequest) {
 
     const backendResponse = await fetch(`${getBackendUrl()}/auth/login`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...getForwardedClientHeaders(request),
+      },
       body: JSON.stringify(body),
     });
 

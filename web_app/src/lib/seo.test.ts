@@ -47,6 +47,20 @@ describe("SEO helpers", () => {
     );
   });
 
+  it("ends a long description on a whole sentence or word, never mid-word", () => {
+    const text =
+      "Weet je wanneer voetgangers voorrang hebben? Deze les behandelt de belangrijkste regels voor voetgangers.";
+    expect(toMetadataDescription(text, "Fallback", 80)).toBe(
+      "Weet je wanneer voetgangers voorrang hebben?",
+    );
+    expect(
+      toMetadataDescription("Alpha beta gamma delta epsilon zeta eta theta", "Fallback", 30),
+    ).toBe("Alpha beta gamma delta...");
+    expect(
+      toMetadataDescription("ما هي مسافة التوقف؟ تعرّف على زمن رد الفعل ومسافة الأمان", "Fallback", 30),
+    ).toBe("ما هي مسافة التوقف؟");
+  });
+
   it("escapes HTML opening characters in JSON-LD", () => {
     expect(serializeJsonLd({ name: "</script>" })).toContain("\\u003c/script>");
   });

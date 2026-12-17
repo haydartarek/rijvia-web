@@ -32,14 +32,6 @@ export async function getLessonByCode(code: string): Promise<LessonDetail> {
   return data;
 }
 
-/** Search lessons by keyword. */
-export async function searchLessons(query: string): Promise<Lesson[]> {
-  const { data } = await apiClient.get<Lesson[]>(API_ENDPOINTS.LESSONS.SEARCH, {
-    q: query,
-  });
-  return data;
-}
-
 /** Get the authenticated user's progress for one lesson. */
 export async function getLessonProgress(code: string): Promise<LessonProgress> {
   const { data } = await apiClient.get<LessonProgress>(

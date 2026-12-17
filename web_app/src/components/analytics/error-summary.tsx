@@ -87,7 +87,7 @@ export function ErrorSummary({
   return (
     <Card className={compact ? "overflow-hidden rounded-2xl border border-border/60 bg-card/90 shadow-sm" : "overflow-hidden rounded-2xl border border-border bg-card shadow-sm"}>
       <CardHeader className={compact ? "hidden" : "pb-3"}>
-        <CardTitle className="text-lg font-extrabold tracking-tight text-secondary">
+        <CardTitle className="text-lg font-semibold tracking-tight text-secondary">
           {t("error_patterns.summary_title")}
         </CardTitle>
       </CardHeader>
@@ -105,10 +105,9 @@ export function ErrorSummary({
               <div
                 key={labelKey}
                 data-testid="error-summary-card"
-                className={compact ? "relative overflow-hidden bg-card px-4 py-4 sm:px-5" : "group relative overflow-hidden rounded-2xl border border-border bg-card/80 p-4 shadow-sm backdrop-blur"}
+                className={compact ? "relative overflow-hidden bg-card px-4 py-4 sm:px-5" : "group relative overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-sm"}
               >
                 <div className={compact ? "hidden" : "pointer-events-none absolute inset-0 ring-1 ring-border/60"} />
-                <div className={compact ? "hidden" : "pointer-events-none absolute inset-0 bg-gradient-to-b from-muted/30 via-transparent to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100"} />
                 <div
                   data-testid="error-summary-content"
                   className="relative flex min-w-0 items-start gap-3 text-start"
@@ -127,14 +126,14 @@ export function ErrorSummary({
                   <div className="min-w-0 max-w-full flex-1 text-start">
                     <p
                       data-testid="error-summary-label"
-                      className={compact ? "break-words text-sm font-semibold text-foreground/80" : "break-words text-xs font-semibold uppercase tracking-wide text-muted-foreground"}
+                      className={compact ? "break-words text-sm font-semibold text-foreground/80" : "break-words text-xs font-semibold text-muted-foreground"}
                     >
                       {t(labelKey)}
                     </p>
                     <p
                       data-testid="error-summary-value"
                       className={cn(
-                        "mt-1 break-words text-2xl font-extrabold tracking-tight sm:mt-0.5",
+                        "mt-1 break-words text-2xl font-semibold tracking-tight sm:mt-0.5",
                         valueClass,
                       )}
                     >

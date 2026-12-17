@@ -28,21 +28,21 @@ const DIFFICULTY_META: Record<
     label: "Beginner",
     key: "assessment.level.beginner",
     color:
-      "from-emerald-500/20 to-emerald-600/10 border-emerald-500/30 hover:border-emerald-500/70",
+      "border-emerald-500/30 hover:border-emerald-500/70",
     icon: BookOpen,
   },
   INTERMEDIATE: {
     label: "Intermediate",
     key: "assessment.level.intermediate",
     color:
-      "from-amber-500/20 to-amber-600/10 border-amber-500/30 hover:border-amber-500/70",
+      "border-amber-500/30 hover:border-amber-500/70",
     icon: Zap,
   },
   ADVANCED: {
     label: "Advanced",
     key: "assessment.level.advanced",
     color:
-      "from-rose-500/20 to-rose-600/10 border-rose-500/30 hover:border-rose-500/70",
+      "border-rose-500/30 hover:border-rose-500/70",
     icon: Trophy,
   },
 };
@@ -124,7 +124,7 @@ function CategoryContent({
             href="/assessment"
             className="inline-flex items-center gap-1 text-sm font-medium text-primary transition-colors hover:text-primary/80"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
             {t("assessment.back_to_categories")}
           </Link>
           <div className="space-y-1">
@@ -154,16 +154,16 @@ function CategoryContent({
             >
               <div
                 className={cn(
-                  "rounded-2xl border bg-gradient-to-br p-6 transition-all duration-200",
-                  "hover:shadow-lg hover:-translate-y-0.5 cursor-pointer",
+                  "rounded-2xl border bg-card p-6 transition duration-200",
+                  "hover:border-primary/40 cursor-pointer",
                   meta.color,
                 )}
               >
                 <div className="flex items-center justify-between mb-4">
-                  <div className="p-2.5 rounded-xl bg-background/60 backdrop-blur-sm">
+                  <div className="p-2.5 rounded-xl bg-muted">
                     <Icon className="w-5 h-5 text-foreground" />
                   </div>
-                  <ChevronRight className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <ChevronRight className="w-4 h-4 rtl:rotate-180 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
                 <h3 className="font-semibold text-base mb-1">{t(meta.key)}</h3>
                 <p className="text-xs text-muted-foreground">

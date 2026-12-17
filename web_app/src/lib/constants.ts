@@ -215,6 +215,15 @@ export const API_ENDPOINTS = {
         `/admin/lessons/media/${assetId}`,
       PUBLISH: (idOrCode: number | string) =>
         `/admin/lessons/${idOrCode}/publish`,
+      DISCARD_DRAFT: (idOrCode: number | string) =>
+        `/admin/lessons/${idOrCode}/draft`,
+      RECONCILE: (idOrCode: number | string) =>
+        `/admin/lessons/${idOrCode}/reconcile`,
+      RESTORE_VERSION: (
+        idOrCode: number | string,
+        versionNumber: number,
+      ) =>
+        `/admin/lessons/${idOrCode}/versions/${versionNumber}/restore`,
     },
     QUIZ_QUESTIONS: {
       CATEGORIES: "/admin/quiz/categories",

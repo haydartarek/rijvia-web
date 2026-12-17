@@ -139,9 +139,9 @@ export default function LessonDraftPreviewDialog({
       }
     >
       <DialogContent className="max-h-[92vh] w-[96vw] max-w-6xl overflow-y-auto p-0">
-        <div className="sticky top-0 z-10 border-b border-border/60 bg-background/95 px-5 py-4 backdrop-blur">
+        <div className="sticky top-0 z-10 border-b border-border/60 bg-background px-5 py-4">
           <DialogHeader>
-            <DialogTitle className="font-black">
+            <DialogTitle className="font-semibold">
               {t(
                 "admin.lessons.preview.title",
               )}
@@ -289,7 +289,7 @@ export default function LessonDraftPreviewDialog({
                     </div>
 
                     <div className="min-w-0">
-                      <div className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
+                      <div className="text-xs font-bold  text-muted-foreground">
                         {t(
                           "admin.lessons.editor.page_label",
                         )}{" "}
@@ -298,7 +298,7 @@ export default function LessonDraftPreviewDialog({
                         }
                       </div>
 
-                      <h2 className="mt-1 break-words text-xl font-black text-foreground">
+                      <h2 className="mt-1 break-words text-xl font-semibold text-foreground">
                         {pageTitle}
                       </h2>
                     </div>

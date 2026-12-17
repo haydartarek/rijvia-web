@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { isSafeInternalPath, validateReturnUrl } from "@/lib/auth-return-url";
 import { LANGUAGES, STORAGE_KEYS, type Language } from "@/lib/constants";
 import { localizeHref } from "@/lib/i18n-routing";
 import { getFrontendUrl, shouldUseSecureCookies } from "@/lib/server/auth";
@@ -29,10 +30,6 @@ function buildTemporaryCookieOptions(request: NextRequest, maxAge: number) {
   };
 }
 
-function isValidReturnTo(value: string | null): value is string {
-  return !!value && value.startsWith("/") && !value.startsWith("//");
-}
-
 function getRequestLanguage(request: NextRequest): Language {
   const value = request.cookies.get(STORAGE_KEYS.LANGUAGE)?.value;
   return LANGUAGES.some((language) => language.code === value)
@@ -53,12 +50,13 @@ export async function GET(request: NextRequest) {
       mode === "register" ? "/register" : "/login",
       language,
     );
-    return NextResponse.redirect(
-      new URL(
-        `${fallback}?authProvider=google&authError=unavailable`,
-        frontendUrl,
-      ),
+    const unavailable = new URL(
+      `${fallback}?authProvider=google&authError=unavailable`,
+      frontendUrl,
     );
+    const back = validateReturnUrl(returnTo);
+    if (back) unavailable.searchParams.set("returnUrl", back);
+    return NextResponse.redirect(unavailable);
   }
 
   const state = toBase64Url(randomBytes(24));
@@ -96,7 +94,7 @@ export async function GET(request: NextRequest) {
   );
   response.cookies.set(
     GOOGLE_RETURN_TO_COOKIE,
-    isValidReturnTo(returnTo) ? returnTo : "",
+    isSafeInternalPath(returnTo) ? returnTo : "",
     buildTemporaryCookieOptions(request, TEMP_COOKIE_MAX_AGE),
   );
 

@@ -149,6 +149,16 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Visitor text goes into an HTML email: show it as text, never as markup.
+    const safe = Object.fromEntries(
+      Object.entries({ firstName, lastName, email, subject, message }).map(
+        ([key, value]) => [
+          key,
+          String(value).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`),
+        ],
+      ),
+    );
+
     await transporter.sendMail({
       from: `"${copy.mail.fromName}" <${process.env.SMTP_FROM ?? process.env.SMTP_USER}>`,
       to: process.env.CONTACT_TO ?? PUBLIC_CONTACT.email,
@@ -162,24 +172,24 @@ export async function POST(req: NextRequest) {
           <table style="width: 100%; border-collapse: collapse;">
             <tr>
               <td style="padding: 8px 0; font-weight: bold; color: #374151; width: 130px;">${copy.mail.firstName}:</td>
-              <td style="padding: 8px 0; color: #111827;">${firstName}</td>
+              <td style="padding: 8px 0; color: #111827;">${safe.firstName}</td>
             </tr>
             <tr>
               <td style="padding: 8px 0; font-weight: bold; color: #374151;">${copy.mail.lastName}:</td>
-              <td style="padding: 8px 0; color: #111827;">${lastName}</td>
+              <td style="padding: 8px 0; color: #111827;">${safe.lastName}</td>
             </tr>
             <tr>
               <td style="padding: 8px 0; font-weight: bold; color: #374151;">${copy.mail.email}:</td>
-              <td style="padding: 8px 0;"><a href="mailto:${email}" style="color: #2563eb;">${email}</a></td>
+              <td style="padding: 8px 0;"><a href="mailto:${safe.email}" style="color: #2563eb;">${safe.email}</a></td>
             </tr>
             <tr>
               <td style="padding: 8px 0; font-weight: bold; color: #374151;">${copy.mail.subject}:</td>
-              <td style="padding: 8px 0; color: #111827;">${subject}</td>
+              <td style="padding: 8px 0; color: #111827;">${safe.subject}</td>
             </tr>
           </table>
           <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 16px 0;" />
           <p style="font-weight: bold; color: #374151; margin-bottom: 8px;">${copy.mail.message}:</p>
-          <div style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; color: #111827; line-height: 1.6; white-space: pre-wrap;">${message}</div>
+          <div style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; color: #111827; line-height: 1.6; white-space: pre-wrap;">${safe.message}</div>
           <p style="color: #9ca3af; font-size: 12px; margin-top: 24px;">${copy.mail.footer} • ${new Date().toLocaleString(copy.mail.locale, { timeZone: "Europe/Brussels" })}</p>
         </div>
       `,

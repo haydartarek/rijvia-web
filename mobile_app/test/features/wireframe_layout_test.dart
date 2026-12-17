@@ -1614,7 +1614,7 @@ void main() {
       'plans explain actual web benefits without starting checkout $language',
       (tester) async {
         await mount(tester, const PlansScreen(), language, Brightness.light);
-        for (final price in ['€2.99', '€6.99', '€14.99']) {
+        for (final price in ['€3.99', '€6.99', '€11.99']) {
           expect(find.text(price), findsOneWidget);
         }
         final lastFeature = locales[language]!.t(

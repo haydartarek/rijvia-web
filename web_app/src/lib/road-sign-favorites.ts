@@ -62,6 +62,7 @@ export const favoriteCopy: Record<FavoriteLocale, {
   checking: string;
   unavailable: string;
   error: string;
+  loadError: string;
   collection: string;
   collectionDescription: string;
   empty: string;
@@ -75,6 +76,7 @@ export const favoriteCopy: Record<FavoriteLocale, {
     checking: "جارٍ تحميل المفضلة…",
     unavailable: "لا يمكن حفظ هذه العلامة حاليًا",
     error: "تعذّر تحديث المفضلة. حاول مجددًا.",
+    loadError: "تعذّر تحميل المفضلة. حاول مجددًا.",
     collection: "علاماتي المفضلة",
     collectionDescription: "علامات المرور التي حفظتها في حسابك على Rijvia.",
     empty: "لم تحفظ أي علامة بعد. افتح تفاصيل علامة وأضفها إلى المفضلة.",
@@ -88,6 +90,7 @@ export const favoriteCopy: Record<FavoriteLocale, {
     checking: "Favorieten laden…",
     unavailable: "Dit verkeersbord kan momenteel niet worden opgeslagen",
     error: "Favorieten bijwerken mislukt. Probeer opnieuw.",
+    loadError: "Favorieten laden mislukt. Probeer opnieuw.",
     collection: "Mijn favoriete verkeersborden",
     collectionDescription: "De verkeersborden die je in je Rijvia-account hebt bewaard.",
     empty: "Nog geen favorieten. Open een verkeersbord en sla het op.",
@@ -101,6 +104,7 @@ export const favoriteCopy: Record<FavoriteLocale, {
     checking: "Chargement des favoris…",
     unavailable: "Ce panneau ne peut pas être enregistré pour le moment",
     error: "Impossible de modifier les favoris. Réessayez.",
+    loadError: "Impossible de charger vos favoris. Réessayez.",
     collection: "Mes panneaux favoris",
     collectionDescription: "Les panneaux enregistrés dans votre compte Rijvia.",
     empty: "Aucun favori pour le moment. Ouvrez un panneau et enregistrez-le.",
@@ -114,6 +118,7 @@ export const favoriteCopy: Record<FavoriteLocale, {
     checking: "Loading favorites…",
     unavailable: "This sign cannot be saved right now",
     error: "Could not update favorites. Please try again.",
+    loadError: "Could not load your favorites. Please try again.",
     collection: "My favorite road signs",
     collectionDescription: "Road signs saved to your Rijvia account.",
     empty: "No favorites yet. Open a road sign and save it here.",

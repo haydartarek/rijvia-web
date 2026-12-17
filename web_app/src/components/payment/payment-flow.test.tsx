@@ -27,8 +27,8 @@ jest.mock("@/contexts/language-context", () => ({ useLanguage: () => ({
 }) }));
 jest.mock("@/components/localized-link", () => ({ __esModule: true, default: (props: AnchorHTMLAttributes<HTMLAnchorElement>) => <a {...props} /> }));
 
-const pending = { purchaseId: id, status: "PENDING" as const, plan: "RIJVIA_3_DAYS" as const, expiresAt: null };
-const paid = { ...pending, status: "PAID" as const, paidAmountMinor: 299, paidCurrency: "EUR", expiresAt: "2026-10-01T14:00:00+02:00" };
+const pending = { purchaseId: id, status: "PENDING" as const, plan: "RIJVIA_1_WEEK" as const, expiresAt: null };
+const paid = { ...pending, status: "PAID" as const, paidAmountMinor: 399, paidCurrency: "EUR", expiresAt: "2026-10-01T14:00:00+02:00" };
 
 beforeEach(() => {
   jest.useFakeTimers(); jest.clearAllMocks(); mockReplace.mockReset(); sessionStorage.clear();
@@ -46,10 +46,10 @@ test("polls the owned purchase, ignores session_id, then displays confirmed plan
   expect(screen.queryByText("Payment confirmed.")).not.toBeInTheDocument();
   await act(async () => { await jest.advanceTimersByTimeAsync(1500); });
   expect(screen.getByText("Payment confirmed.")).toBeVisible();
-  expect(screen.getByText("3 days")).toBeVisible();
+  expect(screen.getByText("1 week")).toBeVisible();
   expect(screen.getByRole("link", { name: "Start Training" })).toHaveAttribute("href", "/practice");
   expect(screen.getByRole("link", { name: "Start Exam Simulator" })).toHaveAttribute("href", "/exam");
-  expect(forgetCheckoutRequest).toHaveBeenCalledWith(mockUser.username, "RIJVIA_3_DAYS");
+  expect(forgetCheckoutRequest).toHaveBeenCalledWith(mockUser.username, "RIJVIA_1_WEEK");
   await act(async () => { await jest.advanceTimersByTimeAsync(20_000); });
   expect(getPurchaseStatus).toHaveBeenCalledTimes(2);
 });
@@ -83,7 +83,7 @@ test("PAID is tracked once if analytics is accepted after confirmation", async (
     expect(gtagMock).toHaveBeenCalledTimes(1);
     expect(gtagMock).toHaveBeenCalledWith(
       "event", "purchase",
-      expect.objectContaining({ transaction_id: id, currency: "EUR", value: 2.99 }),
+      expect.objectContaining({ transaction_id: id, currency: "EUR", value: 3.99 }),
     );
   } finally {
     window.localStorage.removeItem(marker);

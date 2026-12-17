@@ -35,6 +35,7 @@ export interface AdminLessonDocumentLanguageMap {
 }
 
 export interface AdminLessonDocumentPage {
+  pageId?: number | null;
   pageNumber: number;
   imageAssetId?: number | null;
   title: {
@@ -44,6 +45,11 @@ export interface AdminLessonDocumentPage {
     en: string;
   };
   content: AdminLessonDocumentLanguageMap;
+}
+
+export interface AdminLessonSeoFields extends Record<string, unknown> {
+  title?: string | null;
+  description?: string | null;
 }
 
 export interface AdminLessonDocument {
@@ -65,10 +71,10 @@ export interface AdminLessonDocument {
   pages: AdminLessonDocumentPage[];
   structuredSections: unknown[];
   seo: {
-    ar: Record<string, unknown>;
-    nl: Record<string, unknown>;
-    fr: Record<string, unknown>;
-    en: Record<string, unknown>;
+    ar: AdminLessonSeoFields;
+    nl: AdminLessonSeoFields;
+    fr: AdminLessonSeoFields;
+    en: AdminLessonSeoFields;
   };
   media: unknown[];
   categoryLinks: unknown[];
@@ -148,6 +154,8 @@ export interface AdminLessonDetail {
   categoryLinks: AdminLessonCategoryLink[];
   mediaAssets: AdminLessonMediaAsset[];
   versions: AdminLessonVersion[];
+  /** False when the public text differs from the latest saved version. */
+  versionConsistent?: boolean;
 }
 
 export interface CreateAdminLessonPageRequest {
@@ -201,16 +209,6 @@ export async function getAdminLesson(
 ): Promise<AdminLessonDetail> {
   const { data } = await apiClient.get<AdminLessonDetail>(
     API_ENDPOINTS.ADMIN.LESSONS.DETAIL(idOrCode),
-  );
-
-  return data;
-}
-
-export async function getAdminLessonCategories(): Promise<
-  AdminLessonCategory[]
-> {
-  const { data } = await apiClient.get<AdminLessonCategory[]>(
-    API_ENDPOINTS.ADMIN.LESSONS.CATEGORIES,
   );
 
   return data;
@@ -304,6 +302,42 @@ export async function saveAdminLessonDraft(
       ),
       request,
     );
+
+  return data;
+}
+
+/** Throws away the open draft (published history and uploaded files stay). */
+export async function discardAdminLessonDraft(
+  idOrCode: number | string,
+  expectedRevision: number,
+): Promise<void> {
+  await apiClient.delete(
+    API_ENDPOINTS.ADMIN.LESSONS.DISCARD_DRAFT(idOrCode),
+    { params: { expectedRevision } },
+  );
+}
+
+/** Adopts the current public content as the next version (no-op when consistent). */
+export async function reconcileAdminLesson(
+  idOrCode: number | string,
+  changeNote?: string,
+): Promise<AdminLessonVersion> {
+  const { data } = await apiClient.post<AdminLessonVersion>(
+    API_ENDPOINTS.ADMIN.LESSONS.RECONCILE(idOrCode),
+    changeNote ? { changeNote } : {},
+  );
+
+  return data;
+}
+
+/** Copies an earlier version's text and SEO into a new draft; publishing it adds a new version. */
+export async function restoreAdminLessonVersion(
+  idOrCode: number | string,
+  versionNumber: number,
+): Promise<AdminLessonDraft> {
+  const { data } = await apiClient.post<AdminLessonDraft>(
+    API_ENDPOINTS.ADMIN.LESSONS.RESTORE_VERSION(idOrCode, versionNumber),
+  );
 
   return data;
 }

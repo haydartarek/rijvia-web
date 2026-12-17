@@ -1091,8 +1091,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final foreground = featured ? colors.onSecondary : colors.onSurface;
 
     final glyph = switch (plan) {
-      'RIJVIA_3_DAYS' => Icons.bolt_rounded,
       'RIJVIA_1_WEEK' => Icons.event_available_rounded,
+      'RIJVIA_2_WEEKS' => Icons.date_range_rounded,
       _ => Icons.emoji_events_outlined,
     };
 
@@ -1295,8 +1295,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String _planPreviewLabel(AppLocalizations l10n, String plan) {
     return switch (plan) {
-      'RIJVIA_3_DAYS' => l10n.t('plans.three_days'),
       'RIJVIA_1_WEEK' => l10n.t('plans.one_week'),
+      'RIJVIA_2_WEEKS' => l10n.t('plans.two_weeks'),
       'RIJVIA_4_WEEKS' => l10n.t('plans.four_weeks'),
       _ => plan,
     };

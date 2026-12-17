@@ -1,19 +1,11 @@
 "use client";
 
 import Link from "@/components/localized-link";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/language-context";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { Lesson } from "@/lib/types";
 import type { HomeLessonOverviewItem } from "@/lib/home-lessons-overview";
 import { LessonCategoryExamLink } from "./lesson-category-exam-link";
-import {
-  LEARNING_CARD_ACCENT_CLASS,
-  LEARNING_CARD_CLASS,
-  LEARNING_CARD_TITLE_CLASS,
-} from "@/components/ui/page-surface";
 
 // ─── Types ───────────────────────────────────────────────
 
@@ -51,7 +43,7 @@ export function LessonsGrid({ lessons, theoryOverview = [] }: {
   const isRtl = lang === "ar";
 
   return (
-    <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+    <ul className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm">
       {lessons.map((lesson) => {
         const title = getLessonTitle(lesson, lang);
         const description = getLessonDescription(lesson, lang);
@@ -59,61 +51,46 @@ export function LessonsGrid({ lessons, theoryOverview = [] }: {
           .find((item) => item.primary);
 
         return (
-          <Card
+          <li
             key={lesson.id}
-            className={LEARNING_CARD_CLASS}
+            className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 gap-y-2 border-b border-border/60 px-4 py-3 last:border-b-0 sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:items-center sm:px-6 sm:py-4"
           >
-            <div className={LEARNING_CARD_ACCENT_CLASS} />
-            <CardContent className="flex flex-1 flex-col p-4 sm:p-5">
-              <div className="mb-3 flex items-start justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge
-                    variant="outline"
-                    className="rounded-full border-primary/20 bg-primary/5 px-2.5 py-0.5 text-xs font-bold text-primary"
-                  >
-                    {t("lessons.lesson")} {lesson.displayOrder}
-                  </Badge>
-                  <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                    {(lesson.totalPages ?? 0) > 0 && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5">
-                        <BookOpen className="h-3 w-3" />
-                        {lesson.totalPages} {t("lessons.pages")}
-                      </span>
-                    )}
-                  </div>
-                </div>
+            <span className="self-start pt-0.5 text-lg font-semibold tabular-nums text-primary sm:self-center">
+              <span className="sr-only">{t("lessons.lesson")} </span>
+              {lesson.displayOrder}
+            </span>
 
-              </div>
-
-              <h3 className={`${LEARNING_CARD_TITLE_CLASS} mb-2 line-clamp-2`}>
+            <div className="min-w-0">
+              <h2 className="break-words text-base font-bold leading-6 text-foreground">
                 {title}
-              </h3>
-
-              <p className="mb-4 line-clamp-3 min-h-[3.75rem] text-sm leading-5 text-muted-foreground">
+              </h2>
+              <p className="mt-1 hidden text-sm leading-6 text-muted-foreground sm:line-clamp-2">
                 {description}
               </p>
+              {(lesson.totalPages ?? 0) > 0 && (
+                <span className="mt-1 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                  {lesson.totalPages} {t("lessons.pages")}
+                </span>
+              )}
+            </div>
 
-              <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
-                <Button
-                  className="h-9 rounded-full px-4 text-sm shadow-sm shadow-primary/15"
-                  asChild
-                >
-                  <Link
-                    href={`/lessons/${lesson.lessonCode}`}
-                    className="inline-flex items-center gap-2"
-                  >
-                    {t("lessons.read_lesson")}
-                    <ArrowRight
-                      className={`h-4 w-4 ${isRtl ? "rotate-180" : ""}`}
-                    />
-                  </Link>
-                </Button>
-                {category ? <LessonCategoryExamLink category={category} /> : null}
-              </div>
-            </CardContent>
-          </Card>
+            <div className="col-start-2 flex flex-wrap items-center gap-3 sm:col-start-3 sm:row-start-1">
+              <Link
+                href={`/lessons/${lesson.lessonCode}`}
+                className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-primary"
+              >
+                {t("lessons.read_lesson")}
+                <ArrowRight
+                  className={`h-4 w-4 ${isRtl ? "rotate-180" : ""}`}
+                  aria-hidden="true"
+                />
+              </Link>
+              {category ? <LessonCategoryExamLink category={category} /> : null}
+            </div>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 }
